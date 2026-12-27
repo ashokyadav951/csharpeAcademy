@@ -199,6 +199,29 @@ public static class DatabaseInitializer
             db.Lessons.AddRange(missingM4Lessons);
             await db.SaveChangesAsync();
         }
+
+        // 7. Seed Module 05: C# Operators (10 lessons; publish only after lesson content is present)
+        var module05 = await db.CourseModules.FirstAsync(m => m.ModuleCode == "05");
+        var existingM5Slugs = (await db.Lessons
+            .Where(l => l.ModuleId == module05.Id)
+            .Select(l => l.Slug)
+            .ToListAsync()).ToHashSet();
+
+        var allModule05Lessons = Module05OperatorsSeeder.GetLessons(module05.Id);
+        var missingM5Lessons = allModule05Lessons.Where(l => !existingM5Slugs.Contains(l.Slug)).ToList();
+        if (missingM5Lessons.Count > 0)
+        {
+            db.Lessons.AddRange(missingM5Lessons);
+            await db.SaveChangesAsync();
+        }
+
+        // Publish only when all 10 expected lessons exist; preserve any existing lesson/progress rows.
+        var seededM5Count = await db.Lessons.CountAsync(l => l.ModuleId == module05.Id);
+        if (seededM5Count >= allModule05Lessons.Count && !module05.IsPublished)
+        {
+            module05.IsPublished = true;
+            await db.SaveChangesAsync();
+        }
     }
 }
 
