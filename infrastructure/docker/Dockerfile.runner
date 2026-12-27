@@ -1,0 +1,28 @@
+FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+WORKDIR /src
+COPY backend/CSharpAcademy.Runner/ CSharpAcademy.Runner/
+RUN dotnet restore CSharpAcademy.Runner/CSharpAcademy.Runner.csproj
+RUN dotnet publish CSharpAcademy.Runner/CSharpAcademy.Runner.csproj -c Release -o /app/publish --no-restore
+
+# Pre-warmed offline console template (zero network access needed at runtime)
+RUN mkdir -p /opt/sandbox-template
+COPY infrastructure/docker/SandboxApp.csproj /opt/sandbox-template/SandboxApp.csproj
+RUN printf 'Console.WriteLine("warmup");\n' > /opt/sandbox-template/Program.cs \
+    && dotnet restore /opt/sandbox-template/SandboxApp.csproj \
+    && dotnet build /opt/sandbox-template/SandboxApp.csproj --no-restore -c Release
+
+FROM mcr.microsoft.com/dotnet/sdk:8.0 AS final
+WORKDIR /app
+RUN groupadd -g 10002 runnergrp && useradd -u 10002 -g runnergrp -m -s /sbin/nologin runneruser
+COPY --from=build /app/publish .
+COPY --from=build /opt/sandbox-template /opt/sandbox-template
+RUN chown -R runneruser:runnergrp /opt/sandbox-template
+USER runneruser
+ENV ASPNETCORE_URLS=http://+:5150 \
+    DOTNET_CLI_TELEMETRY_OPTOUT=1 \
+    DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1 \
+    DOTNET_NOLOGO=1 \
+    Sandbox__WorkRoot=/tmp/csa-jobs \
+    Sandbox__TemplateProjectPath=/opt/sandbox-template
+EXPOSE 5150
+ENTRYPOINT ["dotnet", "CSharpAcademy.Runner.dll"]

@@ -1,0 +1,12 @@
+-- C# Learning Academy — Normalized Schema Overview (Managed by EF Core Migrations)
+-- Tables:
+--   1. CourseModules       (Unique Slug, ModuleCode, IsPublished)
+--   2. Lessons             (FK -> CourseModules, Unique Slug, 19-section Hinglish teaching fields)
+--   3. LessonExamples      (FK -> Lessons, Category, IsProductionStyle)
+--   4. PracticeExercises   (FK -> Lessons, StarterCode, SolutionCode, ExpectedOutput, HintHinglish)
+--   5. QuizQuestions       (FK -> Lessons, ExplanationHinglish)
+--   6. QuizOptions         (FK -> QuizQuestions, IsCorrect)
+--   7. Users               (Unique Email, PBKDF2 PasswordHash — never plaintext)
+--   8. UserProgress        (Unique UserId+LessonId, Status, TimeSpentMinutes, CompletedAt)
+--   9. CodeSubmissions     (Audit log: SourceCode, Stdout, Stderr, ExitCode, Status, ClientIpHash)
+--  10. UserQuizAttempts    (FK -> Users, Lessons, ScorePercentage, AttemptedAt)

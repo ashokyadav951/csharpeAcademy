@@ -1,0 +1,79 @@
+version: "3.9"
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "${SQL_SA_PASSWORD:?Set SQL_SA_PASSWORD in .env}"
+      MSSQL_PID: "Express"
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+    networks:
+      - backend_net
+
+  # Hardened Isolated C# Code Runner (NO DB access, NO internet egress, read-only rootfs, non-root)
+  runner:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/Dockerfile.runner
+    environment:
+      Sandbox__ApiKey: "${RUNNER_API_KEY:?Set RUNNER_API_KEY in .env}"
+      Sandbox__MaxConcurrency: "4"
+      Sandbox__CompileTimeoutSeconds: "12"
+      Sandbox__RunTimeoutSeconds: "4"
+    read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=128m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 64
+    mem_limit: 512m
+    cpus: "1.0"
+    networks:
+      - runner_internal_net
+    # Intentionally NO ports exposed to host, NO Docker socket, NO database network!
+
+  api:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/Dockerfile.api
+    environment:
+      ConnectionStrings__DefaultConnection: "Server=sqlserver;Database=CSharpLearningAcademy;User Id=sa;Password=${SQL_SA_PASSWORD};TrustServerCertificate=True;Encrypt=False"
+      CodeRunner__BaseUrl: "http://runner:5150"
+      CodeRunner__ApiKey: "${RUNNER_API_KEY}"
+      Cors__AllowedOrigins__0: "http://localhost:4200"
+      Cors__AllowedOrigins__1: "http://localhost:8080"
+    ports:
+      - "5080:8080"
+    depends_on:
+      - sqlserver
+      - runner
+    networks:
+      - backend_net
+      - runner_internal_net
+
+  ui:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/Dockerfile.ui
+    ports:
+      - "4200:80"
+    depends_on:
+      - api
+    networks:
+      - backend_net
+
+networks:
+  backend_net:
+    driver: bridge
+  runner_internal_net:
+    driver: bridge
+    internal: true   # Blocks ALL outbound internet access from code execution containers!
+
+volumes:
+  sqlserver_data:

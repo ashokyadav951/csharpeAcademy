@@ -1,0 +1,22 @@
+# Angular
+node_modules
+dist
+.angular
+
+# .NET
+bin
+obj
+
+# Visual Studio
+.vs
+.user
+.suo
+
+# Secrets and local settings
+.env
+.env.
+!.env.example
+appsettings.Development.json
+
+# Logs
+.log
