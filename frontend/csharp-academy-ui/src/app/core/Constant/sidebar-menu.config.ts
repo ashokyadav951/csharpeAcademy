@@ -548,7 +548,7 @@ export const SIDEBAR_MENU_SECTIONS: SidebarSection[] = [
       {
         id: 'cs-operators',
         label: 'C# Operators',
-        badge: '10',
+        badge: '11',
         moduleId: 5,
         moduleCode: '05',
         mappingStatus: 'Connected',
