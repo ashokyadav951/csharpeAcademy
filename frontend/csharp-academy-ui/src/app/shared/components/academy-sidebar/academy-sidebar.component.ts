@@ -160,7 +160,7 @@ import { SidebarSection, SidebarTopicItem } from '../../../core/Models/sidebar-n
       <!-- Subtle Footer Summary -->
       <div class="pt-2 mt-2 border-top small text-muted d-flex justify-content-between"
            style="border-color: var(--csa-border) !important; font-size: 0.74rem;">
-        <span><i class="bi bi-check-circle-fill text-success me-1"></i>Modules 01–04 Live</span>
+        <span><i class="bi bi-check-circle-fill text-success me-1"></i>Modules 01–05 Live</span>
         <span>{{ completedCount() }}/{{ publishedCount() }} done</span>
       </div>
     </div>
@@ -249,7 +249,7 @@ export class AcademySidebarComponent implements OnInit {
   });
 
   readonly publishedCount = computed(() =>
-    this.api.modules().reduce((sum, m) => sum + (m.isPublished ? m.lessonCount : 0), 0) || 42
+    this.api.modules().reduce((sum, m) => sum + (m.isPublished ? m.lessonCount : 0), 0) || 53
   );
 
   readonly completedCount = computed(() => this.completedSlugs().size);

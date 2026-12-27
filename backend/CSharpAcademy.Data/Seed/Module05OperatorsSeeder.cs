@@ -5,367 +5,1788 @@ using static CSharpAcademy.Data.Seed.SeedHelpers;
 namespace CSharpAcademy.Data.Seed;
 
 /// <summary>
-/// Module 05: C# Operators. Idempotence is handled by DatabaseInitializer using lesson slugs.
-/// Each lesson contains 3 examples, 1 exercise, and 3 quiz questions (4 options each).
+/// Module 05: C# Operators (11 complete Hinglish lessons).
+/// Idempotence is enforced by DatabaseInitializer using unique Lesson.Slug values.
+/// Each lesson has 3 runnable examples (33 total), 1 graded exercise (11 total),
+/// and 3 quiz questions with 4 options each and balanced correct answers (33 Q / 132 options).
 /// </summary>
 public static class Module05OperatorsSeeder
 {
-    private sealed record Topic(
-        string Title, string Slug, string Summary, string Concept, string Why,
-        string Explanation, string Syntax, string BasicCode, string Output,
-        string Internal, string ApiUsage, string ApiCode, string Mistake,
-        string BestPractice, string Note, string ExerciseTitle, string ExerciseProblem,
-        string Starter, string Solution, string ExerciseOutput, string Hint,
-        string Example1, string Output1, string Example2, string Output2,
-        string Example3, string Output3,
-        string Q1, string A1, string B1, string C1, string D1, int Correct1, string E1,
-        string Q2, string A2, string B2, string C2, string D2, int Correct2, string E2,
-        string Q3, string A3, string B3, string C3, string D3, int Correct3, string E3);
-
-    public static List<Lesson> GetLessons(int moduleId)
+    public static List<Lesson> GetLessons(int moduleId) => new()
     {
-        var topics = new List<Topic>
-        {
-            new(
-                "Introduction to C# Operators", "csharp-operators-introduction",
-                "Operators values aur variables par calculations, comparisons aur logical decisions perform karte hain.",
-                "Operator ek symbol ya keyword hai jo operands par operation perform karta hai. Example: a + b mein + operator hai aur a, b operands hain.",
-                "Applications mein price calculate karna, user eligibility check karna, values compare karna aur conditions combine karna common tasks hain.",
-                "C# operators ko groups mein samjhein: arithmetic, assignment, comparison, logical, increment/decrement, bitwise aur conditional. Har operator ka result uske operands ke types par depend karta hai.",
-                "int total = price + tax;\nbool isAdult = age >= 18;\nbool canLogin = isActive && hasPassword;",
-                "using System;\nclass Program { static void Main() { int price = 500; int tax = 50; int total = price + tax; Console.WriteLine(total); } }",
-                "550",
-                "Compiler operator ke operands ke types resolve karta hai, applicable overload/conversion select karta hai aur expression ka result type determine karta hai.",
-                "Business rules, totals, filters aur validation expressions mein operators daily use hote hain.",
-                "bool canAccess = employee.IsActive && employee.Role == \"Admin\";",
-                "String values ko = se compare na karein; equality ke liye == ya string.Equals use karein.",
-                "Complex conditions ko readable banane ke liye meaningful variables aur parentheses use karein.",
-                "Operator operands par kaam karta hai; expression evaluated result produce karta hai.",
-                "Calculate Order Total", "Price 750 aur delivery charge 50 add karke final amount print karein.",
-                "using System;\nclass Program { static void Main() { int price = 750; int delivery = 50; // total calculate karein } }",
-                "using System;\nclass Program { static void Main() { int price = 750; int delivery = 50; int total = price + delivery; Console.WriteLine(total); } }",
-                "800", "Addition operator + use karein.",
-                "Addition basics", "int total = 10 + 5; Console.WriteLine(total);", "15",
-                "Comparison basics", "int age = 20; Console.WriteLine(age >= 18);", "True",
-                "Logical basics", "bool active = true; bool verified = false; Console.WriteLine(active && verified);", "False",
-                "Operator kya karta hai?", "Operation perform karta hai", "Variable declare karta hai", "Class create karta hai", "Loop repeat karta hai", 1, "Operator operands par operation perform karta hai.",
-                "a + b mein operands kaun hain?", "a aur b", "+ only", "a only", "b only", 1, "a aur b values operands hain; + operator hai.",
-                "Boolean comparison ka result type kya hota hai?", "bool", "int", "string", "decimal", 1, "Comparison true ya false return karta hai."
-            ),
-            new(
-                "Arithmetic Operators", "csharp-arithmetic-operators",
-                "Addition, subtraction, multiplication, division aur remainder se numeric calculations karein.",
-                "Arithmetic operators numeric operands par mathematical operations perform karte hain: +, -, *, / aur %.",
-                "Shopping cart total, salary calculation, discount, tax aur quantity calculations arithmetic operators se hoti hain.",
-                "int division mein fractional part truncate hota hai. Decimal calculations ke liye decimal operands use karein. % remainder return karta hai.",
-                "+  -  *  /  %\nint remainder = 10 % 3; // 1",
-                "using System;\nclass Program { static void Main() { decimal price = 1200m; decimal discount = 200m; decimal payable = price - discount; Console.WriteLine(payable); } }",
-                "1000",
-                "Compiler numeric promotions apply karta hai. Integer division ka result integer hota hai jab dono operands integral hon; divide-by-zero behavior type ke mutabik hota hai.",
-                "Invoice totals, tax, discounts aur quantity calculations mein arithmetic use karein.",
-                "decimal payable = order.Subtotal + order.Tax - order.Discount;",
-                "Integer division ko decimal result samajhna galat hai: 5 / 2 ka result 2 hota hai.",
-                "Money calculations ke liye decimal use karein; divide karne se pehle denominator zero check karein.",
-                "% division ka remainder deta hai; even/odd check mein useful hai.",
-                "Shopping Discount Calculator", "Original price 2500 aur discount 350 hai. Final price calculate karein.",
-                "using System;\nclass Program { static void Main() { decimal price = 2500m; decimal discount = 350m; // final price calculate karein } }",
-                "using System;\nclass Program { static void Main() { decimal price = 2500m; decimal discount = 350m; decimal finalPrice = price - discount; Console.WriteLine(finalPrice); } }",
-                "2150", "Subtraction operator - use karein.",
-                "Integer division", "Console.WriteLine(9 / 2);", "4",
-                "Remainder check", "Console.WriteLine(17 % 5);", "2",
-                "Order amount", "decimal total = 100m + 18m * 2; Console.WriteLine(total);", "136",
-                "Remainder operator ka symbol kya hai?", "%", "/", "*", "&", 1, "% remainder return karta hai.",
-                "int result = 9 / 2 ka result?", "4", "4.5", "5", "Error", 1, "Dono operands int hain, isliye integer division hota hai.",
-                "Money calculations ke liye kaunsa type prefer karna chahiye?", "decimal", "bool", "char", "byte", 1, "decimal financial values ke liye suitable precision deta hai."
-            ),
-            new(
-                "Assignment Operators", "csharp-assignment-operators",
-                "Assignment aur compound assignment operators se variables ki values update karein.",
-                "Assignment operator = right-side value ko left-side variable mein assign karta hai. Compound operators jaise += aur *= update ko concise banate hain.",
-                "Cart quantity update, wallet balance, counters aur accumulated totals ko update karne mein assignment operators useful hain.",
-                "x += 5 ka meaning x = x + 5 hai. Similar forms -=, *=, /= aur %= hain. Assignment expression ko readable rakhein.",
-                "=  +=  -=  *=  /=  %=\nint score = 10;\nscore += 5;",
-                "using System;\nclass Program { static void Main() { int stock = 20; stock -= 3; Console.WriteLine(stock); } }",
-                "17",
-                "Compound assignment left operand ko evaluate karke operation apply karta hai aur result wapas assign karta hai; conversions normal assignment rules ke according hoti hain.",
-                "Inventory quantity, retry counters aur running totals update karne mein compound assignment use hota hai.",
-                "availableStock -= order.Quantity;",
-                "== comparison hai, = assignment hai. Dono symbols ko confuse na karein.",
-                "Assignment se pehle variable initialize karein aur compound update ka intent clear rakhein.",
-                "+= existing value mein add karta hai aur updated value same variable mein store karta hai.",
-                "Wallet Balance Update", "Wallet balance 1200 hai. 250 add karke updated balance print karein.",
-                "using System;\nclass Program { static void Main() { int balance = 1200; // 250 add karein } }",
-                "using System;\nclass Program { static void Main() { int balance = 1200; balance += 250; Console.WriteLine(balance); } }",
-                "1450", "Use += compound assignment.",
-                "Add points", "int points = 10; points += 5; Console.WriteLine(points);", "15",
-                "Reduce stock", "int stock = 12; stock -= 4; Console.WriteLine(stock);", "8",
-                "Multiply quantity", "int boxes = 3; boxes *= 4; Console.WriteLine(boxes);", "12",
-                "x += 3 kis ke equivalent hai?", "x = x + 3", "x = 3", "x == x + 3", "x + 3 = x", 1, "Compound addition existing value mein 3 add karke assign karta hai.",
-                "Assignment operator ka symbol?", "=", "==", ">=", "&&", 1, "= value assign karta hai.",
-                "stock -= 2 ka kya meaning hai?", "stock = stock - 2", "stock = 2", "stock == stock - 2", "stock + 2", 1, "-= current value se subtract karta hai."
-            ),
-            new(
-                "Comparison Operators", "csharp-comparison-operators",
-                "Values compare karke true/false result produce karein.",
-                "Comparison operators ==, !=, >, <, >= aur <= do values compare karte hain aur bool result return karte hain.",
-                "Age eligibility, price filters, minimum stock checks aur login validation comparisons par depend karte hain.",
-                "Comparison ko if conditions, LINQ filters aur validation rules mein use karte hain. Equality aur assignment alag hain.",
-                "==  !=  >  <  >=  <=\nbool eligible = age >= 18;",
-                "using System;\nclass Program { static void Main() { int age = 21; Console.WriteLine(age >= 18); } }",
-                "True",
-                "Operands ke compatible types par equality/relational operators evaluate hote hain aur bool result return karte hain.",
-                "API filters aur business validations mein comparisons common hain.",
-                "if (request.Quantity > product.AvailableStock) return BadRequest();",
-                "Floating-point values ko exact equality se compare karna unexpected precision results de sakta hai.",
-                "Boundary values test karein: minimum, maximum, equal-to-limit aur just-outside-limit.",
-                "Comparison result bool hota hai, numeric value nahi.",
-                "Minimum Age Check", "Age 17 hai. Check karein ki applicant 18 ya usse zyada hai ya nahi.",
-                "using System;\nclass Program { static void Main() { int age = 17; // comparison karein } }",
-                "using System;\nclass Program { static void Main() { int age = 17; bool eligible = age >= 18; Console.WriteLine(eligible); } }",
-                "False", "Greater-than-or-equal operator >= use karein.",
-                "Not equal", "Console.WriteLine(5 != 3);", "True",
-                "Boundary compare", "int stock = 10; Console.WriteLine(stock <= 10);", "True",
-                "Equality compare", "Console.WriteLine(8 == 8);", "True",
-                "Comparison operators ka return type?", "bool", "int", "string", "void", 1, "Comparison true ya false return karta hai.",
-                "Greater than or equal ka symbol?", ">=", "=>", "><", "==", 1, ">= greater-than-or-equal hai.",
-                "!= ka meaning?", "Not equal", "Assignment", "Greater than", "Logical AND", 1, "!= inequality check karta hai."
-            ),
-            new(
-                "Logical Operators", "csharp-logical-operators",
-                "Multiple Boolean conditions ko AND, OR aur NOT se combine karein.",
-                "Logical operators && (AND), || (OR) aur ! (NOT) boolean expressions par kaam karte hain.",
-                "Login access, role permissions, eligibility aur validation mein multiple rules ek saath check karne padte hain.",
-                "&& tab true hota hai jab dono conditions true hon. || tab true hota hai jab kam se kam ek true ho. ! boolean result invert karta hai. && aur || short-circuit evaluation karte hain.",
-                "conditionA && conditionB\nconditionA || conditionB\n!conditionA",
-                "using System;\nclass Program { static void Main() { bool active = true; bool verified = false; Console.WriteLine(active && verified); } }",
-                "False",
-                "&& false left operand par right side evaluate nahi karta; || true left operand par right side skip kar sakta hai.",
-                "Authorization checks mein active status aur permission jaise conditions combine hote hain.",
-                "bool canEdit = user.IsActive && user.Permissions.Contains(\"Edit\");",
-                "&& aur & ko interchangeable samajhna galat hai; & bool operands par dono sides evaluate karta hai.",
-                "Parentheses aur named bool variables se complex access rules readable banayein.",
-                "Short-circuiting unnecessary evaluation aur null-reference risks avoid karne mein help kar sakti hai.",
-                "Employee Access Rule", "Employee active hai aur department approved hai tabhi access true hona chahiye.",
-                "using System;\nclass Program { static void Main() { bool active = true; bool approvedDepartment = false; // rule check karein } }",
-                "using System;\nclass Program { static void Main() { bool active = true; bool approvedDepartment = false; bool canAccess = active && approvedDepartment; Console.WriteLine(canAccess); } }",
-                "False", "Dono conditions required hain, isliye && use karein.",
-                "OR condition", "bool email = false, phone = true; Console.WriteLine(email || phone);", "True",
-                "NOT condition", "bool blocked = false; Console.WriteLine(!blocked);", "True",
-                "AND condition", "Console.WriteLine(true && true);", "True",
-                "Logical AND ka symbol?", "&&", "||", "!", "&=", 1, "&& logical AND hai.",
-                "true || false ka result?", "True", "False", "0", "Compile error", 1, "OR mein ek operand true ho to result true hota hai.",
-                "!true ka result?", "False", "True", "1", "Null", 1, "! boolean value invert karta hai."
-            ),
-            new(
-                "Increment and Decrement Operators", "csharp-increment-decrement",
-                "++ aur -- operators se numeric variable ko one step increment ya decrement karein.",
-                "++ variable ko 1 se increase karta hai aur -- variable ko 1 se decrease karta hai. Prefix aur postfix forms expression value ko alag tarah affect karte hain.",
-                "Loop counters, attempt counts, sequence numbers aur inventory adjustments mein increment/decrement use hota hai.",
-                "++x pehle increment karta hai phir new value expression mein deta hai. x++ pehle old value expression mein deta hai phir increment karta hai. Standalone statement mein dono final variable ko 1 se badhate hain.",
-                "count++;\n++count;\ncount--;\n--count;",
-                "using System;\nclass Program { static void Main() { int attempts = 2; attempts++; Console.WriteLine(attempts); } }",
-                "3",
-                "Prefix/postfix operator expression evaluation order ko change karte hain. Variable final value dono forms ke baad one step change hoti hai.",
-                "Retry counters aur loop iteration counters mein use hota hai.",
-                "retryCount++;",
-                "Console.WriteLine(count++) old value print karta hai, jabki Console.WriteLine(++count) incremented value print karta hai.",
-                "Complex expressions mein ++/-- avoid karein; separate statement readability improve karta hai.",
-                "Prefix returns new value; postfix returns previous value.",
-                "Retry Counter", "Attempts 4 hain. Ek attempt increment karke print karein.",
-                "using System;\nclass Program { static void Main() { int attempts = 4; // increment karein } }",
-                "using System;\nclass Program { static void Main() { int attempts = 4; attempts++; Console.WriteLine(attempts); } }",
-                "5", "Postfix ya prefix increment use karein.",
-                "Prefix", "int x = 5; int y = ++x; Console.WriteLine($\"{x},{y}\");", "6,6",
-                "Postfix", "int x = 5; int y = x++; Console.WriteLine($\"{x},{y}\");", "6,5",
-                "Decrement", "int stock = 3; stock--; Console.WriteLine(stock);", "2",
-                "++ operator kya karta hai?", "Value ko 1 se increase", "Value ko 1 se decrease", "Value ko 2 se multiply", "Value reset", 1, "Increment operator value one step increase karta hai.",
-                "int x=5; int y=x++; y ki value?", "5", "6", "4", "0", 1, "Postfix expression old value return karta hai.",
-                "int x=5; int y=++x; y ki value?", "6", "5", "4", "0", 1, "Prefix pehle increment karta hai."
-            ),
-            new(
-                "Bitwise Operators", "csharp-bitwise-operators",
-                "Integer values ke individual bits par AND, OR, XOR, NOT aur shift operations perform karein.",
-                "Bitwise operators numeric operands ke binary bits par kaam karte hain: &, |, ^, ~, << aur >>.",
-                "Flags, permissions masks, low-level protocols aur compact state representation mein bitwise operators ka use hota hai.",
-                "5 ka binary 0101 aur 3 ka 0011 hai. 5 & 3 = 0001 (1), 5 | 3 = 0111 (7), 5 ^ 3 = 0110 (6). Shift operators bits ko left/right move karte hain.",
-                "&  |  ^  ~  <<  >>\nint flags = read | write;",
-                "using System;\nclass Program { static void Main() { int read = 1; int write = 2; int permissions = read | write; Console.WriteLine(permissions); } }",
-                "3",
-                "Integral operands ko binary representation mein operate kiya jata hai. Shift count aur signedness ke rules result ko affect karte hain.",
-                "Permission flags aur enum [Flags] combinations mein bitwise OR/AND use hota hai.",
-                "bool canRead = (permissions & readPermission) == readPermission;",
-                "Logical && ko bitwise & ke saath confuse na karein; bitwise operators boolean short-circuit nahi karte.",
-                "Flags ke liye named constants ya [Flags] enum use karein; magic numbers avoid karein.",
-                "Bitwise AND mask check karta hai ki required bits set hain ya nahi.",
-                "Permission Flags", "Read=1 aur Write=2 flags ko OR karke combined value print karein.",
-                "using System;\nclass Program { static void Main() { int read = 1; int write = 2; // combine flags } }",
-                "using System;\nclass Program { static void Main() { int read = 1; int write = 2; int permissions = read | write; Console.WriteLine(permissions); } }",
-                "3", "Bitwise OR | se flags combine karein.",
-                "Bitwise AND", "Console.WriteLine(6 & 3);", "2",
-                "XOR", "Console.WriteLine(5 ^ 3);", "6",
-                "Left shift", "Console.WriteLine(1 << 3);", "8",
-                "Bitwise OR ka symbol?", "|", "||", "&&", "^", 1, "| bitwise OR hai.",
-                "5 & 3 ka result?", "1", "7", "6", "0", 1, "0101 AND 0011 = 0001.",
-                "1 << 3 ka result?", "8", "3", "4", "6", 1, "Left shift 1 ko three bit positions shift karke 8 banata hai."
-            ),
-            new(
-                "Ternary Conditional Operator", "csharp-ternary-operator",
-                "Condition ke basis par concise two-way value select karne ke liye ?: use karein.",
-                "Ternary operator condition ? valueIfTrue : valueIfFalse format mein conditional expression return karta hai.",
-                "Status labels, simple discounts aur compact display values choose karne mein useful hai.",
-                "Condition true ho to first expression, false ho to second expression evaluate hota hai. Dono branches compatible result type deni chahiye.",
-                "string status = age >= 18 ? \"Adult\" : \"Minor\";",
-                "using System;\nclass Program { static void Main() { int age = 16; string category = age >= 18 ? \"Adult\" : \"Minor\"; Console.WriteLine(category); } }",
-                "Minor",
-                "Conditional operator expression hai; selected branch evaluate hoti hai aur expression resulting value produce karta hai.",
-                "DTO display labels aur simple response values select karne mein useful hai.",
-                "var label = employee.IsActive ? \"Active\" : \"Inactive\";",
-                "Nested ternary expressions readability reduce karte hain; complex logic ke liye if/else use karein.",
-                "Ternary ko simple two-way choice tak limit rakhein aur clear variable names use karein.",
-                "Ternary operator three parts leta hai: condition, true expression, false expression.",
-                "Pass or Fail Label", "Marks 40 hain. 35 ya usse zyada par Pass, otherwise Fail print karein.",
-                "using System;\nclass Program { static void Main() { int marks = 40; // ternary use karein } }",
-                "using System;\nclass Program { static void Main() { int marks = 40; string result = marks >= 35 ? \"Pass\" : \"Fail\"; Console.WriteLine(result); } }",
-                "Pass", "Condition ? true value : false value format use karein.",
-                "Discount label", "int amount = 1200; string label = amount >= 1000 ? \"Eligible\" : \"Not eligible\"; Console.WriteLine(label);", "Eligible",
-                "Sign label", "int n = -2; string sign = n >= 0 ? \"Non-negative\" : \"Negative\"; Console.WriteLine(sign);", "Negative",
-                "Stock status", "int stock = 0; string status = stock > 0 ? \"Available\" : \"Out of stock\"; Console.WriteLine(status);", "Out of stock",
-                "Ternary operator ka symbol?", "?:", "??", "=>", "::", 1, "Ternary conditional operator ?: use karta hai.",
-                "Ternary mein kitne operands/parts hote hain?", "3", "2", "1", "4", 1, "Condition aur two expressions milkar three parts hote hain.",
-                "Condition false ho to kaunsa branch select hota hai?", "False expression", "True expression", "Dono", "Koi nahi", 1, "Colon ke baad wala false branch select hota hai."
-            ),
-            new(
-                "Operator Precedence and Associativity", "csharp-operator-precedence",
-                "Expressions mein operators kis order mein evaluate hote hain, precedence aur parentheses se samjhein.",
-                "Precedence operators ki priority define karti hai. Associativity same precedence wale operators ke grouping direction ko define karti hai.",
-                "Complex calculations aur business formulas mein parentheses ke bina unexpected result aa sakta hai.",
-                "Multiplication/division generally addition/subtraction se pehle evaluate hote hain. Parentheses explicit grouping dete hain. Assignment right-associative hota hai.",
-                "int result = (2 + 3) * 4;\n// Parentheses evaluation ko explicit banate hain.",
-                "using System;\nclass Program { static void Main() { int result = 2 + 3 * 4; Console.WriteLine(result); } }",
-                "14",
-                "Compiler expression ko precedence aur associativity rules ke according parse tree mein group karta hai; parentheses grouping override karte hain.",
-                "Tax, discount aur eligibility formulas ko unambiguous rakhne ke liye parentheses important hain.",
-                "decimal payable = subtotal + (subtotal * taxRate) - discount;",
-                "Left-to-right evaluation ko universal rule samajhna galat hai; precedence aur associativity alag concepts hain.",
-                "Business-critical expressions mein parentheses add karein, chahe precedence already clear ho.",
-                "2 + 3 * 4 = 14; (2 + 3) * 4 = 20.",
-                "Order Total Formula", "Subtotal 1000, tax 18% aur discount 100 hai. Parentheses use karke payable calculate karein.",
-                "using System;\nclass Program { static void Main() { decimal subtotal = 1000m; decimal taxRate = 0.18m; decimal discount = 100m; // payable calculate karein } }",
-                "using System;\nclass Program { static void Main() { decimal subtotal = 1000m; decimal taxRate = 0.18m; decimal discount = 100m; decimal payable = subtotal + (subtotal * taxRate) - discount; Console.WriteLine(payable); } }",
-                "1080.00", "Tax ko subtotal se multiply karke subtotal mein add karein, phir discount subtract karein.",
-                "Precedence", "Console.WriteLine(2 + 3 * 4);", "14",
-                "Parentheses", "Console.WriteLine((2 + 3) * 4);", "20",
-                "Associativity", "int value = 20 / 5 * 2; Console.WriteLine(value);", "8",
-                "Precedence kya decide karti hai?", "Operator evaluation priority", "Variable scope", "Class inheritance", "Loop count", 1, "Precedence batati hai kaunsa operator pehle group/evaluate hoga.",
-                "2 + 3 * 4 ka result?", "14", "20", "24", "11", 1, "Multiplication addition se pehle hoti hai.",
-                "Grouping explicitly change karne ke liye kya use karein?", "Parentheses ()", "Braces {}", "Square brackets []", "Semicolon ;", 1, "Parentheses expression grouping define karte hain."
-            ),
-            new(
-                "Null-Coalescing and Null-Conditional Operators", "csharp-null-operators",
-                "Nullable values ko safely handle karne ke liye ??, ??= aur ?. operators use karein.",
-                "?? left value null ho to fallback value return karta hai. ??= null variable ko fallback assign karta hai. ?. null receiver par member access skip karke null return karta hai.",
-                "Optional user profile, nullable settings aur API data mein null values normal hoti hain.",
-                "string displayName = userName ?? \"Guest\"; null-coalescing fallback deta hai. userName ??= \"Guest\"; fallback assign karta hai. user?.Name null-safe access karta hai.",
-                "string name = input ?? \"Unknown\";\nsettings.Theme ??= \"Light\";\nstring? city = customer?.Address?.City;",
-                "using System;\nclass Program { static void Main() { string? input = null; string display = input ?? \"Guest\"; Console.WriteLine(display); } }",
-                "Guest",
-                "?? left operand non-null ho to wahi return karta hai; null ho to right operand evaluate karta hai. ?. null conditional access short-circuit karta hai.",
-                "Optional DTO fields aur configuration defaults handle karne mein useful hai.",
-                "var displayName = request.Name ?? \"Anonymous\";",
-                "?? empty string ko fallback nahi karta; sirf null check karta hai.",
-                "Null aur empty string requirements alag handle karein; nullable reference annotations enable rakhein.",
-                "?? fallback return karta hai; ??= fallback assign karta hai; ?. safe member access karta hai.",
-                "Default Display Name", "Name null ho to Guest display karein.",
-                "using System;\nclass Program { static void Main() { string? name = null; // fallback apply karein } }",
-                "using System;\nclass Program { static void Main() { string? name = null; string display = name ?? \"Guest\"; Console.WriteLine(display); } }",
-                "Guest", "Null-coalescing operator ?? use karein.",
-                "Null conditional", "string? name = null; Console.WriteLine(name?.Length);", "",
-                "Null assignment", "string? theme = null; theme ??= \"Light\"; Console.WriteLine(theme);", "Light",
-                "Fallback", "string? city = \"Bhopal\"; Console.WriteLine(city ?? \"Unknown\");", "Bhopal",
-                "?? operator kab fallback return karta hai?", "Left operand null ho", "Left operand zero ho", "Left operand false ho", "Har baar", 1, "Null-coalescing sirf null ko check karta hai.",
-                "??= kya karta hai?", "Null variable ko fallback assign", "Variable ko always overwrite", "Null throw", "String compare", 1, "??= value sirf tab assign karta hai jab left operand null ho.",
-                "?. ka purpose?", "Null-safe member access", "Arithmetic division", "Bit shifting", "Assignment", 1, "?. receiver null ho to member access skip karta hai."
-            ),
-            new(
-                "Real-Life Operators Code Challenge: Employee Payroll and Eligibility", "csharp-operators-code-challenge",
-                "Arithmetic, comparison, logical aur ternary operators combine karke payroll aur eligibility rules implement karein.",
-                "Real applications mein ek feature multiple operator groups combine karta hai. Payroll mein arithmetic; eligibility mein comparison/logical; status mein ternary useful hai.",
-                "Employee salary, bonus, deductions aur eligibility calculate karna backend business logic ka practical example hai.",
-                "Gross salary = basic + allowance + bonus. Net salary = gross - deductions. Bonus eligibility ko performance aur active status se combine karein. Ternary se eligibility label choose karein.",
-                "decimal gross = basic + allowance + bonus;\ndecimal net = gross - deductions;\nbool eligible = isActive && performance >= 4;\nstring label = eligible ? \"Eligible\" : \"Not eligible\";",
-                "using System;\nclass Program { static void Main() { decimal basic = 30000m; decimal allowance = 5000m; decimal bonus = 2000m; decimal deductions = 1500m; decimal net = basic + allowance + bonus - deductions; Console.WriteLine(net); } }",
-                "35500",
-                "Each expression is evaluated according to type and operator rules; decimal arithmetic preserves financial decimal values. Boolean expressions drive business decisions.",
-                "Payroll APIs calculate compensation and apply eligibility rules before persisting payroll records.",
-                "decimal netSalary = employee.BasicSalary + employee.Allowance + bonus - deductions;",
-                "Money calculations mein double avoid karein; bonus rule ko salary calculation ke saath unreadable expression mein mix na karein.",
-                "Use decimal for money, validate inputs/ranges, and split complex business rules into named variables.",
-                "This challenge combines arithmetic, comparison, logical and ternary operators in one practical workflow.",
-                "Employee Payroll Calculator", "Basic salary 30000, allowance 5000, bonus 2000, deductions 1500. Net salary aur active employee eligibility print karein.",
-                "using System;\nclass Program { static void Main() { decimal basic = 30000m; decimal allowance = 5000m; decimal bonus = 2000m; decimal deductions = 1500m; bool active = true; int rating = 4; // net salary and eligibility } }",
-                "using System;\nclass Program { static void Main() { decimal basic = 30000m; decimal allowance = 5000m; decimal bonus = 2000m; decimal deductions = 1500m; bool active = true; int rating = 4; decimal net = basic + allowance + bonus - deductions; bool eligible = active && rating >= 4; string status = eligible ? \"Eligible\" : \"Not eligible\"; Console.WriteLine($\"Net Salary: {net}\"); Console.WriteLine(status); } }",
-                "Net Salary: 35500\nEligible", "Arithmetic se net salary, && se eligibility aur ?: se label banayein.",
-                "Net salary", "decimal net = 30000m + 5000m + 2000m - 1500m; Console.WriteLine(net);", "35500",
-                "Eligibility", "bool active = true; int rating = 4; Console.WriteLine(active && rating >= 4);", "True",
-                "Status label", "bool eligible = false; Console.WriteLine(eligible ? \"Eligible\" : \"Not eligible\");", "Not eligible",
-                "Payroll money ke liye recommended type?", "decimal", "double", "bool", "char", 1, "decimal financial calculations ke liye recommended hai.",
-                "active && rating >= 4 mein true kab hoga?", "Active true aur rating at least 4", "Active false", "Rating 0", "Always true", 1, "AND ke dono conditions true hone chahiye.",
-                "Eligibility label choose karne ke liye concise operator?", "Ternary ?: ", "Bitwise ^", "Modulo %", "Shift <<", 1, "Ternary condition ke basis par one of two values select karta hai."
-            )
-        };
-
-        return topics.Select((t, index) => new Lesson
+        // ============================================================
+        // 1. Introduction to C# Operators
+        // ============================================================
+        new Lesson
         {
             ModuleId = moduleId,
-            OrderIndex = index + 1,
-            Title = t.Title,
-            Slug = t.Slug,
+            OrderIndex = 1,
+            Title = "Introduction to C# Operators",
+            Slug = "csharp-operators-introduction",
             DifficultyLevel = DifficultyLevel.Beginner,
-            EstimatedMinutes = index == 9 ? 25 : 15,
-            ShortSummary = t.Summary,
+            EstimatedMinutes = 14,
+            ShortSummary = "Operators values aur variables par calculations, comparisons aur logical decisions perform karte hain.",
             LearningObjectivesJson = Json(new[]
             {
-                $"Understand {t.Title} and identify the correct C# operator syntax.",
-                "Predict expression results and explain the evaluation behavior.",
-                "Apply the concept to practical application and ASP.NET Core code."
+                "Samajhna ki operator aur operand mein kya difference hai.",
+                "C# ke main operator categories (arithmetic, assignment, comparison, logical, bitwise, ternary, null) pehchanna.",
+                "Simple expressions likhkar actual console output verify karna."
             }),
-            WhatIsConcept = t.Concept,
-            WhyWeNeedIt = t.Why,
-            HinglishExplanation = t.Explanation,
-            EnglishTechnicalDefinition = t.Concept,
-            SyntaxCode = t.Syntax,
-            BasicExampleCode = t.BasicCode,
+            WhatIsConcept = "**Operator** ek symbol ya keyword hai jo **operands** (values/variables) par koi operation perform karta hai. Jaise `a + b` mein `+` operator hai aur `a`, `b` operands hain.",
+            WhyWeNeedIt = "Real apps mein bill totals calculate karna, user age check karna, stock update karna aur access permissions combine karna sab operators ke through hota hai.",
+            HinglishExplanation = "Sochiye calculator ke buttons (`+`, `-`, `*`, `/`) — woh buttons **operators** hain aur jo numbers aap daalte ho woh **operands** hain!\n\nC# mein operators ke **main groups**:\n- **Arithmetic**: `+`, `-`, `*`, `/`, `%`\n- **Assignment**: `=`, `+=`, `-=`, `*=`, `/=`, `%=`\n- **Comparison**: `==`, `!=`, `>`, `<`, `>=`, `<=`\n- **Logical**: `&&`, `||`, `!`\n- **Increment/Decrement**: `++`, `--`\n- **Bitwise**: `&`, `|`, `^`, `~`, `<<`, `>>`\n- **Ternary & Null**: `?:`, `??`, `??=`, `?.`",
+            EnglishTechnicalDefinition = "An operator in C# is a language symbol or keyword that performs an operation on one or more operands and produces a typed result value according to operator overload and numeric promotion rules.",
+            SyntaxCode = """
+int total = price + tax;
+bool isAdult = age >= 18;
+bool canLogin = isActive && hasPassword;
+""",
+            BasicExampleCode = """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        int price = 500;
+        int tax = 50;
+        int total = price + tax;
+        Console.WriteLine(total);
+    }
+}
+""",
             LineByLineExplanationJson = Json(new[]
             {
-                Line(t.BasicCode.Split('\n').LastOrDefault() ?? "", "Example ka final statement calculated result ya selected value output karta hai."),
-                Line(t.Syntax.Split('\n').FirstOrDefault() ?? "", "Syntax operator aur operands ka basic pattern show karta hai.")
+                Line("int price = 500; int tax = 50;", "Do integer operands declared hain."),
+                Line("int total = price + tax;", "`+` operator dono operands ko add karke `550` produce karta hai."),
+                Line("Console.WriteLine(total);", "Calculated total console par print hota hai.")
             }),
-            ExpectedOutput = t.Output,
-            HowItWorksInternally = t.Internal,
-            AspNetCoreUsage = t.ApiUsage,
-            AspNetCoreCodeExample = t.ApiCode,
-            CommonMistakesJson = Json(new[] { Mistake("Common operator mistake", t.Mistake, t.BestPractice, t.Mistake) }),
-            BestPracticesJson = Json(new[] { t.BestPractice, "Use meaningful variable names and test boundary cases." }),
-            QuickNotesJson = Json(new[] { t.Note, "Parentheses improve readability in complex expressions." }),
-            Summary = t.Summary + " " + t.Note,
-            StarterPlaygroundCode = t.BasicCode,
+            ExpectedOutput = "550",
+            HowItWorksInternally = "Compiler operands ke types check karta hai, applicable operator overload ya numeric promotion choose karta hai, aur expression ka exact result type compile-time par fix karta hai.",
+            AspNetCoreUsage = "Business rules, invoice totals, LINQ filters aur authorization checks har ASP.NET Core service mein operators se likhe jaate hain.",
+            AspNetCoreCodeExample = """
+bool canAccess = employee.IsActive && employee.Role == "Admin";
+""",
+            CommonMistakesJson = Json(new[]
+            {
+                Mistake("Comparison ki jagah assignment (`=`)", "if (role = \"Admin\") { }", "if (role == \"Admin\") { }", "`=` value assign karta hai; equality check karne ke liye `==` use karein.")
+            }),
+            BestPracticesJson = Json(new[]
+            {
+                "Complex expressions ko named variables aur parentheses se readable banayein.",
+                "Har expression ka result type aur boundary values check karein."
+            }),
+            QuickNotesJson = Json(new[]
+            {
+                "Operator = action symbol; Operands = input values.",
+                "Arithmetic returns numbers; Comparison/Logical return `bool`."
+            }),
+            Summary = "Operators expressions aur business logic ke building blocks hain jo calculations, comparisons aur decisions drive karte hain.",
+            StarterPlaygroundCode = """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        int price = 500;
+        int tax = 50;
+        int total = price + tax;
+        Console.WriteLine(total);
+    }
+}
+""",
             IsPublished = true,
             Examples = new List<LessonExample>
             {
-                Example("Core concept", "C# Fundamentals", "Basic syntax ko chhote runnable example se verify karein.", t.Example1, t.Output1, 1),
-                Example("Application scenario", "Business Application", "Business-style input par operator behavior dekhein.", t.Example2, t.Output2, 2, true),
-                Example("Practice scenario", "Practical C#","Same concept ko ek alag value set ke saath test karein.", t.Example3, t.Output3, 3)
+                Example("Addition Basics", "E-commerce", "Two values ko `+` operator se add karna.", """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        int total = 10 + 5;
+        Console.WriteLine(total);
+    }
+}
+""", "15", 1),
+                Example("Comparison Basics", "Employee Management", "Age eligibility `>=` comparison se check karna.", """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        int age = 20;
+        Console.WriteLine(age >= 18);
+    }
+}
+""", "True", 2, true),
+                Example("Logical Basics", "Authentication", "Active aur verified flags ko `&&` se combine karna.", """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        bool active = true;
+        bool verified = false;
+        Console.WriteLine(active && verified);
+    }
+}
+""", "False", 3)
             },
             Exercises = new List<PracticeExercise>
             {
-                Exercise(t.ExerciseTitle, t.ExerciseProblem, t.Starter, t.Solution, t.ExerciseOutput, t.Hint, 1, 10)
+                Exercise("Calculate Order Total", "Price `750` aur delivery charge `50` add karke final amount print karein.", """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        int price = 750;
+        int delivery = 50;
+        // total calculate aur print karein
+    }
+}
+""", """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        int price = 750;
+        int delivery = 50;
+        int total = price + delivery;
+        Console.WriteLine(total);
+    }
+}
+""", "800", "Addition operator `+` use karein.", 1, 10)
             },
             QuizQuestions = new List<QuizQuestion>
             {
-                Question(t.Q1, t.E1, 1, (t.A1, t.Correct1 == 1), (t.B1, t.Correct1 == 2), (t.C1, t.Correct1 == 3), (t.D1, t.Correct1 == 4)),
-                Question(t.Q2, t.E2, 2, (t.A2, t.Correct2 == 1), (t.B2, t.Correct2 == 2), (t.C2, t.Correct2 == 3), (t.D2, t.Correct2 == 4)),
-                Question(t.Q3, t.E3, 3, (t.A3, t.Correct3 == 1), (t.B3, t.Correct3 == 2), (t.C3, t.Correct3 == 3), (t.D3, t.Correct3 == 4))
+                Question("Operator kya karta hai?", "Operator operands par calculation, comparison ya logical operation perform karta hai.", 1,
+                    ("Variable declare karta hai", false), ("Operation perform karta hai", true), ("Class create karta hai", false), ("Loop repeat karta hai", false)),
+                Question("`a + b` mein operands kaun hain?", "`a` aur `b` values operands hain; `+` operator hai.", 2,
+                    ("+ only", false), ("a only", false), ("a aur b", true), ("b only", false)),
+                Question("Boolean comparison ka result type kya hota hai?", "Comparison hamesha `bool` (`true` ya `false`) return karta hai.", 3,
+                    ("int", false), ("string", false), ("decimal", false), ("bool", true))
             }
-        }).ToList();
+        },
+
+        // ============================================================
+        // 2. Arithmetic Operators
+        // ============================================================
+        new Lesson
+        {
+            ModuleId = moduleId,
+            OrderIndex = 2,
+            Title = "Arithmetic Operators",
+            Slug = "csharp-arithmetic-operators",
+            DifficultyLevel = DifficultyLevel.Beginner,
+            EstimatedMinutes = 15,
+            ShortSummary = "Addition (`+`), subtraction (`-`), multiplication (`*`), division (`/`) aur remainder (`%`) calculations.",
+            LearningObjectivesJson = Json(new[]
+            {
+                "5 arithmetic operators (`+`, `-`, `*`, `/`, `%`) accurately use karna.",
+                "Integer division truncation (`9 / 2 == 4`) aur decimal math samajhna.",
+                "Remainder operator `%` ko even/odd aur batch checks mein apply karna."
+            }),
+            WhatIsConcept = "**Arithmetic operators** numeric operands par basic mathematical operations perform karte hain: `+`, `-`, `*`, `/`, aur `%` (modulo/remainder).",
+            WhyWeNeedIt = "Shopping cart total, salary calculation, GST tax, discount aur remaining stock batches sab arithmetic operators se compute hote hain.",
+            HinglishExplanation = "**5 Arithmetic Operators:**\n- `+` Addition (`10 + 3 = 13`)\n- `-` Subtraction (`10 - 3 = 7`)\n- `*` Multiplication (`10 * 3 = 30`)\n- `/` Division (`9 / 2 = 4` for `int`, `9.0 / 2 = 4.5` for `double`!)\n- `%` Remainder/Modulo (`10 % 3 = 1` — even/odd check: `n % 2 == 0`!)\n\n**Golden Warning:** Financial calculations (price/salary/tax) mein **`decimal`** use karein aur divide karne se pehle denominator `0` check karein taaki `DivideByZeroException` na aaye!",
+            EnglishTechnicalDefinition = "Arithmetic operators (`+`, `-`, `*`, `/`, `%`) execute numeric math. When both operands of `/` are integral, C# performs truncating integer division. `%` returns the division remainder.",
+            SyntaxCode = """
++  -  *  /  %
+int remainder = 10 % 3; // 1
+decimal payable = price - discount;
+""",
+            BasicExampleCode = """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        decimal price = 1200m;
+        decimal discount = 200m;
+        decimal payable = price - discount;
+        Console.WriteLine(payable);
     }
+}
+""",
+            LineByLineExplanationJson = Json(new[]
+            {
+                Line("decimal price = 1200m; decimal discount = 200m;", "Money values exact `decimal` type mein rakhi hain."),
+                Line("decimal payable = price - discount;", "`-` operator final bill `1000` compute karta hai."),
+                Line("Console.WriteLine(payable);", "`1000` print hota hai.")
+            }),
+            ExpectedOutput = "1000",
+            HowItWorksInternally = "Compiler numeric promotions apply karta hai. Integral division mein quotient truncate toward zero hota hai; integer division by `0` `DivideByZeroException` throw karta hai.",
+            AspNetCoreUsage = "Invoice totals, tax, discounts aur pagination formulas (`(total + pageSize - 1) / pageSize`) mein arithmetic operators standard hain.",
+            AspNetCoreCodeExample = """
+decimal payable = order.Subtotal + order.Tax - order.Discount;
+""",
+            CommonMistakesJson = Json(new[]
+            {
+                Mistake("Integer division ko decimal result samajhna", "double result = 9 / 2; // 4.0!", "double result = 9.0 / 2; // 4.5", "Dono operands `int` hone par C# decimal part kaat deta hai (`4`).")
+            }),
+            BestPracticesJson = Json(new[]
+            {
+                "Money calculations ke liye hamesha `decimal` use karein.",
+                "Divide karne se pehle denominator zero (`!= 0`) check karein."
+            }),
+            QuickNotesJson = Json(new[]
+            {
+                "`9 / 2` = `4` (integer division).",
+                "`17 % 5` = `2` (remainder)."
+            }),
+            Summary = "Arithmetic operators numeric business logic compute karte hain — integer division aur money precision ka hamesha dhyan rakhein.",
+            StarterPlaygroundCode = """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        decimal price = 1200m;
+        decimal discount = 200m;
+        Console.WriteLine(price - discount);
+    }
+}
+""",
+            IsPublished = true,
+            Examples = new List<LessonExample>
+            {
+                Example("Integer Division", "Student Management", "Dono `int` operands hone par fractional part truncate hota hai.", """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        Console.WriteLine(9 / 2);
+    }
+}
+""", "4", 1),
+                Example("Remainder Check", "Inventory", "`%` operator se remaining loose items nikalna.", """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        Console.WriteLine(17 % 5);
+    }
+}
+""", "2", 2, true),
+                Example("Order Amount Calculation", "E-commerce", "Exact `decimal` subtotal + tax computation.", """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        decimal total = 100m + 18m * 2;
+        Console.WriteLine(total);
+    }
+}
+""", "136", 3)
+            },
+            Exercises = new List<PracticeExercise>
+            {
+                Exercise("Shopping Discount Calculator", "Original price `2500` aur discount `350` hai. Final price calculate aur print karein.", """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        decimal price = 2500m;
+        decimal discount = 350m;
+        // final price calculate karein
+    }
+}
+""", """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        decimal price = 2500m;
+        decimal discount = 350m;
+        decimal finalPrice = price - discount;
+        Console.WriteLine(finalPrice);
+    }
+}
+""", "2150", "Subtraction operator `-` use karein.", 1, 10)
+            },
+            QuizQuestions = new List<QuizQuestion>
+            {
+                Question("Remainder operator ka symbol kya hai?", "`%` (modulo) division ka remainder return karta hai.", 1,
+                    ("/", false), ("*", false), ("%", true), ("&", false)),
+                Question("`int result = 9 / 2;` ka result kya hoga?", "Dono operands `int` hain, isliye integer division `4` deta hai.", 2,
+                    ("4", true), ("4.5", false), ("5", false), ("Error", false)),
+                Question("Money calculations ke liye kaunsa type prefer karna chahiye?", "`decimal` financial values ke liye exact base-10 precision deta hai.", 3,
+                    ("bool", false), ("char", false), ("byte", false), ("decimal", true))
+            }
+        },
+
+        // ============================================================
+        // 3. Assignment Operators
+        // ============================================================
+        new Lesson
+        {
+            ModuleId = moduleId,
+            OrderIndex = 3,
+            Title = "Assignment Operators",
+            Slug = "csharp-assignment-operators",
+            DifficultyLevel = DifficultyLevel.Beginner,
+            EstimatedMinutes = 12,
+            ShortSummary = "Simple `=` aur compound assignment (`+=`, `-=`, `*=`, `/=`, `%=`) se clean variable updates.",
+            LearningObjectivesJson = Json(new[]
+            {
+                "`=` assignment aur `==` comparison ko clearly distinguish karna.",
+                "Compound operators (`+=`, `-=`, `*=`, `/=`, `%=`) use karke concise updates likhna.",
+                "Inventory stock, wallet balance aur score updates apply karna."
+            }),
+            WhatIsConcept = "**Assignment operator (`=`)** right-side value ko left-side variable mein store karta hai. **Compound operators** (`+=`, `-=`, `*=`, `/=`, `%=`) calculation aur assignment ek step mein karte hain.",
+            WhyWeNeedIt = "Cart quantity, wallet balance, retry counters aur running totals baar-baar update hote hain — `stock -= qty;` `stock = stock - qty;` se zyada concise aur readable hai.",
+            HinglishExplanation = "**Shortcut Table:**\n- `x += 5;` → `x = x + 5;`\n- `x -= 3;` → `x = x - 3;`\n- `x *= 4;` → `x = x * 4;`\n- `x /= 2;` → `x = x / 2;`\n- `x %= 3;` → `x = x % 3;`\n\n**Common Confusion:** `=` value **assign** karta hai; `==` do values ko **compare** karta hai!",
+            EnglishTechnicalDefinition = "Assignment (`=`) stores a value into a variable. Compound assignment operators (`+=`, `-=`, `*=`, `/=`, `%=`) combine a binary operation and assignment back into the left operand.",
+            SyntaxCode = """
+=  +=  -=  *=  /=  %=
+int score = 10;
+score += 5; // 15
+""",
+            BasicExampleCode = """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        int stock = 20;
+        stock -= 3;
+        Console.WriteLine(stock);
+    }
+}
+""",
+            LineByLineExplanationJson = Json(new[]
+            {
+                Line("int stock = 20;", "Initial inventory count `20` assign hua."),
+                Line("stock -= 3;", "3 units deduct hue (`20 - 3 = 17`) aur wapas `stock` mein store hue."),
+                Line("Console.WriteLine(stock);", "`17` print hota hai.")
+            }),
+            ExpectedOutput = "17",
+            HowItWorksInternally = "Compound assignment left operand ko **sirf ek baar** evaluate karta hai, binary operation apply karta hai, aur implicitly back-cast karke same variable mein store karta hai.",
+            AspNetCoreUsage = "Inventory quantity deduction, retry counters aur running order totals update karne mein compound assignment har backend API mein milta hai.",
+            AspNetCoreCodeExample = """
+availableStock -= order.Quantity;
+""",
+            CommonMistakesJson = Json(new[]
+            {
+                Mistake("`=` aur `==` confuse karna", "if (count = 5) { }", "if (count == 5) { }", "Condition mein equality check ke liye hamesha `==` use karein.")
+            }),
+            BestPracticesJson = Json(new[]
+            {
+                "Assignment se pehle variable initialize karein.",
+                "Compound updates simple rakhein taaki side-effects clear rahein."
+            }),
+            QuickNotesJson = Json(new[]
+            {
+                "`+=` adds and reassigns.",
+                "`=` assigns; `==` compares."
+            }),
+            Summary = "Compound assignment operators variable updates ko concise, clean aur error-resistant banate hain.",
+            StarterPlaygroundCode = """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        int stock = 20;
+        stock -= 3;
+        Console.WriteLine(stock);
+    }
+}
+""",
+            IsPublished = true,
+            Examples = new List<LessonExample>
+            {
+                Example("Add Reward Points", "E-commerce", "`+=` se loyalty points increment karna.", """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        int points = 10;
+        points += 5;
+        Console.WriteLine(points);
+    }
+}
+""", "15", 1),
+                Example("Reduce Stock", "Inventory", "`-=` se shipped units stock se deduct karna.", """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        int stock = 12;
+        stock -= 4;
+        Console.WriteLine(stock);
+    }
+}
+""", "8", 2, true),
+                Example("Multiply Box Quantity", "Inventory", "`*=` se total pack count multiply karna.", """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        int boxes = 3;
+        boxes *= 4;
+        Console.WriteLine(boxes);
+    }
+}
+""", "12", 3)
+            },
+            Exercises = new List<PracticeExercise>
+            {
+                Exercise("Wallet Balance Update", "Wallet balance `1200` hai. `250` add karke updated balance print karein.", """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        int balance = 1200;
+        // 250 add karein
+    }
+}
+""", """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        int balance = 1200;
+        balance += 250;
+        Console.WriteLine(balance);
+    }
+}
+""", "1450", "`balance += 250;` compound assignment use karein.", 1, 10)
+            },
+            QuizQuestions = new List<QuizQuestion>
+            {
+                Question("`x += 3;` kis ke equivalent hai?", "Compound addition existing value mein 3 add karke assign karta hai.", 1,
+                    ("x = 3;", false), ("x = x + 3;", true), ("x == x + 3;", false), ("x + 3 = x;", false)),
+                Question("Assignment operator ka symbol kya hai?", "`=` right value ko left variable mein assign karta hai.", 2,
+                    ("==", false), (">=", false), ("=", true), ("&&", false)),
+                Question("`stock -= 2;` ka kya meaning hai?", "`-=` current value se 2 subtract karke wapas assign karta hai.", 3,
+                    ("stock = 2;", false), ("stock == stock - 2;", false), ("stock + 2;", false), ("stock = stock - 2;", true))
+            }
+        },
+
+        // ============================================================
+        // 4. Comparison Operators
+        // ============================================================
+        new Lesson
+        {
+            ModuleId = moduleId,
+            OrderIndex = 4,
+            Title = "Comparison Operators",
+            Slug = "csharp-comparison-operators",
+            DifficultyLevel = DifficultyLevel.Beginner,
+            EstimatedMinutes = 13,
+            ShortSummary = "Values compare karke `bool` (`true`/`false`) result produce karein (`==`, `!=`, `>`, `<`, `>=`, `<=`).",
+            LearningObjectivesJson = Json(new[]
+            {
+                "Saare 6 comparison operators (`==`, `!=`, `>`, `<`, `>=`, `<=`) use karna.",
+                "Boundary values (`>= 18`, `<= 10`) accurately test karna.",
+                "Floating-point exact equality ka risk samajhna."
+            }),
+            WhatIsConcept = "**Comparison (Relational) operators** do values compare karte hain aur hamesha **`bool`** (`true` ya `false`) return karte hain.",
+            WhyWeNeedIt = "Age eligibility, price filters, minimum stock checks aur login validation sab comparisons par depend karte hain.",
+            HinglishExplanation = "**6 Comparison Operators:**\n- `==` Equal to (`8 == 8` → `True`)\n- `!=` Not equal to (`5 != 3` → `True`)\n- `>` Greater than\n- `<` Less than\n- `>=` Greater than or equal to (`age >= 18`)\n- `<=` Less than or equal to (`stock <= 10`)\n\n**Tip:** Boundary values hamesha check karo (`17`, `18`, `19`) — off-by-one bugs yahin pakde jaate hain!",
+            EnglishTechnicalDefinition = "Comparison operators evaluate equality (`==`, `!=`) or ordering (`<`, `>`, `<=`, `>=`) between operands and return a `System.Boolean` value.",
+            SyntaxCode = """
+==  !=  >  <  >=  <=
+bool eligible = age >= 18;
+""",
+            BasicExampleCode = """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        int age = 21;
+        Console.WriteLine(age >= 18);
+    }
+}
+""",
+            LineByLineExplanationJson = Json(new[]
+            {
+                Line("int age = 21;", "Applicant ki age variable mein store hai."),
+                Line("Console.WriteLine(age >= 18);", "`21 >= 18` `True` evaluate hokar print hota hai.")
+            }),
+            ExpectedOutput = "True",
+            HowItWorksInternally = "Compatible operand types par CLR comparison opcodes (`ceq`, `cgt`, `clt`) execute karke boolean result (`1`/`0`) stack par push karta hai.",
+            AspNetCoreUsage = "API stock validation, age filters aur LINQ `Where` predicates comparison operators par chalte hain.",
+            AspNetCoreCodeExample = """
+if (request.Quantity > product.AvailableStock)
+    return BadRequest("Insufficient stock.");
+""",
+            CommonMistakesJson = Json(new[]
+            {
+                Mistake("`=>` (lambda) ko `>=` samajhna", "if (age => 18) { }", "if (age >= 18) { }", "Greater-than-or-equal hamesha `>=` hota hai; `=>` lambda operator hai.")
+            }),
+            BestPracticesJson = Json(new[]
+            {
+                "Boundary values test karein: minimum, equal-to-limit aur just-outside-limit.",
+                "Floating-point exact `==` ke bajay tolerance (`Math.Abs(a - b) < epsilon`) use karein."
+            }),
+            QuickNotesJson = Json(new[]
+            {
+                "Every comparison returns `bool`.",
+                "`>=` (comparison) vs `=>` (lambda)."
+            }),
+            Summary = "Comparison operators conditions, validation guards aur filters ke liye reliable `bool` results dete hain.",
+            StarterPlaygroundCode = """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        int age = 21;
+        Console.WriteLine(age >= 18);
+    }
+}
+""",
+            IsPublished = true,
+            Examples = new List<LessonExample>
+            {
+                Example("Not Equal Check", "Authentication", "`!=` se mismatch verify karna.", """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        Console.WriteLine(5 != 3);
+    }
+}
+""", "True", 1),
+                Example("Boundary Stock Check", "Inventory", "Exact boundary value `<= 10` reorder check.", """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        int stock = 10;
+        Console.WriteLine(stock <= 10);
+    }
+}
+""", "True", 2, true),
+                Example("Equality Check", "Student Management", "Exact equality `==` test.", """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        Console.WriteLine(8 == 8);
+    }
+}
+""", "True", 3)
+            },
+            Exercises = new List<PracticeExercise>
+            {
+                Exercise("Minimum Age Check", "Age `17` hai. Check karein ki applicant `18` ya usse zyada hai ya nahi.", """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        int age = 17;
+        // comparison karein
+    }
+}
+""", """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        int age = 17;
+        bool eligible = age >= 18;
+        Console.WriteLine(eligible);
+    }
+}
+""", "False", "Greater-than-or-equal operator `>=` use karein.", 1, 10)
+            },
+            QuizQuestions = new List<QuizQuestion>
+            {
+                Question("Comparison operators ka return type kya hota hai?", "Comparison hamesha `bool` (`true` ya `false`) return karta hai.", 1,
+                    ("bool", true), ("int", false), ("string", false), ("void", false)),
+                Question("Greater than or equal ka sahi C# symbol kaunsa hai?", "`>=` greater-than-or-equal hai; `=>` lambda arrow hai.", 2,
+                    ("=>", false), (">=", true), ("><", false), ("==", false)),
+                Question("`!=` operator ka matlab kya hai?", "`!=` inequality check karta hai.", 3,
+                    ("Assignment", false), ("Greater than", false), ("Not equal", true), ("Logical AND", false))
+            }
+        },
+
+        // ============================================================
+        // 5. Logical Operators
+        // ============================================================
+        new Lesson
+        {
+            ModuleId = moduleId,
+            OrderIndex = 5,
+            Title = "Logical Operators",
+            Slug = "csharp-logical-operators",
+            DifficultyLevel = DifficultyLevel.Beginner,
+            EstimatedMinutes = 14,
+            ShortSummary = "Multiple Boolean conditions ko `&&` (AND), `||` (OR) aur `!` (NOT) aur short-circuit evaluation se combine karein.",
+            LearningObjectivesJson = Json(new[]
+            {
+                "`&&`, `||`, aur `!` operators combine karna.",
+                "Short-circuit evaluation (`&&` stops on `false`, `||` stops on `true`) samajhna.",
+                "Role-based access rules safely write karna."
+            }),
+            WhatIsConcept = "**Logical operators** (`&&`, `||`, `!`) multiple `bool` conditions ko combine ya invert karke ek final boolean decision banate hain.",
+            WhyWeNeedIt = "Login access, permissions, checkout validation aur eligibility checks aksar 2–3 conditions ek saath verify karte hain.",
+            HinglishExplanation = "**3 Logical Operators:**\n- **`&&` (AND):** `True` sirf jab **DONO** conditions `true` hon.\n- **`||` (OR):** `True` jab **kam se kam EK** condition `true` ho.\n- **`!` (NOT):** Result ulta kar deta hai (`!true` → `False`).\n\n**Short-Circuit Magic:**\n`user != null && user.IsActive` safe hai — agar `user` `null` hua to `&&` right side run hi nahi karta, isliye `NullReferenceException` bach jaata hai!",
+            EnglishTechnicalDefinition = "Conditional logical operators `&&` (AND) and `||` (OR) combine boolean operands with short-circuit evaluation, while `!` (NOT) negates a boolean operand.",
+            SyntaxCode = """
+conditionA && conditionB
+conditionA || conditionB
+!conditionA
+""",
+            BasicExampleCode = """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        bool active = true;
+        bool verified = false;
+        Console.WriteLine(active && verified);
+    }
+}
+""",
+            LineByLineExplanationJson = Json(new[]
+            {
+                Line("bool active = true; bool verified = false;", "Do independent account flags."),
+                Line("Console.WriteLine(active && verified);", "`&&` ke liye dono true chahiye, isliye `False` print hua.")
+            }),
+            ExpectedOutput = "False",
+            HowItWorksInternally = "`&&` left operand `false` hone par right operand skip karta hai; `||` left operand `true` hone par right operand skip karta hai (short-circuit evaluation).",
+            AspNetCoreUsage = "Authorization checks aur guard clauses mein multiple flags safely combine hote hain.",
+            AspNetCoreCodeExample = """
+bool canEdit = user.IsActive && user.Permissions.Contains("Edit");
+""",
+            CommonMistakesJson = Json(new[]
+            {
+                Mistake("Short-circuit `&&` ki jagah `&` use karna", "if (user != null & user.IsActive)", "if (user != null && user.IsActive)", "Single `&` dono sides evaluate karta hai aur `null` par crash ho sakta hai!")
+            }),
+            BestPracticesJson = Json(new[]
+            {
+                "Boolean logic ke liye `&&` / `||` use karein (short-circuit safe).",
+                "Complex rules ko named variables aur parentheses se todo."
+            }),
+            QuickNotesJson = Json(new[]
+            {
+                "`&&` stops on first `false`.",
+                "`||` stops on first `true`.",
+                "`!` inverts `bool`."
+            }),
+            Summary = "Logical operators real authorization aur validation rules ko concise, short-circuit-safe aur readable banate hain.",
+            StarterPlaygroundCode = """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        bool active = true;
+        bool verified = false;
+        Console.WriteLine($"AND: {active && verified} | OR: {active || verified}");
+    }
+}
+""",
+            IsPublished = true,
+            Examples = new List<LessonExample>
+            {
+                Example("OR Verification", "Authentication", "Email OR phone verified hone par login allow.", """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        bool email = false, phone = true;
+        Console.WriteLine(email || phone);
+    }
+}
+""", "True", 1),
+                Example("NOT Blocked Check", "Banking", "`!` se negated `blocked` flag check.", """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        bool blocked = false;
+        Console.WriteLine(!blocked);
+    }
+}
+""", "True", 2, true),
+                Example("AND True Case", "E-commerce", "Dono flags true hone par AND `True` deta hai.", """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        Console.WriteLine(true && true);
+    }
+}
+""", "True", 3)
+            },
+            Exercises = new List<PracticeExercise>
+            {
+                Exercise("Employee Access Rule", "Employee `active` hai aur `approvedDepartment` true ho tabhi access `True` hona chahiye.", """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        bool active = true;
+        bool approvedDepartment = false;
+        // rule check karein
+    }
+}
+""", """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        bool active = true;
+        bool approvedDepartment = false;
+        bool canAccess = active && approvedDepartment;
+        Console.WriteLine(canAccess);
+    }
+}
+""", "False", "Dono conditions required hain, isliye `&&` use karein.", 1, 10)
+            },
+            QuizQuestions = new List<QuizQuestion>
+            {
+                Question("Logical AND ka symbol kya hai?", "`&&` short-circuit logical AND hai.", 1,
+                    ("||", false), ("&&", true), ("!", false), ("&=", false)),
+                Question("`true || false` ka result kya hota hai?", "OR mein ek bhi operand true ho to result `True` hota hai.", 2,
+                    ("False", false), ("0", false), ("True", true), ("Compile error", false)),
+                Question("`!true` ka result kya hota hai?", "`!` boolean value ko invert karta hai.", 3,
+                    ("True", false), ("1", false), ("Null", false), ("False", true))
+            }
+        },
+
+        // ============================================================
+        // 6. Increment and Decrement
+        // ============================================================
+        new Lesson
+        {
+            ModuleId = moduleId,
+            OrderIndex = 6,
+            Title = "Increment and Decrement",
+            Slug = "csharp-increment-decrement",
+            DifficultyLevel = DifficultyLevel.Beginner,
+            EstimatedMinutes = 12,
+            ShortSummary = "`++` aur `--` operators, aur Prefix (`++x`) vs Postfix (`x++`) evaluation order ka clear difference.",
+            LearningObjectivesJson = Json(new[]
+            {
+                "`++` aur `--` se variable ko 1 step adjust karna.",
+                "Prefix (`++x` — pehle change, phir use) vs Postfix (`x++` — pehle use, phir change) predict karna.",
+                "Readable counter code likhna."
+            }),
+            WhatIsConcept = "`++` variable ko **1 se badhata** hai aur `--` **1 se ghatata** hai. Prefix (`++x`) aur Postfix (`x++`) ka farak expression return value mein dikhta hai.",
+            WhyWeNeedIt = "Loop counters, login retry attempts, sequence numbers aur stock decrements mein bahut common hai.",
+            HinglishExplanation = "**Prefix vs Postfix Secret:**\n- **`int y = ++x;`** (Prefix) → Pehle `x` badha (`5 → 6`), phir `y` ko `6` mila! Result: `x=6, y=6`.\n- **`int y = x++;`** (Postfix) → Pehle `y` ko old `x` (`5`) mila, phir `x` badha (`5 → 6`)! Result: `x=6, y=5`.\n\nStandalone line (`count++;`) mein dono ka final result bilkul same hota hai!",
+            EnglishTechnicalDefinition = "The unary `++` and `--` operators increment or decrement a numeric variable by 1. Prefix forms evaluate to the updated value; postfix forms evaluate to the original value prior to mutation.",
+            SyntaxCode = """
+count++;
+++count;
+count--;
+--count;
+""",
+            BasicExampleCode = """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        int attempts = 2;
+        attempts++;
+        Console.WriteLine(attempts);
+    }
+}
+""",
+            LineByLineExplanationJson = Json(new[]
+            {
+                Line("int attempts = 2;", "Starting retry count."),
+                Line("attempts++;", "Value 1 se increase hokar `3` hui."),
+                Line("Console.WriteLine(attempts);", "`3` print hota hai.")
+            }),
+            ExpectedOutput = "3",
+            HowItWorksInternally = "Compiler prefix mein increment-then-load emit karta hai, jabki postfix mein load-original-then-increment-and-store emit hota hai.",
+            AspNetCoreUsage = "Retry loops, pagination counters aur request attempt trackers mein `retryCount++;` widely used hai.",
+            AspNetCoreCodeExample = """
+retryCount++;
+""",
+            CommonMistakesJson = Json(new[]
+            {
+                Mistake("`Console.WriteLine(count++)` se incremented value expect karna", "int c = 5;\nConsole.WriteLine(c++); // prints 5!", "int c = 5;\nc++;\nConsole.WriteLine(c); // prints 6", "Postfix purani value return karta hai; clear readability ke liye separate line use karein.")
+            }),
+            BestPracticesJson = Json(new[]
+            {
+                "Ek hi complex expression mein multiple `++`/`--` avoid karein.",
+                "Separate statement (`count++;`) bugs aur confusion zero karta hai."
+            }),
+            QuickNotesJson = Json(new[]
+            {
+                "Prefix `++x`: returns NEW value.",
+                "Postfix `x++`: returns OLD value."
+            }),
+            Summary = "Increment aur decrement counters ko clean banate hain — prefix vs postfix difference output-based interview questions mein zaroor poocha jaata hai.",
+            StarterPlaygroundCode = """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        int a = 5;
+        Console.WriteLine($"++a returns {++a}, a is now {a}");
+        int b = 5;
+        Console.WriteLine($"b++ returns {b++}, b is now {b}");
+    }
+}
+""",
+            IsPublished = true,
+            Examples = new List<LessonExample>
+            {
+                Example("Prefix Increment", "Student Management", "`++x` pehle increment karke `6,6` print karta hai.", """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        int x = 5;
+        int y = ++x;
+        Console.WriteLine($"{x},{y}");
+    }
+}
+""", "6,6", 1),
+                Example("Postfix Increment", "Authentication", "`x++` old value `y` ko dekar `6,5` print karta hai.", """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        int x = 5;
+        int y = x++;
+        Console.WriteLine($"{x},{y}");
+    }
+}
+""", "6,5", 2, true),
+                Example("Stock Decrement", "Inventory", "`stock--` ek item dispatch ke baad count ghatata hai.", """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        int stock = 3;
+        stock--;
+        Console.WriteLine(stock);
+    }
+}
+""", "2", 3)
+            },
+            Exercises = new List<PracticeExercise>
+            {
+                Exercise("Retry Counter", "Attempts `4` hain. Ek attempt increment karke print karein.", """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        int attempts = 4;
+        // increment karein
+    }
+}
+""", """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        int attempts = 4;
+        attempts++;
+        Console.WriteLine(attempts);
+    }
+}
+""", "5", "Postfix ya prefix `++` use karein.", 1, 10)
+            },
+            QuizQuestions = new List<QuizQuestion>
+            {
+                Question("`++` operator kya karta hai?", "Increment operator value ko 1 se increase karta hai.", 1,
+                    ("Value ko 1 se increase", true), ("Value ko 1 se decrease", false), ("Value ko 2 se multiply", false), ("Value reset", false)),
+                Question("`int x = 5; int y = x++;` mein `y` ki value kya hogi?", "Postfix expression purani value (`5`) return karta hai.", 2,
+                    ("6", false), ("5", true), ("4", false), ("0", false)),
+                Question("`int x = 5; int y = ++x;` mein `y` ki value kya hogi?", "Prefix pehle increment karta hai phir updated value (`6`) return karta hai.", 3,
+                    ("5", false), ("4", false), ("6", true), ("0", false))
+            }
+        },
+
+        // ============================================================
+        // 7. Bitwise Operators
+        // ============================================================
+        new Lesson
+        {
+            ModuleId = moduleId,
+            OrderIndex = 7,
+            Title = "Bitwise Operators",
+            Slug = "csharp-bitwise-operators",
+            DifficultyLevel = DifficultyLevel.Intermediate,
+            EstimatedMinutes = 16,
+            ShortSummary = "Integers ke binary bits par `&`, `|`, `^`, `~`, `<<`, `>>` operations aur permission flags!",
+            LearningObjectivesJson = Json(new[]
+            {
+                "Binary bit-level operations (`&`, `|`, `^`, `~`, `<<`, `>>`) evaluate karna.",
+                "Permission flag masks combine (`|`) aur test (`&`) karna.",
+                "Logical `&&`/`||` vs bitwise `&`/`|` confuse na karna."
+            }),
+            WhatIsConcept = "**Bitwise operators** integers ke individual **binary bits (`0`/`1`)** par directly operations perform karte hain: `&` (AND), `|` (OR), `^` (XOR), `~` (NOT), `<<` (left shift), `>>` (right shift).",
+            WhyWeNeedIt = "Compact permission flags (`Read | Write | Delete`), `[Flags]` enums, binary protocols aur high-performance masks mein bitwise operators use hote hain.",
+            HinglishExplanation = "**Binary Quick Example (`5 = 0101`, `3 = 0011`):**\n- **`5 & 3`** = `0001` = **`1`** (dono bit `1` hon to `1`)\n- **`5 | 3`** = `0111` = **`7`** (koi bhi bit `1` ho to `1` — flags **combine** karne ke liye!)\n- **`5 ^ 3`** = `0110` = **`6`** (different bits hon to `1`)\n- **`1 << 3`** = `1000` = **`8`** (3 positions left shift = `1 * 2³`!)\n\n**Real Tip:** Permission check `bool canRead = (perms & Read) == Read;` `[Flags]` enums mein bahut clean hai!",
+            EnglishTechnicalDefinition = "Bitwise operators manipulate the individual binary bits of integral operands: `&` (AND), `|` (OR), `^` (XOR), `~` (complement), `<<` (left shift), and `>>` (right shift).",
+            SyntaxCode = """
+&  |  ^  ~  <<  >>
+int flags = read | write;
+""",
+            BasicExampleCode = """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        int read = 1;
+        int write = 2;
+        int permissions = read | write;
+        Console.WriteLine(permissions);
+    }
+}
+""",
+            LineByLineExplanationJson = Json(new[]
+            {
+                Line("int read = 1; int write = 2;", "Power-of-2 bit flags (`01` aur `10`)."),
+                Line("int permissions = read | write;", "Bitwise OR dono bits set karke `11` (`3`) banata hai."),
+                Line("Console.WriteLine(permissions);", "`3` print hota hai.")
+            }),
+            ExpectedOutput = "3",
+            HowItWorksInternally = "CPU ALU direct single-cycle bitwise instructions (`AND`, `OR`, `XOR`, `SHL`, `SHR`) execute karta hai.",
+            AspNetCoreUsage = "Role/Permission `[Flags]` enums, feature toggles aur `FileAccess.Read | FileAccess.Write` jaise .NET BCL flags bitwise OR/AND use karte hain.",
+            AspNetCoreCodeExample = """
+bool canRead = (permissions & readPermission) == readPermission;
+""",
+            CommonMistakesJson = Json(new[]
+            {
+                Mistake("Logical `||` aur bitwise `|` mix karna", "int p = read || write;", "int p = read | write;", "Numbers ke flags combine karne ke liye single `|` lagta hai.")
+            }),
+            BestPracticesJson = Json(new[]
+            {
+                "Raw magic numbers (`1`, `2`, `4`) ke bajay `[Flags]` enum ya named constants use karein."
+            }),
+            QuickNotesJson = Json(new[]
+            {
+                "`|` combines flags; `&` tests flags.",
+                "`1 << n` equals `2^n`."
+            }),
+            Summary = "Bitwise operators permissions masks aur compact binary flags ko ultra-fast aur clean banate hain.",
+            StarterPlaygroundCode = """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        int read = 1, write = 2;
+        int perms = read | write;
+        Console.WriteLine($"Perms: {perms} | HasWrite: {(perms & write) == write}");
+    }
+}
+""",
+            IsPublished = true,
+            Examples = new List<LessonExample>
+            {
+                Example("Bitwise AND", "Authentication", "`6 (110) & 3 (011)` common bit check.", """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        Console.WriteLine(6 & 3);
+    }
+}
+""", "2", 1),
+                Example("Bitwise XOR", "C# Fundamentals", "`5 (0101) ^ 3 (0011)` = `6 (0110)`.", """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        Console.WriteLine(5 ^ 3);
+    }
+}
+""", "6", 2, true),
+                Example("Left Shift", "Inventory", "`1 << 3` shifts bit 3 positions left (`8`).", """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        Console.WriteLine(1 << 3);
+    }
+}
+""", "8", 3)
+            },
+            Exercises = new List<PracticeExercise>
+            {
+                Exercise("Permission Flags", "`read = 1` aur `write = 2` flags ko bitwise OR se combine karke print karein.", """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        int read = 1;
+        int write = 2;
+        // combine flags
+    }
+}
+""", """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        int read = 1;
+        int write = 2;
+        int permissions = read | write;
+        Console.WriteLine(permissions);
+    }
+}
+""", "3", "Bitwise OR `|` se flags combine karein.", 1, 10)
+            },
+            QuizQuestions = new List<QuizQuestion>
+            {
+                Question("Bitwise OR ka symbol kya hai?", "`|` bitwise OR hai; `||` logical OR hai.", 1,
+                    ("||", false), ("|", true), ("&&", false), ("^", false)),
+                Question("`5 & 3` ka result kya hota hai?", "`0101 AND 0011 = 0001` (`1`).", 2,
+                    ("7", false), ("6", false), ("1", true), ("0", false)),
+                Question("`1 << 3` ka result kya hota hai?", "Left shift `1` ko 3 positions shift karke `8` banata hai.", 3,
+                    ("3", false), ("4", false), ("6", false), ("8", true))
+            }
+        },
+
+        // ============================================================
+        // 8. Ternary Operator
+        // ============================================================
+        new Lesson
+        {
+            ModuleId = moduleId,
+            OrderIndex = 8,
+            Title = "Ternary Operator",
+            Slug = "csharp-ternary-operator",
+            DifficultyLevel = DifficultyLevel.Beginner,
+            EstimatedMinutes = 12,
+            ShortSummary = "Concise two-way conditional expression `condition ? valueIfTrue : valueIfFalse`.",
+            LearningObjectivesJson = Json(new[]
+            {
+                "Simple `if/else` value selection ko clean `?:` ternary se likhna.",
+                "Dono branches ke compatible types rule samajhna.",
+                "Nested ternary over-use avoid karna."
+            }),
+            WhatIsConcept = "**Ternary conditional operator (`?:`)** ek 3-part inline expression hai: `condition ? valueIfTrue : valueIfFalse`.",
+            WhyWeNeedIt = "Status labels (`\"Active\"` / `\"Inactive\"`), eligibility flags aur simple discounts ek clean line mein express karne ke liye.",
+            HinglishExplanation = "**Syntax:** `string status = age >= 18 ? \"Adult\" : \"Minor\";`\n- `?` ke pehle = **Condition** (`bool`)\n- `?` aur `:` ke beech = **`true` hone par value**\n- `:` ke baad = **`false` hone par value**\n\n**Tip:** Sirf simple two-way choice ke liye ternary use karo! Agar 2 se zyada nested ternaries aa jaayein, to readable `if / else if / else` ya `switch` expression use karo.",
+            EnglishTechnicalDefinition = "The conditional operator `?:` evaluates a boolean condition and returns one of two compatible branch expressions, evaluating only the selected branch.",
+            SyntaxCode = """
+string status = age >= 18 ? "Adult" : "Minor";
+""",
+            BasicExampleCode = """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        int age = 16;
+        string category = age >= 18 ? "Adult" : "Minor";
+        Console.WriteLine(category);
+    }
+}
+""",
+            LineByLineExplanationJson = Json(new[]
+            {
+                Line("int age = 16;", "Test age value."),
+                Line("age >= 18 ? \"Adult\" : \"Minor\"", "`16 >= 18` `false` hai, isliye `\"Minor\"` select hota hai."),
+                Line("Console.WriteLine(category);", "`Minor` print hota hai.")
+            }),
+            ExpectedOutput = "Minor",
+            HowItWorksInternally = "Short-circuit selection hota hai — sirf chosen branch evaluate hoti hai.",
+            AspNetCoreUsage = "DTO status labels (`\"Active\"` vs `\"Inactive\"`) aur API response summaries mein clean inline mapping.",
+            AspNetCoreCodeExample = """
+var label = employee.IsActive ? "Active" : "Inactive";
+""",
+            CommonMistakesJson = Json(new[]
+            {
+                Mistake("Deeply nested unreadable ternary", "var s = a ? (b ? \"X\" : \"Y\") : (c ? \"Z\" : \"W\");", "if (a && b) s = \"X\";\nelse s = \"Other\";", "Complex branching ke liye `if/else` ya `switch` expression zyada readable hota hai.")
+            }),
+            BestPracticesJson = Json(new[]
+            {
+                "Simple two-way value selections tak ternary ko limit rakhein."
+            }),
+            QuickNotesJson = Json(new[]
+            {
+                "`condition ? whenTrue : whenFalse`.",
+                "3 operands; only selected branch runs."
+            }),
+            Summary = "Ternary `?:` crisp two-way value selection ke liye ideal hai — readability maintain karne ke liye nesting avoid karein.",
+            StarterPlaygroundCode = """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        int age = 16;
+        string category = age >= 18 ? "Adult" : "Minor";
+        Console.WriteLine(category);
+    }
+}
+""",
+            IsPublished = true,
+            Examples = new List<LessonExample>
+            {
+                Example("Discount Eligibility Label", "E-commerce", "Minimum order amount check karke label choose karna.", """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        int amount = 1200;
+        string label = amount >= 1000 ? "Eligible" : "Not eligible";
+        Console.WriteLine(label);
+    }
+}
+""", "Eligible", 1),
+                Example("Number Sign Label", "Banking", "Transaction amount non-negative ya negative flag.", """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        int n = -2;
+        string sign = n >= 0 ? "Non-negative" : "Negative";
+        Console.WriteLine(sign);
+    }
+}
+""", "Negative", 2, true),
+                Example("Stock Status Label", "Inventory", "Zero stock par `Out of stock` return karna.", """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        int stock = 0;
+        string status = stock > 0 ? "Available" : "Out of stock";
+        Console.WriteLine(status);
+    }
+}
+""", "Out of stock", 3)
+            },
+            Exercises = new List<PracticeExercise>
+            {
+                Exercise("Pass or Fail Label", "Marks `40` hain. `35` ya usse zyada par `Pass`, otherwise `Fail` print karein.", """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        int marks = 40;
+        // ternary use karein
+    }
+}
+""", """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        int marks = 40;
+        string result = marks >= 35 ? "Pass" : "Fail";
+        Console.WriteLine(result);
+    }
+}
+""", "Pass", "`condition ? \"Pass\" : \"Fail\"` format use karein.", 1, 10)
+            },
+            QuizQuestions = new List<QuizQuestion>
+            {
+                Question("Ternary operator ka symbol kya hai?", "Ternary conditional operator `?:` use karta hai.", 1,
+                    ("??", false), ("=>", false), ("?:", true), ("::", false)),
+                Question("Ternary expression mein kitne operands/parts hote hain?", "Condition + true expression + false expression = 3 parts.", 2,
+                    ("3", true), ("2", false), ("1", false), ("4", false)),
+                Question("Condition `false` ho to kaunsa branch select hota hai?", "Colon (`:`) ke baad wala false expression evaluate hota hai.", 3,
+                    ("True expression", false), ("False expression", true), ("Dono", false), ("Koi nahi", false))
+            }
+        },
+
+        // ============================================================
+        // 9. Operator Precedence and Associativity
+        // ============================================================
+        new Lesson
+        {
+            ModuleId = moduleId,
+            OrderIndex = 9,
+            Title = "Operator Precedence and Associativity",
+            Slug = "csharp-operator-precedence",
+            DifficultyLevel = DifficultyLevel.Beginner,
+            EstimatedMinutes = 14,
+            ShortSummary = "Expressions evaluation priority (`*` before `+`), left/right associativity aur explicit parentheses `()`.",
+            LearningObjectivesJson = Json(new[]
+            {
+                "Predict why `2 + 3 * 4` equals `14` while `(2 + 3) * 4` equals `20`.",
+                "Left-to-right (`20 / 5 * 2 = 8`) vs right-to-left (`a = b = 5`) associativity samajhna.",
+                "Financial aur eligibility formulas mein parentheses se ambiguity eliminate karna."
+            }),
+            WhatIsConcept = "**Precedence** batati hai ki kaunsa operator **pehle** evaluate hoga (priority). **Associativity** batati hai ki *equal precedence* wale operators **left-to-right** ya **right-to-left** group honge.",
+            WhyWeNeedIt = "Parentheses ke bina tax, discount aur authorization expressions silently galat result de sakte hain!",
+            HinglishExplanation = "**Core Priority Order (High → Low):**\n1. `()` Parentheses\n2. `++`, `--`, `!`\n3. `*`, `/`, `%` (Left-to-Right)\n4. `+`, `-` (Left-to-Right)\n5. `<`, `<=`, `>`, `>=`, `==`, `!=`\n6. `&&`, `||`\n7. `?:`, `??`\n8. `=`, `+=`, `-=` (Right-to-Left!)\n\n**Golden Rule:** Business formulas mein hamesha explicit `()` lagao — jaise `subtotal + (subtotal * taxRate) - discount;`!",
+            EnglishTechnicalDefinition = "Operator precedence determines binding priority in compound expressions, while associativity determines grouping order among equal-precedence operators. Parentheses explicitly override default precedence.",
+            SyntaxCode = """
+int result = (2 + 3) * 4; // 20
+// Without parentheses: 2 + 3 * 4 == 14
+""",
+            BasicExampleCode = """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        int result = 2 + 3 * 4;
+        Console.WriteLine(result);
+    }
+}
+""",
+            LineByLineExplanationJson = Json(new[]
+            {
+                Line("2 + 3 * 4", "`*` ki priority `+` se zyada hai: `3 * 4 = 12`, phir `2 + 12 = 14`."),
+                Line("Console.WriteLine(result);", "`14` print hota hai (NOT `20`!).")
+            }),
+            ExpectedOutput = "14",
+            HowItWorksInternally = "Parser precedence table ke basis par Abstract Syntax Tree (AST) build karta hai — parentheses sub-tree ko highest priority dete hain.",
+            AspNetCoreUsage = "Tax, discount aur invoice formulas mein parentheses review errors aur subtle financial bugs rokte hain.",
+            AspNetCoreCodeExample = """
+decimal payable = subtotal + (subtotal * taxRate) - discount;
+""",
+            CommonMistakesJson = Json(new[]
+            {
+                Mistake("Left-to-right universal assume karna", "int r = 2 + 3 * 4; // expects 20, gets 14!", "int r = (2 + 3) * 4; // 20", "Evaluation order precedence rules follow karta hai, sirf reading direction nahi.")
+            }),
+            BestPracticesJson = Json(new[]
+            {
+                "Critical business formulas mein parentheses explicitly add karein."
+            }),
+            QuickNotesJson = Json(new[]
+            {
+                "`2 + 3 * 4 = 14`; `(2 + 3) * 4 = 20`.",
+                "`20 / 5 * 2 = 8` (left-to-right)."
+            }),
+            Summary = "Precedence aur associativity expression evaluation predict karne ke rules hain — explicit parentheses har code review ko clear banate hain.",
+            StarterPlaygroundCode = """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        Console.WriteLine(2 + 3 * 4);
+        Console.WriteLine((2 + 3) * 4);
+        Console.WriteLine(20 / 5 * 2);
+    }
+}
+""",
+            IsPublished = true,
+            Examples = new List<LessonExample>
+            {
+                Example("Default Precedence", "E-commerce", "Multiplication addition se pehle evaluate hoti hai.", """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        Console.WriteLine(2 + 3 * 4);
+    }
+}
+""", "14", 1),
+                Example("Parentheses Override", "E-commerce", "Parentheses addition ko pehle force karte hain.", """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        Console.WriteLine((2 + 3) * 4);
+    }
+}
+""", "20", 2, true),
+                Example("Left-to-Right Associativity", "Student Management", "`/` aur `*` same precedence par left-to-right evaluate hote hain.", """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        int value = 20 / 5 * 2;
+        Console.WriteLine(value);
+    }
+}
+""", "8", 3)
+            },
+            Exercises = new List<PracticeExercise>
+            {
+                Exercise("Order Total Formula", "Subtotal `1000`, tax `18%` (`0.18m`) aur discount `100` hai. Parentheses use karke payable print karein (`:F2`).", """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        decimal subtotal = 1000m;
+        decimal taxRate = 0.18m;
+        decimal discount = 100m;
+        // payable calculate aur :F2 format mein print karein
+    }
+}
+""", """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        decimal subtotal = 1000m;
+        decimal taxRate = 0.18m;
+        decimal discount = 100m;
+        decimal payable = subtotal + (subtotal * taxRate) - discount;
+        Console.WriteLine(payable.ToString("F2"));
+    }
+}
+""", "1080.00", "Tax calculate karke subtotal mein add karein, discount subtract karein, aur `:F2` format use karein.", 1, 10)
+            },
+            QuizQuestions = new List<QuizQuestion>
+            {
+                Question("Precedence kya decide karti hai?", "Precedence operators ki evaluation priority define karti hai.", 1,
+                    ("Variable scope", false), ("Operator evaluation priority", true), ("Class inheritance", false), ("Loop count", false)),
+                Question("`2 + 3 * 4` ka result kya hoga?", "Multiplication addition se pehle hoti hai: `2 + 12 = 14`.", 2,
+                    ("20", false), ("24", false), ("14", true), ("11", false)),
+                Question("Evaluation grouping explicitly change karne ke liye kya use karein?", "Parentheses `()` default precedence override karte hain.", 3,
+                    ("Braces {}", false), ("Square brackets []", false), ("Semicolon ;", false), ("Parentheses ()", true))
+            }
+        },
+
+        // ============================================================
+        // 10. Null-Coalescing and Null-Conditional Operators
+        // ============================================================
+        new Lesson
+        {
+            ModuleId = moduleId,
+            OrderIndex = 10,
+            Title = "Null-Coalescing and Null-Conditional Operators",
+            Slug = "csharp-null-operators",
+            DifficultyLevel = DifficultyLevel.Beginner,
+            EstimatedMinutes = 15,
+            ShortSummary = "Nullable values ko crash-free handle karne ke liye `??`, `??=` aur `?.` operators.",
+            LearningObjectivesJson = Json(new[]
+            {
+                "`??` (fallback value), `??=` (null-coalescing assignment) aur `?.` (null-conditional access) master karna.",
+                "Samajhna ki `??` sirf `null` check karta hai — empty string `\"\"` nahi!",
+                "`NullReferenceException` prevent karna optional DTO fields par."
+            }),
+            WhatIsConcept = "- **`??`** — Left value `null` ho to right fallback value return karta hai.\n- **`??=`** — Variable `null` ho tabhi fallback assign karta hai.\n- **`?.`** — Receiver `null` ho to member access skip karke `null` return karta hai (no crash!).",
+            WhyWeNeedIt = "Optional user profiles, nullable config settings aur API responses mein `null` values common hoti hain — ye operators `NullReferenceException` rokte hain.",
+            HinglishExplanation = "**3 Super Clean Null Operators:**\n- `string display = userName ?? \"Guest\";` → `null` hua to `\"Guest\"`.\n- `theme ??= \"Light\";` → `theme` `null` hua tabhi `\"Light\"` assign hoga.\n- `int? len = name?.Length;` → `name` `null` hua to crash nahi hoga, `null` return hoga!\n\n**Watch Out:** `\"\" ?? \"Guest\"` **`\"\"`** return karta hai (kyunki empty string `null` nahi hai!). Empty check ke liye `string.IsNullOrWhiteSpace(...)` use karo!",
+            EnglishTechnicalDefinition = "`??` returns the right operand when the left operand is `null`. `??=` assigns the right operand only if the left operand is `null`. `?.` short-circuits member access when the receiver is `null`, returning `null`.",
+            SyntaxCode = """
+string name = input ?? "Unknown";
+settings.Theme ??= "Light";
+string? city = customer?.Address?.City;
+""",
+            BasicExampleCode = """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        string? input = null;
+        string display = input ?? "Guest";
+        Console.WriteLine(display);
+    }
+}
+""",
+            LineByLineExplanationJson = Json(new[]
+            {
+                Line("string? input = null;", "Nullable string input missing (`null`)."),
+                Line("string display = input ?? \"Guest\";", "`input` `null` hai, isliye fallback `\"Guest\"` return hua."),
+                Line("Console.WriteLine(display);", "`Guest` print hota hai.")
+            }),
+            ExpectedOutput = "Guest",
+            HowItWorksInternally = "`??` aur `?.` short-circuit evaluation karte hain: right side ya member access tabhi execute hota hai jab required ho.",
+            AspNetCoreUsage = "Optional DTO properties, default query params aur configuration values read karte waqt `??` har ASP.NET Core repo mein standard hai.",
+            AspNetCoreCodeExample = """
+var displayName = request.Name ?? "Anonymous";
+""",
+            CommonMistakesJson = Json(new[]
+            {
+                Mistake("Empty string par `??` se fallback expect karna", "string s = \"\";\nConsole.WriteLine(s ?? \"Guest\"); // prints empty!", "string s = \"\";\nConsole.WriteLine(string.IsNullOrWhiteSpace(s) ? \"Guest\" : s);", "`??` sirf `null` check karta hai, `\"\"` nahi.")
+            }),
+            BestPracticesJson = Json(new[]
+            {
+                "Null vs empty string requirements clearly distinguish karein.",
+                "Project mein `<Nullable>enable</Nullable>` on rakhein."
+            }),
+            QuickNotesJson = Json(new[]
+            {
+                "`??` = fallback; `??=` = assign if null; `?.` = safe access.",
+                "`\"\" ?? \"Guest\"` returns `\"\"`."
+            }),
+            Summary = "Null-coalescing aur null-conditional operators `NullReferenceException` eliminate karke optional data handling ko clean banate hain.",
+            StarterPlaygroundCode = """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        string? name = null;
+        Console.WriteLine(name ?? "Guest");
+        name ??= "Default Learner";
+        Console.WriteLine(name);
+    }
+}
+""",
+            IsPublished = true,
+            Examples = new List<LessonExample>
+            {
+                Example("Null-Conditional Safe Access", "Authentication", "`name` null hone par `?.Length` crash nahi karta.", """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        string? name = null;
+        Console.WriteLine(name?.Length ?? 0);
+    }
+}
+""", "0", 1),
+                Example("Null-Coalescing Assignment", "Employee Management", "`??=` sirf `null` variable ko default theme assign karta hai.", """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        string? theme = null;
+        theme ??= "Light";
+        Console.WriteLine(theme);
+    }
+}
+""", "Light", 2, true),
+                Example("Non-Null Keeps Original", "E-commerce", "Value present hone par right fallback ignore hota hai.", """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        string? city = "Bhopal";
+        Console.WriteLine(city ?? "Unknown");
+    }
+}
+""", "Bhopal", 3)
+            },
+            Exercises = new List<PracticeExercise>
+            {
+                Exercise("Default Display Name", "`string? name = null;` ho to fallback `\"Guest\"` print karein.", """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        string? name = null;
+        // fallback apply karein
+    }
+}
+""", """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        string? name = null;
+        string display = name ?? "Guest";
+        Console.WriteLine(display);
+    }
+}
+""", "Guest", "Null-coalescing operator `??` use karein.", 1, 10)
+            },
+            QuizQuestions = new List<QuizQuestion>
+            {
+                Question("`??` operator kab fallback return karta hai?", "Null-coalescing sirf `null` ko check karta hai (`0`, `false`, `\"\"` nahi).", 1,
+                    ("Left operand zero ho", false), ("Left operand null ho", true), ("Left operand false ho", false), ("Har baar", false)),
+                Question("`??=` operator kya karta hai?", "`??=` value sirf tab assign karta hai jab left variable `null` ho.", 2,
+                    ("Variable ko always overwrite", false), ("Null throw", false), ("Null variable ko fallback assign", true), ("String compare", false)),
+                Question("`?.` operator ka purpose kya hai?", "`?.` receiver `null` hone par member access skip karke `null` return karta hai.", 3,
+                    ("Arithmetic division", false), ("Bit shifting", false), ("Assignment", false), ("Null-safe member access", true))
+            }
+        },
+
+        // ============================================================
+        // 11. Real-Life Operators Code Challenge – Employee Payroll
+        // ============================================================
+        new Lesson
+        {
+            ModuleId = moduleId,
+            OrderIndex = 11,
+            Title = "Real-Life Operators Code Challenge: Employee Payroll",
+            Slug = "csharp-operators-code-challenge",
+            DifficultyLevel = DifficultyLevel.Beginner,
+            EstimatedMinutes = 25,
+            ShortSummary = "Module 05 Capstone: Arithmetic, comparison, logical aur ternary operators combine karke Employee Payroll aur eligibility calculate karein!",
+            LearningObjectivesJson = Json(new[]
+            {
+                "Arithmetic (`+`, `-`) se exact `decimal` gross & net salary nikalna.",
+                "Comparison (`>=`) + Logical (`&&`) se bonus eligibility evaluate karna.",
+                "Ternary (`?:`) se concise status label display karna."
+            }),
+            WhatIsConcept = "Real business systems ek feature mein **multiple operator groups** combine karte hain: Payroll mein **arithmetic**, eligibility rules mein **comparison + logical**, aur display label mein **ternary**!",
+            WhyWeNeedIt = "Theory ko real-world backend business logic mein convert karna interviews aur daily software development ka core skill hai.",
+            HinglishExplanation = "**Challenge Breakdown:**\n1. `gross = basic + allowance + bonus`\n2. `net = gross - deductions`\n3. `eligible = active && rating >= 4`\n4. `status = eligible ? \"Eligible\" : \"Not eligible\"`\n\nExact decimal accuracy ke liye `m` suffix use karo aur neeche Practice Exercise solve karke real `.NET 8` runner se verify karo!",
+            EnglishTechnicalDefinition = "A Module 05 capstone challenge integrating decimal arithmetic, relational comparison, short-circuit logical AND, and conditional ternary operators into a cohesive employee payroll rule engine.",
+            SyntaxCode = """
+decimal gross = basic + allowance + bonus;
+decimal net = gross - deductions;
+bool eligible = isActive && rating >= 4;
+string status = eligible ? "Eligible" : "Not eligible";
+""",
+            BasicExampleCode = """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        decimal basic = 30000m;
+        decimal allowance = 5000m;
+        decimal bonus = 2000m;
+        decimal deductions = 1500m;
+        decimal net = basic + allowance + bonus - deductions;
+        Console.WriteLine(net);
+    }
+}
+""",
+            LineByLineExplanationJson = Json(new[]
+            {
+                Line("decimal basic = 30000m; ...", "All payroll amounts strictly in `decimal`."),
+                Line("decimal net = basic + allowance + bonus - deductions;", "`30000 + 5000 + 2000 - 1500 = 35500`."),
+                Line("Console.WriteLine(net);", "`35500` print hota hai.")
+            }),
+            ExpectedOutput = "35500",
+            HowItWorksInternally = "Har sub-expression apne operand types aur operator precedence ke hisaab se evaluate hokar clean typed results (`decimal`, `bool`, `string`) banata hai.",
+            AspNetCoreUsage = "Payroll microservices yahi rules calculate karke EF Core se `PayrollRecords` table mein persist karti hain.",
+            AspNetCoreCodeExample = """
+decimal netSalary = employee.BasicSalary + employee.Allowance + bonus - deductions;
+""",
+            CommonMistakesJson = Json(new[]
+            {
+                Mistake("Payroll money mein `double` use karna", "double net = 30000 + 5000 + 2000 - 1500;", "decimal net = 30000m + 5000m + 2000m - 1500m;", "Financial calculations mein hamesha `decimal` use karein.")
+            }),
+            BestPracticesJson = Json(new[]
+            {
+                "Complex business rules ko intermediate named variables (`gross`, `net`, `eligible`) mein tod kar likhein."
+            }),
+            QuickNotesJson = Json(new[]
+            {
+                "Combines Arithmetic + Comparison + Logical + Ternary.",
+                "Module 05 complete!"
+            }),
+            Summary = "Congratulations! Module 05 complete — aapne C# ke saare essential operators real-world Employee Payroll workflow mein master kar liye!",
+            StarterPlaygroundCode = """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        decimal basic = 30000m;
+        decimal allowance = 5000m;
+        decimal bonus = 2000m;
+        decimal deductions = 1500m;
+        bool active = true;
+        int rating = 4;
+
+        decimal net = basic + allowance + bonus - deductions;
+        bool eligible = active && rating >= 4;
+        string status = eligible ? "Eligible" : "Not eligible";
+
+        Console.WriteLine($"Net Salary: {net}");
+        Console.WriteLine(status);
+    }
+}
+""",
+            IsPublished = true,
+            Examples = new List<LessonExample>
+            {
+                Example("Net Salary Formula", "Employee Management", "Gross aur deductions se net pay nikalna.", """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        decimal net = 30000m + 5000m + 2000m - 1500m;
+        Console.WriteLine(net);
+    }
+}
+""", "35500", 1),
+                Example("Bonus Eligibility Rule", "Employee Management", "Active aur performance rating check `&&` ke saath.", """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        bool active = true;
+        int rating = 4;
+        Console.WriteLine(active && rating >= 4);
+    }
+}
+""", "True", 2, true),
+                Example("Eligibility Status Label", "Banking", "Ternary operator se clear display string.", """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        bool eligible = false;
+        Console.WriteLine(eligible ? "Eligible" : "Not eligible");
+    }
+}
+""", "Not eligible", 3)
+            },
+            Exercises = new List<PracticeExercise>
+            {
+                Exercise("Employee Payroll Calculator", "Basic salary `30000`, allowance `5000`, bonus `2000`, deductions `1500`, `active = true`, `rating = 4`. Exact print karein:\n`Net Salary: 35500`\n`Eligible`", """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        decimal basic = 30000m;
+        decimal allowance = 5000m;
+        decimal bonus = 2000m;
+        decimal deductions = 1500m;
+        bool active = true;
+        int rating = 4;
+        // net salary aur eligibility print karein
+    }
+}
+""", """
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        decimal basic = 30000m;
+        decimal allowance = 5000m;
+        decimal bonus = 2000m;
+        decimal deductions = 1500m;
+        bool active = true;
+        int rating = 4;
+
+        decimal net = basic + allowance + bonus - deductions;
+        bool eligible = active && rating >= 4;
+        string status = eligible ? "Eligible" : "Not eligible";
+
+        Console.WriteLine($"Net Salary: {net}");
+        Console.WriteLine(status);
+    }
+}
+""", "Net Salary: 35500\nEligible", "Arithmetic se `net`, `&&` se `eligible`, aur `?:` se label banayein.", 1, 25)
+            },
+            QuizQuestions = new List<QuizQuestion>
+            {
+                Question("Payroll money calculations ke liye recommended C# type kaunsa hai?", "`decimal` financial decimal calculations ke liye best precision deta hai.", 1,
+                    ("double", false), ("bool", false), ("decimal", true), ("char", false)),
+                Question("`active && rating >= 4` kab `true` hoga?", "AND ke dono conditions (`active == true` AND `rating >= 4`) true hone chahiye.", 2,
+                    ("Active true aur rating at least 4", true), ("Active false", false), ("Rating 0", false), ("Always true", false)),
+                Question("Eligibility label choose karne ke liye concise operator kaunsa hai?", "Ternary `?:` condition ke basis par one of two values select karta hai.", 3,
+                    ("Bitwise ^", false), ("Modulo %", false), ("Shift <<", false), ("Ternary ?:", true))
+            }
+        }
+    };
 }

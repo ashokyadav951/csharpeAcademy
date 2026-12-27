@@ -200,7 +200,7 @@ public static class DatabaseInitializer
             await db.SaveChangesAsync();
         }
 
-        // 7. Seed Module 05: C# Operators (10 lessons; publish only after lesson content is present)
+        // 7. Seed Module 05: C# Operators (11 lessons; publish only after all lesson content is present)
         var module05 = await db.CourseModules.FirstAsync(m => m.ModuleCode == "05");
         var existingM5Slugs = (await db.Lessons
             .Where(l => l.ModuleId == module05.Id)
@@ -215,7 +215,7 @@ public static class DatabaseInitializer
             await db.SaveChangesAsync();
         }
 
-        // Publish only when all 10 expected lessons exist; preserve any existing lesson/progress rows.
+        // Publish only when all 11 expected lessons exist; preserve any existing lesson/progress rows.
         var seededM5Count = await db.Lessons.CountAsync(l => l.ModuleId == module05.Id);
         if (seededM5Count >= allModule05Lessons.Count && !module05.IsPublished)
         {

@@ -129,7 +129,7 @@ import { CourseModule, OverallProgress } from '../../core/Models/academy.models'
       <section>
         <div class="mb-3">
           <h2 class="h4 fw-bold mb-1">Complete C# Learning Roadmap (19 Modules)</h2>
-          <p class="text-muted small mb-0">Modules 01–04 fully implemented hain; Modules 05–19 curriculum catalog ke roop mein planned hain.</p>
+          <p class="text-muted small mb-0">Modules 01–05 fully implemented hain; Modules 06–19 curriculum catalog ke roop mein planned hain.</p>
         </div>
 
         @if (loading()) {
