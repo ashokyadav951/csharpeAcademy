@@ -10,161 +10,7 @@ import { SidebarSection, SidebarTopicItem } from '../../../core/Models/sidebar-n
   selector: 'app-academy-sidebar',
   standalone: true,
   imports: [RouterLink, FormsModule],
-  template: `
-    <div class="csa-card p-3 h-100 d-flex flex-column csa-sidebar-shell">
-      <!-- Header -->
-      <div class="d-flex align-items-center justify-content-between mb-2">
-        <div class="d-flex align-items-center gap-2">
-          <i class="bi bi-list-nested text-primary"></i>
-          <strong class="small text-uppercase text-muted">C# Curriculum</strong>
-        </div>
-        <button type="button"
-                class="btn btn-sm btn-link p-0 text-muted"
-                title="Collapse sidebar"
-                aria-label="Collapse sidebar"
-                (click)="collapseRequested.emit()">
-          <i class="bi bi-layout-sidebar-inset"></i>
-        </button>
-      </div>
-
-      <!-- Search Filter -->
-      <div class="input-group input-group-sm mb-3">
-        <span class="input-group-text bg-transparent"><i class="bi bi-search text-muted"></i></span>
-        <input type="text"
-               class="form-control"
-               placeholder="Search topics..."
-               aria-label="Search sidebar topics"
-               [ngModel]="filterQuery()"
-               (ngModelChange)="filterQuery.set($event)" />
-        @if (filterQuery()) {
-          <button type="button" class="btn btn-outline-secondary" (click)="filterQuery.set('')" aria-label="Clear search">
-            <i class="bi bi-x"></i>
-          </button>
-        }
-      </div>
-
-      <!-- Scrollable Hierarchical Sections -->
-      <nav class="flex-grow-1 overflow-auto pe-1 sidebar-scroll" aria-label="C# Tutorial Sidebar Navigation">
-        @for (section of filteredSections(); track section.id) {
-          <div class="sidebar-section mb-2">
-            <!-- Section Header -->
-            <button type="button"
-                    class="sidebar-section-btn w-100 d-flex align-items-center justify-content-between px-2 py-2 rounded-2 border-0"
-                    [attr.aria-expanded]="isSectionExpanded(section.id)"
-                    (click)="toggleSection(section.id)">
-              <span class="d-flex align-items-center gap-2 text-truncate fw-bold small">
-                <i class="bi {{ section.icon }} section-icon"></i>
-                <span class="text-truncate">{{ section.title }}</span>
-              </span>
-              <i class="bi small chevron-icon"
-                 [class.bi-chevron-down]="isSectionExpanded(section.id)"
-                 [class.bi-chevron-right]="!isSectionExpanded(section.id)"></i>
-            </button>
-
-            <!-- Section Items -->
-            @if (isSectionExpanded(section.id)) {
-              <div class="sidebar-items mt-1 ps-1">
-                @for (item of section.items; track item.id) {
-                  <!-- Nested Accordion Topic -->
-                  @if (item.children && item.children.length > 0) {
-                    <div class="sidebar-nested-group mb-1">
-                      <button type="button"
-                              class="sidebar-nested-btn w-100 d-flex align-items-center justify-content-between px-2 py-1 rounded-2 border-0 small"
-                              [class.has-active-child]="hasActiveChild(item)"
-                              [attr.aria-expanded]="isTopicExpanded(item.id)"
-                              (click)="toggleTopic(item.id)">
-                        <span class="d-flex align-items-center gap-2 text-truncate fw-semibold">
-                          <i class="bi small"
-                             [class.bi-folder2-open]="isTopicExpanded(item.id)"
-                             [class.bi-folder2]="!isTopicExpanded(item.id)"></i>
-                          <span class="text-truncate">{{ item.label }}</span>
-                        </span>
-                        <span class="d-flex align-items-center gap-1 flex-shrink-0">
-                          @if (item.badge) {
-                            <span class="badge csa-badge-brand sidebar-badge">{{ item.badge }}</span>
-                          }
-                          <i class="bi small chevron-icon"
-                             [class.bi-caret-down-fill]="isTopicExpanded(item.id)"
-                             [class.bi-caret-right-fill]="!isTopicExpanded(item.id)"></i>
-                        </span>
-                      </button>
-
-                      @if (isTopicExpanded(item.id)) {
-                        <div class="sidebar-children ms-3 ps-2 border-start mt-1" style="border-color: var(--csa-border) !important;">
-                          @for (child of item.children; track child.id) {
-                            @if (child.route) {
-                              <a [routerLink]="child.route"
-                                 class="sidebar-link d-flex align-items-center justify-content-between gap-2 px-2 py-1 rounded-2 text-decoration-none small mb-1"
-                                 [class.active-item]="isItemActive(child)">
-                                <span class="d-flex align-items-center gap-2 text-truncate">
-                                  @if (isLessonCompleted(child.lessonSlug)) {
-                                    <i class="bi bi-check-circle-fill text-success flex-shrink-0"></i>
-                                  } @else {
-                                    <i class="bi bi-dot flex-shrink-0 fs-6 lh-1"></i>
-                                  }
-                                  <span class="text-truncate">{{ child.label }}</span>
-                                </span>
-                              </a>
-                            } @else {
-                              <div class="sidebar-upcoming d-flex align-items-center justify-content-between gap-2 px-2 py-1 small mb-1">
-                                <span class="text-truncate">{{ child.label }}</span>
-                                <span class="badge bg-secondary-subtle text-secondary sidebar-badge">Soon</span>
-                              </div>
-                            }
-                          }
-                        </div>
-                      }
-                    </div>
-                  } @else if (item.route) {
-                    <!-- Real Navigable Topic Link -->
-                    <a [routerLink]="item.route"
-                       class="sidebar-link d-flex align-items-center justify-content-between gap-2 px-2 py-1 rounded-2 text-decoration-none small mb-1"
-                       [class.active-item]="isItemActive(item)">
-                      <span class="d-flex align-items-center gap-2 text-truncate">
-                        @if (isLessonCompleted(item.lessonSlug)) {
-                          <i class="bi bi-check-circle-fill text-success flex-shrink-0"></i>
-                        } @else if (item.icon) {
-                          <i class="bi {{ item.icon }} flex-shrink-0"></i>
-                        } @else {
-                          <i class="bi bi-circle flex-shrink-0" style="font-size: 0.55rem;"></i>
-                        }
-                        <span class="text-truncate">{{ item.label }}</span>
-                      </span>
-                      @if (item.badge) {
-                        <span class="badge csa-badge-brand sidebar-badge">{{ item.badge }}</span>
-                      }
-                    </a>
-                  } @else {
-                    <!-- Non-clickable Upcoming Topic (no dead links) -->
-                    <div class="sidebar-upcoming d-flex align-items-center justify-content-between gap-2 px-2 py-1 small mb-1"
-                         title="Content coming soon">
-                      <span class="d-flex align-items-center gap-2 text-truncate">
-                        <i class="bi bi-lock flex-shrink-0" style="font-size: 0.7rem;"></i>
-                        <span class="text-truncate">{{ item.label }}</span>
-                      </span>
-                      <span class="badge bg-secondary-subtle text-secondary sidebar-badge">Soon</span>
-                    </div>
-                  }
-                }
-              </div>
-            }
-          </div>
-        } @empty {
-          <div class="text-center text-muted small py-4">
-            <i class="bi bi-search d-block fs-4 mb-1"></i>
-            No matching topics found.
-          </div>
-        }
-      </nav>
-
-      <!-- Subtle Footer Summary -->
-      <div class="pt-2 mt-2 border-top small text-muted d-flex justify-content-between"
-           style="border-color: var(--csa-border) !important; font-size: 0.74rem;">
-        <span><i class="bi bi-check-circle-fill text-success me-1"></i>Modules 01–05 Live</span>
-        <span>{{ completedCount() }}/{{ publishedCount() }} done</span>
-      </div>
-    </div>
-  `,
+  templateUrl: './academy-sidebar.component.html',
   styles: [
     `
       .csa-sidebar-shell {
@@ -214,6 +60,10 @@ import { SidebarSection, SidebarTopicItem } from '../../../core/Models/sidebar-n
       .sidebar-link.active-item i {
         color: #fff !important;
       }
+      .sidebar-link.active-item .sidebar-badge {
+        background: rgba(255, 255, 255, 0.22);
+        color: #fff;
+      }
       .sidebar-upcoming {
         color: var(--csa-text-muted);
         opacity: 0.65;
@@ -222,6 +72,8 @@ import { SidebarSection, SidebarTopicItem } from '../../../core/Models/sidebar-n
       .sidebar-badge {
         font-size: 0.64rem;
         padding: 0.18em 0.45em;
+        font-variant-numeric: tabular-nums;
+        line-height: 1.1;
       }
     `,
   ],
@@ -238,6 +90,24 @@ export class AcademySidebarComponent implements OnInit {
   readonly expandedSections = signal<string[]>(['csharp-tutorial']);
   readonly expandedTopics = signal<string[]>(['cs-syntax-group']);
 
+  private readonly modulesById = computed(() => {
+    const map = new Map<number, (ReturnType<typeof this.api.modules>)[number]>();
+    for (const mod of this.api.modules()) {
+      map.set(mod.id, mod);
+    }
+    return map;
+  });
+
+  private readonly lessonsBySlug = computed(() => {
+    const map = new Map<string, (ReturnType<typeof this.api.modules>)[number]['lessons'][number]>();
+    for (const mod of this.api.modules()) {
+      for (const l of mod.lessons) {
+        map.set(l.slug, l);
+      }
+    }
+    return map;
+  });
+
   private readonly completedSlugs = computed(() => {
     const set = new Set<string>();
     for (const mod of this.api.modules()) {
@@ -248,8 +118,46 @@ export class AcademySidebarComponent implements OnInit {
     return set;
   });
 
+  readonly publishedModulesCount = computed(() =>
+    this.api.modules().filter((m) => m.isPublished).length
+  );
+
   readonly publishedCount = computed(() =>
-    this.api.modules().reduce((sum, m) => sum + (m.isPublished ? m.lessonCount : 0), 0) || 53
+    this.api.modules().reduce((sum, m) => sum + (m.isPublished ? m.lessonCount : 0), 0)
+  );
+
+  readonly totalExercisesCount = computed(() =>
+    this.api.modules().reduce(
+      (sum, m) => sum + (m.isPublished ? m.lessons.reduce((s, l) => s + l.exerciseCount, 0) : 0),
+      0
+    )
+  );
+
+  readonly totalExamplesCount = computed(() =>
+    this.api.modules().reduce(
+      (sum, m) => sum + (m.isPublished ? m.lessons.reduce((s, l) => s + l.exampleCount, 0) : 0),
+      0
+    )
+  );
+
+  readonly totalQuizQuestionsCount = computed(() =>
+    this.api.modules().reduce(
+      (sum, m) => sum + (m.isPublished ? m.lessons.reduce((s, l) => s + l.quizCount, 0) : 0),
+      0
+    )
+  );
+
+  readonly totalChallengesCount = computed(() =>
+    this.api.modules().reduce(
+      (sum, m) =>
+        sum +
+        (m.isPublished
+          ? m.lessons.filter(
+              (l) => l.title.toLowerCase().includes('challenge') || l.slug.includes('challenge')
+            ).length
+          : 0),
+      0
+    )
   );
 
   readonly completedCount = computed(() => this.completedSlugs().size);
@@ -292,9 +200,76 @@ export class AcademySidebarComponent implements OnInit {
   ngOnInit(): void {
     this.syncActiveUrl(this.router.url);
 
+    // Ensure dynamic sidebar counts are populated even on routes that don't fetch modules themselves.
+    if (this.api.modules().length === 0) {
+      this.api.getModules().subscribe({ error: () => {} });
+    }
+
     this.router.events
       .pipe(filter((ev): ev is NavigationEnd => ev instanceof NavigationEnd))
       .subscribe((ev) => this.syncActiveUrl(ev.urlAfterRedirects));
+  }
+
+  getSectionBadge(section: SidebarSection): string | null {
+    // Count distinct live published lesson slugs linked inside this section.
+    const linkedLessonSlugs = new Set<string>();
+    let liveRouteItems = 0;
+
+    for (const item of section.items) {
+      if (item.children && item.children.length > 0) {
+        for (const child of item.children) {
+          if (child.lessonSlug && this.lessonsBySlug().has(child.lessonSlug)) {
+            linkedLessonSlugs.add(child.lessonSlug);
+          }
+        }
+      } else if (item.lessonSlug && this.lessonsBySlug().has(item.lessonSlug)) {
+        linkedLessonSlugs.add(item.lessonSlug);
+      } else if (item.route) {
+        liveRouteItems++;
+      }
+    }
+
+    const total = linkedLessonSlugs.size + liveRouteItems;
+    return total > 0 ? String(total) : null;
+  }
+
+  getItemBadge(item: SidebarTopicItem): string | null {
+    // Nested accordion groups display the exact count of distinct live children inside the group
+    // (fixes shared-moduleId groups like C# Math vs C# Strings showing the combined module total).
+    if (item.children && item.children.length > 0) {
+      const liveSlugs = new Set<string>();
+      let liveOther = 0;
+      for (const c of item.children) {
+        if (c.lessonSlug && this.lessonsBySlug().has(c.lessonSlug)) {
+          liveSlugs.add(c.lessonSlug);
+        } else if (c.route && !c.lessonSlug) {
+          liveOther++;
+        }
+      }
+      const total = liveSlugs.size + liveOther;
+      return total > 0 ? String(total) : null;
+    }
+
+    // Dedicated hub routes derive their live totals strictly from API signals.
+    const route = this.normalizeRoute(item.route);
+    switch (route) {
+      case '/exercises':
+        return this.totalExercisesCount() > 0 ? String(this.totalExercisesCount()) : null;
+      case '/quizzes':
+        return this.totalQuizQuestionsCount() > 0 ? String(this.totalQuizQuestionsCount()) : null;
+      case '/examples':
+        return this.totalExamplesCount() > 0 ? String(this.totalExamplesCount()) : null;
+      case '/challenges':
+        return this.totalChallengesCount() > 0 ? String(this.totalChallengesCount()) : null;
+      case '/progress':
+        return this.publishedCount() > 0 ? `${this.completedCount()}/${this.publishedCount()}` : null;
+      case '/syllabus':
+        return this.publishedModulesCount() > 0 ? String(this.publishedModulesCount()) : null;
+      case '/exam-prep':
+        return this.totalQuizQuestionsCount() > 0 ? String(this.totalQuizQuestionsCount()) : null;
+      default:
+        return null;
+    }
   }
 
   toggleSection(id: string): void {

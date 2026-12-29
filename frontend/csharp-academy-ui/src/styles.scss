@@ -38,6 +38,17 @@ body {
   margin: 0;
   padding-top: var(--csa-navbar-height);
   line-height: 1.65;
+  overflow-x: hidden;
+}
+
+.csa-app-shell {
+  min-height: calc(100vh - var(--csa-navbar-height));
+  display: flex;
+  flex-direction: column;
+}
+
+.csa-main-content {
+  flex: 1 0 auto;
 }
 
 code, pre, .font-mono {

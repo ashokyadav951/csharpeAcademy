@@ -1,0 +1,39 @@
+<div class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+      <h1 class="h3 fw-bold mb-1"><i class="bi bi-list-ul text-primary me-2"></i>C# Complete Syllabus</h1>
+      <p class="text-body-secondary mb-0">Live module & lesson syllabus — {{ publishedCount() }} modules, {{ totalLessons() }} lessons.</p>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="text-center py-5 text-body-secondary">Loading syllabus...</div>
+  } @else {
+    <div class="accordion" id="syllabusAccordion">
+      @for (m of modules(); track m.id) {
+        <div class="card mb-2 border-0 shadow-sm">
+          <div class="card-body">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+              <h2 class="h6 fw-bold mb-0">M{{ m.moduleCode }} — {{ m.title }}</h2>
+              <span class="badge" [class]="m.isPublished ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary'">
+                {{ m.isPublished ? m.lessonCount + ' Lessons' : 'Planned' }}
+              </span>
+            </div>
+            <p class="small text-body-secondary mb-2">{{ m.description }}</p>
+            @if (m.lessons.length > 0) {
+              <div class="row g-1">
+                @for (l of m.lessons; track l.id) {
+                  <div class="col-md-6 col-lg-4">
+                    <a [routerLink]="['/tutorials', l.slug]" class="text-decoration-none small d-block py-1">
+                      <i class="bi bi-chevron-right text-primary me-1"></i>{{ l.orderIndex }}. {{ l.title }}
+                    </a>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>

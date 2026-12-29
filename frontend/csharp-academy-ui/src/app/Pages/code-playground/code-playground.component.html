@@ -1,0 +1,80 @@
+<div class="container-fluid px-3 px-lg-4 py-4">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div>
+      <h1 class="h4 fw-bold mb-0"><i class="bi bi-code-slash text-primary me-2"></i>C# Interactive Code Playground</h1>
+      <p class="small text-muted mb-0">
+        Powered by <strong>Monaco Editor</strong> &amp; isolated <strong>CSharpAcademy.Runner</strong> (.NET 8 real compilation).
+      </p>
+    </div>
+    <span class="badge bg-success-subtle text-success rounded-pill px-3 py-2">
+      <i class="bi bi-shield-lock-fill me-1"></i> Isolated Sandbox Architecture
+    </span>
+  </div>
+
+  <!-- Toolbar -->
+  <div class="csa-card p-2 px-3 mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+    <div class="d-flex align-items-center gap-2">
+      <label class="small fw-semibold text-muted mb-0" for="sampleSelect">Sample:</label>
+      <select id="sampleSelect" class="form-select form-select-sm" style="width: 240px;" (change)="onSelectSample($event)">
+        @for (s of samples; track s.id) {
+          <option [value]="s.id">{{ s.label }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+      <button type="button" class="btn btn-sm btn-outline-secondary" (click)="copyCode()">
+        <i class="bi" [class.bi-clipboard]="!copied()" [class.bi-check2]="copied()"></i>
+        {{ copied() ? 'Copied!' : 'Copy' }}
+      </button>
+      <button type="button" class="btn btn-sm btn-outline-secondary" (click)="resetCode()">
+        <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
+      </button>
+      <button type="button" class="btn btn-sm csa-btn-brand px-3" [disabled]="running()" (click)="runCode()">
+        @if (running()) {
+          <span class="spinner-border spinner-border-sm me-1"></span>Running...
+        } @else {
+          <i class="bi bi-play-fill me-1"></i>Run Code
+        }
+      </button>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-lg-7">
+      <app-monaco-editor
+        [value]="code()"
+        language="csharp"
+        height="480px"
+        (valueChange)="code.set($event)"
+        (runShortcut)="runCode()" />
+      <div class="small text-muted mt-1">
+        Tip: Press <kbd>Ctrl</kbd> + <kbd>Enter</kbd> inside editor to run instantly.
+      </div>
+    </div>
+
+    <div class="col-lg-5 d-flex flex-column gap-3">
+      <div class="csa-card p-3">
+        <label class="small fw-semibold mb-1" for="stdinBox">
+          <i class="bi bi-keyboard me-1"></i>Standard Input (stdin) for <code>Console.ReadLine()</code>
+        </label>
+        <textarea id="stdinBox"
+                  rows="3"
+                  class="form-control form-control-sm font-mono"
+                  placeholder="Optional input lines..."
+                  [(ngModel)]="stdin"></textarea>
+      </div>
+
+      <app-output-console [result]="result()" [loading]="running()" />
+
+      <div class="csa-card p-3 small">
+        <div class="fw-semibold mb-1"><i class="bi bi-shield-check text-success me-1"></i>Security Controls</div>
+        <ul class="mb-0 ps-3 text-muted">
+          <li>Main API kabhi user code execute nahi karta.</li>
+          <li>Separate Runner service with timeout, concurrency &amp; output caps.</li>
+          <li>Docker deployment: no network, non-root, read-only rootfs, CPU/RAM/PID limits.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>

@@ -15,6 +15,7 @@ public class ModuleService : IModuleService
 
     public async Task<List<CourseModuleDto>> GetAllModulesAsync(int userId, CancellationToken ct = default)
     {
+        // Flat scalar queries to avoid SQL Server Express RESOURCE_SEMAPHORE waits from nested subqueries.
         var completedIds = (await _db.UserProgress
             .AsNoTracking()
             .Where(p => p.UserId == userId && p.Status == ProgressStatus.Completed)
@@ -35,43 +36,84 @@ public class ModuleService : IModuleService
                 DifficultyLevel = m.DifficultyLevel.ToString(),
                 OrderIndex = m.OrderIndex,
                 EstimatedHours = m.EstimatedHours,
-                IsPublished = m.IsPublished,
-                LessonCount = m.Lessons.Count(l => l.IsPublished),
-                Lessons = m.Lessons
-                    .Where(l => l.IsPublished)
-                    .OrderBy(l => l.OrderIndex)
+                IsPublished = m.IsPublished
+            })
+            .ToListAsync(ct);
+
+        var moduleSlugs = modules.ToDictionary(m => m.Id, m => m.Slug);
+
+        var lessons = await _db.Lessons
+            .AsNoTracking()
+            .Where(l => l.IsPublished)
+            .Select(l => new
+            {
+                l.Id,
+                l.ModuleId,
+                l.Title,
+                l.Slug,
+                l.OrderIndex,
+                l.DifficultyLevel,
+                l.EstimatedMinutes,
+                l.ShortSummary
+            })
+            .ToListAsync(ct);
+
+        var exampleCounts = await _db.LessonExamples
+            .AsNoTracking()
+            .GroupBy(e => e.LessonId)
+            .Select(g => new { LessonId = g.Key, Count = g.Count() })
+            .ToDictionaryAsync(x => x.LessonId, x => x.Count, ct);
+
+        var exerciseCounts = await _db.PracticeExercises
+            .AsNoTracking()
+            .Where(e => e.IsActive)
+            .GroupBy(e => e.LessonId)
+            .Select(g => new { LessonId = g.Key, Count = g.Count() })
+            .ToDictionaryAsync(x => x.LessonId, x => x.Count, ct);
+
+        var quizCounts = await _db.QuizQuestions
+            .AsNoTracking()
+            .Where(q => q.IsActive)
+            .GroupBy(q => q.LessonId)
+            .Select(g => new { LessonId = g.Key, Count = g.Count() })
+            .ToDictionaryAsync(x => x.LessonId, x => x.Count, ct);
+
+        var lessonsByModule = lessons
+            .GroupBy(l => l.ModuleId)
+            .ToDictionary(
+                g => g.Key,
+                g => g.OrderBy(l => l.OrderIndex)
                     .Select(l => new LessonSummaryDto
                     {
                         Id = l.Id,
                         ModuleId = l.ModuleId,
-                        ModuleSlug = m.Slug,
+                        ModuleSlug = moduleSlugs.GetValueOrDefault(l.ModuleId, string.Empty),
                         Title = l.Title,
                         Slug = l.Slug,
                         OrderIndex = l.OrderIndex,
                         DifficultyLevel = l.DifficultyLevel.ToString(),
                         EstimatedMinutes = l.EstimatedMinutes,
                         ShortSummary = l.ShortSummary,
-                        ExampleCount = l.Examples.Count,
-                        ExerciseCount = l.Exercises.Count(e => e.IsActive),
-                        QuizCount = l.QuizQuestions.Count(q => q.IsActive),
+                        ExampleCount = exampleCounts.GetValueOrDefault(l.Id),
+                        ExerciseCount = exerciseCounts.GetValueOrDefault(l.Id),
+                        QuizCount = quizCounts.GetValueOrDefault(l.Id),
                         IsCompleted = completedIds.Contains(l.Id)
                     })
-                    .ToList()
-            })
-            .ToListAsync(ct);
+                    .ToList());
+
+        foreach (var mod in modules)
+        {
+            var modLessons = lessonsByModule.GetValueOrDefault(mod.Id) ?? new List<LessonSummaryDto>();
+            mod.Lessons = modLessons;
+            mod.LessonCount = modLessons.Count;
+        }
 
         return modules;
     }
 
     public async Task<CourseModuleDto?> GetModuleBySlugAsync(string slug, int userId, CancellationToken ct = default)
     {
-        var completedIds = (await _db.UserProgress
-            .AsNoTracking()
-            .Where(p => p.UserId == userId && p.Status == ProgressStatus.Completed)
-            .Select(p => p.LessonId)
-            .ToListAsync(ct)).ToHashSet();
-
-        return await _db.CourseModules
+        var mod = await _db.CourseModules
             .AsNoTracking()
             .Where(m => m.Slug == slug)
             .Select(m => new CourseModuleDto
@@ -85,30 +127,80 @@ public class ModuleService : IModuleService
                 DifficultyLevel = m.DifficultyLevel.ToString(),
                 OrderIndex = m.OrderIndex,
                 EstimatedHours = m.EstimatedHours,
-                IsPublished = m.IsPublished,
-                LessonCount = m.Lessons.Count(l => l.IsPublished),
-                Lessons = m.Lessons
-                    .Where(l => l.IsPublished)
-                    .OrderBy(l => l.OrderIndex)
-                    .Select(l => new LessonSummaryDto
-                    {
-                        Id = l.Id,
-                        ModuleId = l.ModuleId,
-                        ModuleSlug = m.Slug,
-                        Title = l.Title,
-                        Slug = l.Slug,
-                        OrderIndex = l.OrderIndex,
-                        DifficultyLevel = l.DifficultyLevel.ToString(),
-                        EstimatedMinutes = l.EstimatedMinutes,
-                        ShortSummary = l.ShortSummary,
-                        ExampleCount = l.Examples.Count,
-                        ExerciseCount = l.Exercises.Count(e => e.IsActive),
-                        QuizCount = l.QuizQuestions.Count(q => q.IsActive),
-                        IsCompleted = completedIds.Contains(l.Id)
-                    })
-                    .ToList()
+                IsPublished = m.IsPublished
             })
             .FirstOrDefaultAsync(ct);
+
+        if (mod is null) return null;
+
+        var completedIds = (await _db.UserProgress
+            .AsNoTracking()
+            .Where(p => p.UserId == userId && p.Status == ProgressStatus.Completed)
+            .Select(p => p.LessonId)
+            .ToListAsync(ct)).ToHashSet();
+
+        var lessons = await _db.Lessons
+            .AsNoTracking()
+            .Where(l => l.ModuleId == mod.Id && l.IsPublished)
+            .OrderBy(l => l.OrderIndex)
+            .Select(l => new
+            {
+                l.Id,
+                l.ModuleId,
+                l.Title,
+                l.Slug,
+                l.OrderIndex,
+                l.DifficultyLevel,
+                l.EstimatedMinutes,
+                l.ShortSummary
+            })
+            .ToListAsync(ct);
+
+        var lessonIds = lessons.Select(l => l.Id).ToList();
+
+        var exampleCounts = lessonIds.Count == 0
+            ? new Dictionary<int, int>()
+            : await _db.LessonExamples.AsNoTracking()
+                .Where(e => lessonIds.Contains(e.LessonId))
+                .GroupBy(e => e.LessonId)
+                .Select(g => new { LessonId = g.Key, Count = g.Count() })
+                .ToDictionaryAsync(x => x.LessonId, x => x.Count, ct);
+
+        var exerciseCounts = lessonIds.Count == 0
+            ? new Dictionary<int, int>()
+            : await _db.PracticeExercises.AsNoTracking()
+                .Where(e => e.IsActive && lessonIds.Contains(e.LessonId))
+                .GroupBy(e => e.LessonId)
+                .Select(g => new { LessonId = g.Key, Count = g.Count() })
+                .ToDictionaryAsync(x => x.LessonId, x => x.Count, ct);
+
+        var quizCounts = lessonIds.Count == 0
+            ? new Dictionary<int, int>()
+            : await _db.QuizQuestions.AsNoTracking()
+                .Where(q => q.IsActive && lessonIds.Contains(q.LessonId))
+                .GroupBy(q => q.LessonId)
+                .Select(g => new { LessonId = g.Key, Count = g.Count() })
+                .ToDictionaryAsync(x => x.LessonId, x => x.Count, ct);
+
+        mod.Lessons = lessons.Select(l => new LessonSummaryDto
+        {
+            Id = l.Id,
+            ModuleId = l.ModuleId,
+            ModuleSlug = mod.Slug,
+            Title = l.Title,
+            Slug = l.Slug,
+            OrderIndex = l.OrderIndex,
+            DifficultyLevel = l.DifficultyLevel.ToString(),
+            EstimatedMinutes = l.EstimatedMinutes,
+            ShortSummary = l.ShortSummary,
+            ExampleCount = exampleCounts.GetValueOrDefault(l.Id),
+            ExerciseCount = exerciseCounts.GetValueOrDefault(l.Id),
+            QuizCount = quizCounts.GetValueOrDefault(l.Id),
+            IsCompleted = completedIds.Contains(l.Id)
+        }).ToList();
+        mod.LessonCount = mod.Lessons.Count;
+
+        return mod;
     }
 }
 
@@ -125,40 +217,114 @@ public class LessonService : ILessonService
             .Select(p => p.LessonId)
             .ToListAsync(ct)).ToHashSet();
 
-        return await _db.Lessons
+        var lessons = await _db.Lessons
             .AsNoTracking()
             .Where(l => l.IsPublished && l.Module.Slug == moduleSlug)
             .OrderBy(l => l.OrderIndex)
-            .Select(l => new LessonSummaryDto
+            .Select(l => new
             {
-                Id = l.Id,
-                ModuleId = l.ModuleId,
+                l.Id,
+                l.ModuleId,
                 ModuleSlug = l.Module.Slug,
-                Title = l.Title,
-                Slug = l.Slug,
-                OrderIndex = l.OrderIndex,
-                DifficultyLevel = l.DifficultyLevel.ToString(),
-                EstimatedMinutes = l.EstimatedMinutes,
-                ShortSummary = l.ShortSummary,
-                ExampleCount = l.Examples.Count,
-                ExerciseCount = l.Exercises.Count(e => e.IsActive),
-                QuizCount = l.QuizQuestions.Count(q => q.IsActive),
-                IsCompleted = completedIds.Contains(l.Id)
+                l.Title,
+                l.Slug,
+                l.OrderIndex,
+                l.DifficultyLevel,
+                l.EstimatedMinutes,
+                l.ShortSummary
             })
             .ToListAsync(ct);
+
+        if (lessons.Count == 0) return new List<LessonSummaryDto>();
+
+        var lessonIds = lessons.Select(l => l.Id).ToList();
+        var exampleCounts = await _db.LessonExamples.AsNoTracking()
+            .Where(e => lessonIds.Contains(e.LessonId))
+            .GroupBy(e => e.LessonId)
+            .Select(g => new { LessonId = g.Key, Count = g.Count() })
+            .ToDictionaryAsync(x => x.LessonId, x => x.Count, ct);
+        var exerciseCounts = await _db.PracticeExercises.AsNoTracking()
+            .Where(e => e.IsActive && lessonIds.Contains(e.LessonId))
+            .GroupBy(e => e.LessonId)
+            .Select(g => new { LessonId = g.Key, Count = g.Count() })
+            .ToDictionaryAsync(x => x.LessonId, x => x.Count, ct);
+        var quizCounts = await _db.QuizQuestions.AsNoTracking()
+            .Where(q => q.IsActive && lessonIds.Contains(q.LessonId))
+            .GroupBy(q => q.LessonId)
+            .Select(g => new { LessonId = g.Key, Count = g.Count() })
+            .ToDictionaryAsync(x => x.LessonId, x => x.Count, ct);
+
+        return lessons.Select(l => new LessonSummaryDto
+        {
+            Id = l.Id,
+            ModuleId = l.ModuleId,
+            ModuleSlug = l.ModuleSlug,
+            Title = l.Title,
+            Slug = l.Slug,
+            OrderIndex = l.OrderIndex,
+            DifficultyLevel = l.DifficultyLevel.ToString(),
+            EstimatedMinutes = l.EstimatedMinutes,
+            ShortSummary = l.ShortSummary,
+            ExampleCount = exampleCounts.GetValueOrDefault(l.Id),
+            ExerciseCount = exerciseCounts.GetValueOrDefault(l.Id),
+            QuizCount = quizCounts.GetValueOrDefault(l.Id),
+            IsCompleted = completedIds.Contains(l.Id)
+        }).ToList();
     }
 
     public async Task<LessonDetailDto?> GetLessonBySlugAsync(string slug, CancellationToken ct = default)
     {
+        // Execute compact flat queries instead of a multi-collection JOIN with NVARCHAR(MAX) sorts
+        // to avoid large SQL Server Express memory grants (RESOURCE_SEMAPHORE waits).
         var lesson = await _db.Lessons
             .AsNoTracking()
             .Include(l => l.Module)
-            .Include(l => l.Examples.OrderBy(e => e.OrderIndex))
-            .Include(l => l.Exercises.Where(e => e.IsActive).OrderBy(e => e.OrderIndex))
-            .Include(l => l.QuizQuestions.Where(q => q.IsActive))
             .FirstOrDefaultAsync(l => l.Slug == slug && l.IsPublished, ct);
 
         if (lesson is null) return null;
+
+        var examples = await _db.LessonExamples
+            .AsNoTracking()
+            .Where(e => e.LessonId == lesson.Id)
+            .OrderBy(e => e.OrderIndex)
+            .Select(e => new LessonExampleDto
+            {
+                Id = e.Id,
+                LessonId = e.LessonId,
+                Title = e.Title,
+                Category = e.Category,
+                DescriptionHinglish = e.DescriptionHinglish,
+                Code = e.Code,
+                ExpectedOutput = e.ExpectedOutput,
+                IsProductionStyle = e.IsProductionStyle,
+                OrderIndex = e.OrderIndex
+            })
+            .ToListAsync(ct);
+
+        var exercises = await _db.PracticeExercises
+            .AsNoTracking()
+            .Where(e => e.LessonId == lesson.Id && e.IsActive)
+            .OrderBy(e => e.OrderIndex)
+            .Select(e => new PracticeExerciseDto
+            {
+                Id = e.Id,
+                LessonId = e.LessonId,
+                LessonTitle = lesson.Title,
+                LessonSlug = lesson.Slug,
+                Title = e.Title,
+                ProblemStatementHinglish = e.ProblemStatementHinglish,
+                StarterCode = e.StarterCode,
+                ExpectedOutput = e.ExpectedOutput,
+                HintHinglish = e.HintHinglish,
+                DifficultyLevel = e.DifficultyLevel.ToString(),
+                Points = e.Points,
+                OrderIndex = e.OrderIndex
+            })
+            .ToListAsync(ct);
+
+        int quizCount = await _db.QuizQuestions
+            .AsNoTracking()
+            .CountAsync(q => q.LessonId == lesson.Id && q.IsActive, ct);
 
         var siblingNav = await _db.Lessons
             .AsNoTracking()
@@ -198,34 +364,9 @@ public class LessonService : ILessonService
             QuickNotes = ParseJson<List<string>>(lesson.QuickNotesJson, new()),
             Summary = lesson.Summary,
             StarterPlaygroundCode = lesson.StarterPlaygroundCode,
-            Examples = lesson.Examples.Select(e => new LessonExampleDto
-            {
-                Id = e.Id,
-                LessonId = e.LessonId,
-                Title = e.Title,
-                Category = e.Category,
-                DescriptionHinglish = e.DescriptionHinglish,
-                Code = e.Code,
-                ExpectedOutput = e.ExpectedOutput,
-                IsProductionStyle = e.IsProductionStyle,
-                OrderIndex = e.OrderIndex
-            }).ToList(),
-            Exercises = lesson.Exercises.Select(e => new PracticeExerciseDto
-            {
-                Id = e.Id,
-                LessonId = e.LessonId,
-                LessonTitle = lesson.Title,
-                LessonSlug = lesson.Slug,
-                Title = e.Title,
-                ProblemStatementHinglish = e.ProblemStatementHinglish,
-                StarterCode = e.StarterCode,
-                ExpectedOutput = e.ExpectedOutput,
-                HintHinglish = e.HintHinglish,
-                DifficultyLevel = e.DifficultyLevel.ToString(),
-                Points = e.Points,
-                OrderIndex = e.OrderIndex
-            }).ToList(),
-            QuizCount = lesson.QuizQuestions.Count,
+            Examples = examples,
+            Exercises = exercises,
+            QuizCount = quizCount,
             PreviousLesson = idx > 0 ? siblingNav[idx - 1] : null,
             NextLesson = idx >= 0 && idx < siblingNav.Count - 1 ? siblingNav[idx + 1] : null
         };
@@ -263,27 +404,59 @@ public class LessonService : ILessonService
             .Select(p => p.LessonId)
             .ToListAsync(ct)).ToHashSet();
 
-        return await _db.Lessons
+        var lessons = await _db.Lessons
             .AsNoTracking()
             .Where(l => l.IsPublished && (l.Title.ToLower().Contains(term) || l.ShortSummary.ToLower().Contains(term)))
             .OrderBy(l => l.OrderIndex)
-            .Select(l => new LessonSummaryDto
+            .Select(l => new
             {
-                Id = l.Id,
-                ModuleId = l.ModuleId,
+                l.Id,
+                l.ModuleId,
                 ModuleSlug = l.Module.Slug,
-                Title = l.Title,
-                Slug = l.Slug,
-                OrderIndex = l.OrderIndex,
-                DifficultyLevel = l.DifficultyLevel.ToString(),
-                EstimatedMinutes = l.EstimatedMinutes,
-                ShortSummary = l.ShortSummary,
-                ExampleCount = l.Examples.Count,
-                ExerciseCount = l.Exercises.Count(e => e.IsActive),
-                QuizCount = l.QuizQuestions.Count(q => q.IsActive),
-                IsCompleted = completedIds.Contains(l.Id)
+                l.Title,
+                l.Slug,
+                l.OrderIndex,
+                l.DifficultyLevel,
+                l.EstimatedMinutes,
+                l.ShortSummary
             })
             .ToListAsync(ct);
+
+        if (lessons.Count == 0) return new List<LessonSummaryDto>();
+
+        var lessonIds = lessons.Select(l => l.Id).ToList();
+        var exampleCounts = await _db.LessonExamples.AsNoTracking()
+            .Where(e => lessonIds.Contains(e.LessonId))
+            .GroupBy(e => e.LessonId)
+            .Select(g => new { LessonId = g.Key, Count = g.Count() })
+            .ToDictionaryAsync(x => x.LessonId, x => x.Count, ct);
+        var exerciseCounts = await _db.PracticeExercises.AsNoTracking()
+            .Where(e => e.IsActive && lessonIds.Contains(e.LessonId))
+            .GroupBy(e => e.LessonId)
+            .Select(g => new { LessonId = g.Key, Count = g.Count() })
+            .ToDictionaryAsync(x => x.LessonId, x => x.Count, ct);
+        var quizCounts = await _db.QuizQuestions.AsNoTracking()
+            .Where(q => q.IsActive && lessonIds.Contains(q.LessonId))
+            .GroupBy(q => q.LessonId)
+            .Select(g => new { LessonId = g.Key, Count = g.Count() })
+            .ToDictionaryAsync(x => x.LessonId, x => x.Count, ct);
+
+        return lessons.Select(l => new LessonSummaryDto
+        {
+            Id = l.Id,
+            ModuleId = l.ModuleId,
+            ModuleSlug = l.ModuleSlug,
+            Title = l.Title,
+            Slug = l.Slug,
+            OrderIndex = l.OrderIndex,
+            DifficultyLevel = l.DifficultyLevel.ToString(),
+            EstimatedMinutes = l.EstimatedMinutes,
+            ShortSummary = l.ShortSummary,
+            ExampleCount = exampleCounts.GetValueOrDefault(l.Id),
+            ExerciseCount = exerciseCounts.GetValueOrDefault(l.Id),
+            QuizCount = quizCounts.GetValueOrDefault(l.Id),
+            IsCompleted = completedIds.Contains(l.Id)
+        }).ToList();
     }
 
     private static T ParseJson<T>(string json, T fallback)
@@ -405,10 +578,10 @@ public class QuizService : IQuizService
 
     public async Task<List<QuizQuestionDto>> GetQuizByLessonIdAsync(int lessonId, CancellationToken ct = default)
     {
-        return await _db.QuizQuestions
+        // Flat queries prevent SQL Server Express RESOURCE_SEMAPHORE waits on NVARCHAR(MAX) JOIN+SORT.
+        var questions = await _db.QuizQuestions
             .AsNoTracking()
             .Where(q => q.LessonId == lessonId && q.IsActive)
-            .OrderBy(q => q.OrderIndex)
             .Select(q => new QuizQuestionDto
             {
                 Id = q.Id,
@@ -416,27 +589,67 @@ public class QuizService : IQuizService
                 QuestionText = q.QuestionText,
                 CodeSnippet = q.CodeSnippet,
                 Points = q.Points,
-                OrderIndex = q.OrderIndex,
-                Options = q.Options.OrderBy(o => o.OrderIndex).Select(o => new QuizOptionDto
-                {
-                    Id = o.Id,
-                    OptionText = o.OptionText,
-                    OrderIndex = o.OrderIndex
-                }).ToList()
+                OrderIndex = q.OrderIndex
             })
             .ToListAsync(ct);
+
+        if (questions.Count == 0) return questions;
+
+        var questionIds = questions.Select(q => q.Id).ToList();
+        var options = await _db.QuizOptions
+            .AsNoTracking()
+            .Where(o => questionIds.Contains(o.QuizQuestionId))
+            .Select(o => new
+            {
+                o.QuizQuestionId,
+                o.Id,
+                o.OptionText,
+                o.OrderIndex
+            })
+            .ToListAsync(ct);
+
+        var optionsByQ = options
+            .GroupBy(o => o.QuizQuestionId)
+            .ToDictionary(
+                g => g.Key,
+                g => g.OrderBy(o => o.OrderIndex)
+                    .Select(o => new QuizOptionDto
+                    {
+                        Id = o.Id,
+                        OptionText = o.OptionText,
+                        OrderIndex = o.OrderIndex
+                    })
+                    .ToList());
+
+        foreach (var q in questions)
+        {
+            q.Options = optionsByQ.GetValueOrDefault(q.Id) ?? new List<QuizOptionDto>();
+        }
+
+        return questions.OrderBy(q => q.OrderIndex).ToList();
     }
 
     public async Task<QuizSubmitResultDto?> SubmitQuizAsync(QuizSubmitRequestDto request, int userId, CancellationToken ct = default)
     {
         var questions = await _db.QuizQuestions
             .AsNoTracking()
-            .Include(q => q.Options)
             .Where(q => q.LessonId == request.LessonId && q.IsActive)
-            .OrderBy(q => q.OrderIndex)
+            .Select(q => new
+            {
+                q.Id,
+                q.OrderIndex,
+                q.ExplanationHinglish
+            })
             .ToListAsync(ct);
 
         if (questions.Count == 0) return null;
+
+        var questionIds = questions.Select(q => q.Id).ToList();
+        var correctOptionByQuestion = await _db.QuizOptions
+            .AsNoTracking()
+            .Where(o => questionIds.Contains(o.QuizQuestionId) && o.IsCorrect)
+            .Select(o => new { o.QuizQuestionId, o.Id })
+            .ToDictionaryAsync(x => x.QuizQuestionId, x => x.Id, ct);
 
         var answerMap = request.Answers
             .GroupBy(a => a.QuestionId)
@@ -445,11 +658,11 @@ public class QuizService : IQuizService
         var results = new List<QuizQuestionResultDto>();
         int correctCount = 0;
 
-        foreach (var q in questions)
+        foreach (var q in questions.OrderBy(q => q.OrderIndex))
         {
-            var correctOption = q.Options.FirstOrDefault(o => o.IsCorrect);
+            correctOptionByQuestion.TryGetValue(q.Id, out int correctOptionId);
             answerMap.TryGetValue(q.Id, out int selectedId);
-            bool isCorrect = correctOption is not null && selectedId == correctOption.Id;
+            bool isCorrect = correctOptionId != 0 && selectedId == correctOptionId;
             if (isCorrect) correctCount++;
 
             results.Add(new QuizQuestionResultDto
@@ -457,7 +670,7 @@ public class QuizService : IQuizService
                 QuestionId = q.Id,
                 IsCorrect = isCorrect,
                 SelectedOptionId = selectedId,
-                CorrectOptionId = correctOption?.Id ?? 0,
+                CorrectOptionId = correctOptionId,
                 ExplanationHinglish = q.ExplanationHinglish
             });
         }
@@ -506,12 +719,22 @@ public class ProgressService : IProgressService
     public async Task<OverallProgressDto> GetOverallProgressAsync(int userId, CancellationToken ct = default)
     {
         int totalLessons = await _db.Lessons.AsNoTracking().CountAsync(l => l.IsPublished, ct);
+
+        // Project only scalar columns instead of Include(Lesson) to avoid reading all NVARCHAR(MAX) lesson bodies.
         var records = await _db.UserProgress
             .AsNoTracking()
-            .Include(p => p.Lesson)
-                .ThenInclude(l => l.Module)
             .Where(p => p.UserId == userId)
             .OrderByDescending(p => p.UpdatedAt)
+            .Select(p => new
+            {
+                p.LessonId,
+                LessonTitle = p.Lesson.Title,
+                LessonSlug = p.Lesson.Slug,
+                ModuleTitle = p.Lesson.Module.Title,
+                p.Status,
+                p.TimeSpentMinutes,
+                p.CompletedAt
+            })
             .ToListAsync(ct);
 
         int completed = records.Count(r => r.Status == ProgressStatus.Completed);
@@ -541,9 +764,9 @@ public class ProgressService : IProgressService
             Lessons = records.Select(r => new LessonProgressDto
             {
                 LessonId = r.LessonId,
-                LessonTitle = r.Lesson.Title,
-                LessonSlug = r.Lesson.Slug,
-                ModuleTitle = r.Lesson.Module.Title,
+                LessonTitle = r.LessonTitle,
+                LessonSlug = r.LessonSlug,
+                ModuleTitle = r.ModuleTitle,
                 Status = r.Status.ToString(),
                 TimeSpentMinutes = r.TimeSpentMinutes,
                 CompletedAt = r.CompletedAt
@@ -555,8 +778,15 @@ public class ProgressService : IProgressService
     {
         var lesson = await _db.Lessons
             .AsNoTracking()
-            .Include(l => l.Module)
-            .FirstOrDefaultAsync(l => l.Id == request.LessonId, ct);
+            .Where(l => l.Id == request.LessonId)
+            .Select(l => new
+            {
+                l.Id,
+                l.Title,
+                l.Slug,
+                ModuleTitle = l.Module.Title
+            })
+            .FirstOrDefaultAsync(ct);
         if (lesson is null) return null;
 
         var record = await _db.UserProgress
@@ -589,7 +819,7 @@ public class ProgressService : IProgressService
             LessonId = lesson.Id,
             LessonTitle = lesson.Title,
             LessonSlug = lesson.Slug,
-            ModuleTitle = lesson.Module.Title,
+            ModuleTitle = lesson.ModuleTitle,
             Status = record.Status.ToString(),
             TimeSpentMinutes = record.TimeSpentMinutes,
             CompletedAt = record.CompletedAt

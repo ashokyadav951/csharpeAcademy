@@ -46,11 +46,7 @@ interface MonacoEditorInstance {
 @Component({
   selector: 'app-monaco-editor',
   standalone: true,
-  template: `
-    <div class="monaco-wrapper" [style.height]="height()">
-      <div #editorHost class="monaco-host"></div>
-    </div>
-  `,
+  templateUrl: './monaco-editor.component.html',
   styles: [
     `
       .monaco-wrapper {

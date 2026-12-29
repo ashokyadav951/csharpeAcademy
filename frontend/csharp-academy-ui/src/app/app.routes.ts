@@ -43,5 +43,41 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./Pages/progress/progress.component').then((m) => m.ProgressComponent),
   },
+  {
+    path: 'challenges',
+    canActivate: [learnerAccessGuard],
+    loadComponent: () =>
+      import('./Pages/challenges/challenges.component').then((m) => m.ChallengesComponent),
+  },
+  {
+    path: 'examples',
+    canActivate: [learnerAccessGuard],
+    loadComponent: () =>
+      import('./Pages/examples/examples.component').then((m) => m.ExamplesComponent),
+  },
+  {
+    path: 'certificate',
+    canActivate: [learnerAccessGuard],
+    loadComponent: () =>
+      import('./Pages/certificate/certificate.component').then((m) => m.CertificateComponent),
+  },
+  {
+    path: 'study-plan',
+    canActivate: [learnerAccessGuard],
+    loadComponent: () =>
+      import('./Pages/study-plan/study-plan.component').then((m) => m.StudyPlanComponent),
+  },
+  {
+    path: 'syllabus',
+    canActivate: [learnerAccessGuard],
+    loadComponent: () =>
+      import('./Pages/syllabus/syllabus.component').then((m) => m.SyllabusComponent),
+  },
+  {
+    path: 'exam-prep',
+    canActivate: [learnerAccessGuard],
+    loadComponent: () =>
+      import('./Pages/exam-prep/exam-prep.component').then((m) => m.ExamPrepComponent),
+  },
   { path: '**', redirectTo: '' },
 ];

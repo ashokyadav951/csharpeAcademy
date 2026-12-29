@@ -1,0 +1,37 @@
+<div class="container py-4">
+  <h1 class="h3 fw-bold mb-1"><i class="bi bi-calendar-check text-primary me-2"></i>C# Study Plan</h1>
+  <p class="text-body-secondary mb-4">Structured learning tracks pulled dynamically from SQL Server curriculum.</p>
+
+  @if (loading()) {
+    <div class="text-center py-5 text-body-secondary">Loading study plan...</div>
+  } @else {
+    <div class="row g-3">
+      @for (week of tracks(); track week.label) {
+        <div class="col-md-6">
+          <div class="card h-100 shadow-sm border-0">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="badge bg-primary-subtle text-primary">{{ week.label }}</span>
+                <small class="text-body-secondary">{{ week.hours }} hrs est.</small>
+              </div>
+              <h2 class="h6 fw-bold mb-3">{{ week.title }}</h2>
+              <ul class="list-group list-group-flush">
+                @for (m of week.modules; track m.id) {
+                  <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                    <div>
+                      <div class="fw-semibold small">M{{ m.moduleCode }} — {{ m.title }}</div>
+                      <small class="text-body-secondary">{{ m.lessonCount }} lessons • {{ m.estimatedHours }}h</small>
+                    </div>
+                    @if (m.lessons.length > 0) {
+                      <a [routerLink]="['/tutorials', m.lessons[0].slug]" class="btn btn-outline-primary btn-sm">Start</a>
+                    }
+                  </li>
+                }
+              </ul>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>

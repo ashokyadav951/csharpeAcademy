@@ -1,0 +1,51 @@
+<div class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+      <h1 class="h3 fw-bold mb-1"><i class="bi bi-patch-check text-primary me-2"></i>C# Certificate</h1>
+      <p class="text-body-secondary mb-0">Live learning progress ke basis par certificate preview aur eligibility.</p>
+    </div>
+    <button class="btn btn-outline-primary btn-sm" (click)="print()"><i class="bi bi-printer me-1"></i>Print Preview</button>
+  </div>
+
+  @if (progress(); as p) {
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-body">
+        <div class="row g-3 align-items-center">
+          <div class="col-md-5">
+            <label class="form-label small fw-semibold">Learner Name (for certificate preview)</label>
+            <input class="form-control" [(ngModel)]="learnerName" placeholder="Enter your full name" />
+          </div>
+          <div class="col-md-7">
+            <div class="d-flex justify-content-between small mb-1">
+              <span>Completion Progress</span>
+              <strong>{{ p.completedLessons }} / {{ p.totalPublishedLessons }} lessons ({{ p.completionPercentage }}%)</strong>
+            </div>
+            <div class="progress" style="height: 10px;">
+              <div class="progress-bar" [style.width.%]="p.completionPercentage"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card border-2 border-primary shadow-sm text-center p-4 p-md-5 bg-body">
+      <div class="text-primary fw-semibold text-uppercase small mb-2">C# Learning Academy • Certificate Preview</div>
+      <h2 class="display-6 fw-bold mb-3">{{ learnerName || 'C# Learner' }}</h2>
+      <p class="text-body-secondary mb-4">
+        has completed <strong>{{ p.completedLessons }} of {{ p.totalPublishedLessons }}</strong> published lessons
+        with <strong>{{ p.quizAttemptsCount }}</strong> quiz attempts and <strong>{{ p.averageQuizScore }}%</strong> average quiz score.
+      </p>
+      <div class="d-flex justify-content-center gap-2 flex-wrap">
+        <span class="badge bg-success-subtle text-success fs-6">Executions: {{ p.codeExecutionsCount }}</span>
+        <span class="badge bg-primary-subtle text-primary fs-6">
+          {{ p.completionPercentage >= 80 ? 'Eligible for Final Certificate' : 'Keep Learning (80% required)' }}
+        </span>
+      </div>
+      <div class="mt-4 d-print-none">
+        <a routerLink="/exam-prep" class="btn btn-primary btn-sm">Go to Exam Prep</a>
+      </div>
+    </div>
+  } @else {
+    <div class="text-center py-5 text-body-secondary">Loading live progress...</div>
+  }
+</div>

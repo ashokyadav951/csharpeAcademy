@@ -1,0 +1,52 @@
+<div class="container py-4">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div>
+      <h1 class="h3 fw-bold mb-1"><i class="bi bi-code-square text-primary me-2"></i>C# Examples Library</h1>
+      <p class="text-body-secondary mb-0">Live runnable examples browse karein, filter karein, aur direct Playground mein open karein.</p>
+    </div>
+    <span class="badge bg-primary-subtle text-primary fs-6">{{ totalPublishedExamples() }} Total Examples</span>
+  </div>
+
+  <div class="row g-2 mb-4">
+    <div class="col-md-5">
+      <select class="form-select" [ngModel]="selectedModuleSlug()" (ngModelChange)="selectModule($event)">
+        @for (m of publishedModules(); track m.id) {
+          <option [value]="m.slug">M{{ m.moduleCode }} — {{ m.title }} ({{ m.lessonCount }} lessons)</option>
+        }
+      </select>
+    </div>
+    <div class="col-md-7">
+      <input type="text" class="form-control" placeholder="Search lesson or example title..." [ngModel]="search()" (ngModelChange)="search.set($event)" />
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="text-center py-5 text-body-secondary">Loading examples...</div>
+  } @else {
+    <div class="row g-3">
+      @for (ex of filteredExamples(); track ex.id) {
+        <div class="col-lg-6">
+          <div class="card h-100 shadow-sm border-0">
+            <div class="card-body d-flex flex-column">
+              <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                <div>
+                  <h2 class="h6 fw-bold mb-0">{{ ex.title }}</h2>
+                  <small class="text-body-secondary">{{ ex.lessonTitle }}</small>
+                </div>
+                <span class="badge bg-info-subtle text-info">{{ ex.category }}</span>
+              </div>
+              <pre class="bg-body-tertiary rounded p-2 small mb-2 overflow-auto" style="max-height: 180px;"><code>{{ ex.code }}</code></pre>
+              <div class="small text-success mb-3"><strong>Output:</strong> <code>{{ ex.expectedOutput }}</code></div>
+              <div class="mt-auto d-flex gap-2">
+                <button class="btn btn-primary btn-sm" (click)="tryInPlayground(ex.code)">
+                  <i class="bi bi-play-fill me-1"></i>Try in Playground
+                </button>
+                <a [routerLink]="['/tutorials', ex.lessonSlug]" class="btn btn-outline-secondary btn-sm">Open Lesson</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>
