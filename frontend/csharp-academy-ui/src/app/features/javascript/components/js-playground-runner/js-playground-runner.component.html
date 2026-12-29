@@ -1,0 +1,275 @@
+@if (workspace()) {
+  <!-- Full-Height IDE Developer Workspace Mode -->
+  <section class="ws-shell" [class.ws-stacked]="layout() === 'stacked'">
+    <!-- Left Pane: Code Editor -->
+    <div class="ws-pane ws-editor-pane">
+      <!-- IDE Tab & Action Bar -->
+      <div class="ws-topbar">
+        <div class="ws-tabs" role="tablist" aria-label="Editor file tabs">
+          <button type="button" role="tab" class="ws-tab" [class.active]="activeTab() === 'js'" [attr.aria-selected]="activeTab() === 'js'" (click)="setTab('js')">
+            <i class="bi bi-filetype-js ws-ico-js"></i>
+            <span>script.js</span>
+          </button>
+          @if (mode() === 'dom') {
+            <button type="button" role="tab" class="ws-tab" [class.active]="activeTab() === 'html'" [attr.aria-selected]="activeTab() === 'html'" (click)="setTab('html')">
+              <i class="bi bi-filetype-html ws-ico-html"></i>
+              <span>index.html</span>
+            </button>
+            <button type="button" role="tab" class="ws-tab" [class.active]="activeTab() === 'css'" [attr.aria-selected]="activeTab() === 'css'" (click)="setTab('css')">
+              <i class="bi bi-filetype-css ws-ico-css"></i>
+              <span>style.css</span>
+            </button>
+          }
+          <span class="ws-mode-pill" [class.is-dom]="mode() === 'dom'">
+            {{ mode() === 'dom' ? 'DOM' : 'JS' }}
+          </span>
+        </div>
+
+        <div class="ws-actions">
+          <button type="button" class="ws-run-btn" (click)="run()" title="Run code (Ctrl + Enter)">
+            <i class="bi bi-play-fill"></i>
+            <span>Run</span>
+            <kbd class="ws-run-kbd d-none d-xl-inline">Ctrl↵</kbd>
+          </button>
+          @if (status() === 'running') {
+            <button type="button" class="ws-icon-btn danger" (click)="stop()" title="Stop execution" aria-label="Stop execution">
+              <i class="bi bi-stop-fill"></i>
+            </button>
+          }
+          <button type="button" class="ws-icon-btn" (click)="copyCode()" [title]="copied() ? 'Copied!' : 'Copy code'" aria-label="Copy code">
+            <i class="bi" [class.bi-clipboard]="!copied()" [class.bi-check2]="copied()" [class.text-success]="copied()"></i>
+          </button>
+          <button type="button" class="ws-icon-btn" (click)="reset()" title="Reset to starter code" aria-label="Reset code">
+            <i class="bi bi-arrow-counterclockwise"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Flush Monaco Editor -->
+      <div class="ws-monaco-host">
+        <app-monaco-editor
+          [value]="currentEditorValue()"
+          [language]="currentLanguage()"
+          [tabSize]="2"
+          [height]="editorHeight()"
+          (valueChange)="onEditorValueChange($event)"
+          (runShortcut)="run()"
+        />
+      </div>
+
+      <!-- IDE Status Footer -->
+      <div class="ws-statusbar">
+        <div class="d-flex align-items-center gap-3 min-w-0">
+          <span class="ws-status-item text-truncate"><i class="bi bi-shield-lock-fill me-1 text-teal"></i>Isolated sandbox (allow-scripts only)</span>
+          <span class="ws-status-item d-none d-sm-inline tabular-nums">Ln {{ lineCount() }}</span>
+          <span class="ws-status-item d-none d-md-inline text-uppercase">{{ currentLanguage() }}</span>
+        </div>
+        <span class="ws-status-item d-none d-sm-inline">UTF-8 • Spaces: 2</span>
+      </div>
+    </div>
+
+    <!-- Right Pane: Preview (DOM) + Console Output -->
+    <div class="ws-pane ws-output-pane">
+      @if (mode() === 'dom') {
+        <div class="ws-preview-block">
+          <div class="ws-panel-head">
+            <div class="d-flex align-items-center gap-2 min-w-0">
+              <span class="ws-browser-dots"><i class="d1"></i><i class="d2"></i><i class="d3"></i></span>
+              <span class="small fw-semibold text-nowrap">Live DOM Preview</span>
+            </div>
+            <span class="tiny text-jsa-muted text-nowrap">Interactive Sandbox</span>
+          </div>
+          <iframe
+            #sandboxFrame
+            class="ws-preview-iframe"
+            sandbox="allow-scripts"
+            title="Sandboxed JavaScript preview"
+            referrerpolicy="no-referrer"
+          ></iframe>
+        </div>
+      } @else {
+        <!-- Hidden sandbox iframe for Pure JS execution -->
+        <iframe
+          #sandboxFrame
+          class="d-none"
+          sandbox="allow-scripts"
+          title="Sandboxed JavaScript runner"
+          referrerpolicy="no-referrer"
+        ></iframe>
+      }
+
+      <div class="ws-console-block">
+        <div class="ws-panel-head">
+          <div class="d-flex align-items-center gap-2 min-w-0">
+            <i class="bi bi-terminal text-jsa-primary flex-shrink-0"></i>
+            <span class="small fw-semibold text-nowrap">Console</span>
+            <span class="ws-state-badge" [attr.data-state]="status()">
+              <span class="ws-state-dot"></span>
+              @if (status() === 'running') { Running }
+              @else if (status() === 'success') { OK{{ durationMs() !== null ? ' • ' + durationMs() + 'ms' : '' }} }
+              @else if (status() === 'error') { Error }
+              @else if (status() === 'timeout') { Timeout }
+              @else if (status() === 'stopped') { Stopped }
+              @else { Idle }
+            </span>
+          </div>
+
+          <div class="d-flex align-items-center gap-1 flex-shrink-0">
+            <button type="button" class="ws-filter-chip" [class.active]="logFilter() === 'all'" (click)="setLogFilter('all')">
+              All <span class="opacity-75">{{ logs().length }}</span>
+            </button>
+            <button type="button" class="ws-filter-chip" [class.active]="logFilter() === 'error'" [class.has-err]="errorCount() > 0" (click)="setLogFilter('error')">
+              Issues <span class="opacity-75">{{ errorCount() }}</span>
+            </button>
+            <button type="button" class="ws-icon-btn sm ms-1" (click)="clearConsole()" title="Clear console" aria-label="Clear console">
+              <i class="bi bi-trash3"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="ws-console-body font-mono" role="log" aria-live="polite">
+          @if (filteredLogs().length === 0) {
+            <div class="ws-console-empty">
+              <i class="bi bi-terminal-dash fs-3 d-block mb-2 opacity-50"></i>
+              @if (logs().length === 0) {
+                <div>Press <strong>Run</strong> (<kbd>Ctrl</kbd>+<kbd>Enter</kbd>) to execute JavaScript in the isolated sandbox.</div>
+              } @else {
+                <div>No warnings or errors in this run.</div>
+              }
+            </div>
+          } @else {
+            @for (entry of filteredLogs(); track $index) {
+              <div class="ws-log-line" [class]="'ws-log-' + entry.level">
+                <span class="ws-log-badge">{{ entry.level === 'system' ? 'SYS' : entry.level.toUpperCase() }}</span>
+                <pre class="ws-log-msg mb-0">{{ entry.message }}</pre>
+                <span class="ws-log-time tabular-nums">+{{ entry.timestampMs }}ms</span>
+              </div>
+            }
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+} @else {
+  <!-- Existing Compact Embedded Runner (Tutorials / Exercises / Projects — Preserved!) -->
+  <section class="runner-card jsa-card overflow-hidden">
+    <div class="runner-toolbar d-flex flex-wrap align-items-center justify-content-between gap-2 px-3 py-2 border-bottom border-jsa">
+      <div class="d-flex align-items-center gap-2 flex-wrap">
+        <span class="fw-bold small d-inline-flex align-items-center gap-1">
+          <i class="bi bi-play-circle-fill text-jsa-primary"></i>{{ title() }}
+        </span>
+        <span class="mode-chip" [class.mode-dom]="mode() === 'dom'">
+          {{ mode() === 'dom' ? 'DOM + JS Sandbox' : 'Pure JS Sandbox' }}
+        </span>
+        @if (mode() === 'dom') {
+          <div class="btn-group btn-group-sm" role="group" aria-label="Editor file tabs">
+            <button type="button" class="tab-btn" [class.active]="activeTab() === 'js'" (click)="setTab('js')">script.js</button>
+            <button type="button" class="tab-btn" [class.active]="activeTab() === 'html'" (click)="setTab('html')">index.html</button>
+            <button type="button" class="tab-btn" [class.active]="activeTab() === 'css'" (click)="setTab('css')">style.css</button>
+          </div>
+        }
+      </div>
+
+      <div class="d-flex align-items-center gap-1 flex-wrap">
+        <button type="button" class="btn btn-sm jsa-btn-primary d-inline-flex align-items-center gap-1" (click)="run()">
+          <i class="bi bi-play-fill"></i>Run
+        </button>
+        @if (status() === 'running') {
+          <button type="button" class="btn btn-sm btn-danger d-inline-flex align-items-center gap-1" (click)="stop()">
+            <i class="bi bi-stop-fill"></i>Stop
+          </button>
+        }
+        @if (showOpenInPlayground()) {
+          <button
+            type="button"
+            class="btn btn-sm jsa-btn-soft d-inline-flex align-items-center gap-1"
+            (click)="openInPlayground()"
+            title="Open this code in JavaScript Playground"
+          >
+            <i class="bi bi-box-arrow-up-right"></i>
+            <span class="d-none d-sm-inline">Playground</span>
+          </button>
+        }
+        <button type="button" class="btn btn-sm jsa-btn-soft" (click)="copyCode()" title="Copy code">
+          <i class="bi" [class.bi-clipboard]="!copied()" [class.bi-check2]="copied()"></i>
+        </button>
+        <button type="button" class="btn btn-sm jsa-btn-soft" (click)="reset()" title="Reset to starter code">
+          <i class="bi bi-arrow-counterclockwise"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="p-2 p-sm-3 pb-2">
+      @if (editorActive()) {
+        <app-monaco-editor
+          [value]="currentEditorValue()"
+          [language]="currentLanguage()"
+          [tabSize]="2"
+          [height]="editorHeight()"
+          (valueChange)="onEditorValueChange($event)"
+          (runShortcut)="run()"
+        />
+      } @else {
+        <div class="lazy-editor-shell" [style.height]="editorHeight()" (click)="activateEditor()">
+          <pre class="lazy-code-preview font-mono mb-0"><code>{{ currentEditorValue() }}</code></pre>
+          <button type="button" class="lazy-edit-btn" (click)="$event.stopPropagation(); activateEditor()">
+            <i class="bi bi-pencil-square me-1"></i>Edit Code
+          </button>
+        </div>
+      }
+      <div class="d-flex justify-content-between align-items-center mt-1 px-1 small text-jsa-muted">
+        <span><i class="bi bi-shield-lock me-1"></i>Isolated browser sandbox • no parent access</span>
+        <span class="d-none d-sm-inline">Shortcut: <kbd>Ctrl</kbd> + <kbd>Enter</kbd></span>
+      </div>
+    </div>
+
+    <div class="row g-0 border-top border-jsa align-items-stretch">
+      <div [class]="mode() === 'dom' ? 'col-12 col-lg-6 border-end-lg border-jsa d-flex flex-column' : 'col-12 d-flex flex-column'">
+        <div class="console-header d-flex align-items-center justify-content-between gap-2 px-3 py-2 border-bottom border-jsa flex-nowrap">
+          <div class="d-flex align-items-center gap-2 small fw-semibold min-w-0">
+            <i class="bi bi-terminal flex-shrink-0"></i>
+            <span class="text-nowrap">Console</span>
+            @if (status() === 'success') {
+              <span class="status-pill status-ok text-nowrap">OK {{ durationMs() !== null ? durationMs() + 'ms' : '' }}</span>
+            } @else if (status() === 'error' || status() === 'timeout') {
+              <span class="status-pill status-err text-nowrap">{{ status() === 'timeout' ? 'Timeout' : 'Error' }}</span>
+            } @else if (status() === 'stopped') {
+              <span class="status-pill status-warn text-nowrap">Stopped</span>
+            } @else if (status() === 'running') {
+              <span class="status-pill status-warn text-nowrap">Running...</span>
+            }
+          </div>
+          <button type="button" class="btn btn-link btn-sm text-decoration-none p-0 text-jsa-muted text-nowrap flex-shrink-0" (click)="clearConsole()">
+            Clear
+          </button>
+        </div>
+        <div class="console-body font-mono flex-grow-1" role="log" aria-live="polite">
+          @if (logs().length === 0) {
+            <div class="console-empty">Click <strong>Run</strong> to execute real JavaScript in the browser sandbox.</div>
+          } @else {
+            @for (entry of logs(); track $index) {
+              <div class="log-line" [class]="'log-' + entry.level">
+                <span class="log-tag">{{ entry.level.toUpperCase() }}</span>
+                <pre class="log-msg mb-0">{{ entry.message }}</pre>
+              </div>
+            }
+          }
+        </div>
+      </div>
+
+      <div [class]="mode() === 'dom' ? 'col-12 col-lg-6 d-flex flex-column' : 'd-none'">
+        <div class="console-header d-flex align-items-center justify-content-between gap-2 px-3 py-2 border-bottom border-jsa flex-nowrap">
+          <span class="small fw-semibold text-nowrap"><i class="bi bi-window me-1"></i>Live Preview</span>
+          <span class="tiny text-jsa-muted text-nowrap">Interactive</span>
+        </div>
+        <iframe
+          #sandboxFrame
+          class="preview-iframe flex-grow-1"
+          sandbox="allow-scripts"
+          title="Sandboxed JavaScript preview"
+          referrerpolicy="no-referrer"
+        ></iframe>
+      </div>
+    </div>
+  </section>
+}

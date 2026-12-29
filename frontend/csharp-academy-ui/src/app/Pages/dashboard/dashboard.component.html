@@ -1,4 +1,44 @@
     <div class="container-xl py-4">
+      <!-- Unified Two-Track Switcher -->
+      <section class="row g-3 mb-4" aria-label="Developer learning tracks">
+        <div class="col-12 col-md-6">
+          <div class="csa-card p-3 h-100 d-flex align-items-center justify-content-between gap-3"
+               style="border-left: 4px solid var(--csa-brand);">
+            <div class="d-flex align-items-center gap-3 min-w-0">
+              <span class="d-inline-flex align-items-center justify-content-center rounded-3 text-white fw-bold flex-shrink-0"
+                    style="width:42px; height:42px; background: var(--csa-brand);">C#</span>
+              <div class="min-w-0">
+                <div class="fw-bold">C# / .NET Track</div>
+                <div class="small text-muted text-truncate">
+                  {{ publishedModules().length || 25 }} live modules • {{ progress()?.completedLessons ?? 0 }} / {{ publishedLessonsCount() || 180 }} completed
+                </div>
+              </div>
+            </div>
+            <a routerLink="/learn/csharp/tutorials/introduction-to-csharp-syntax" class="btn btn-sm csa-btn-brand flex-shrink-0">
+              Continue
+            </a>
+          </div>
+        </div>
+        <div class="col-12 col-md-6">
+          <div class="csa-card p-3 h-100 d-flex align-items-center justify-content-between gap-3"
+               style="border-left: 4px solid #f7df1e;">
+            <div class="d-flex align-items-center gap-3 min-w-0">
+              <span class="d-inline-flex align-items-center justify-content-center rounded-3 fw-bolder flex-shrink-0"
+                    style="width:42px; height:42px; background: var(--jsa-js-gold, #f7df1e); color:#111827;">JS</span>
+              <div class="min-w-0">
+                <div class="fw-bold">JavaScript Track <span class="badge jsa-badge-gold ms-1" style="font-size:0.66rem;">NEW</span></div>
+                <div class="small text-muted text-truncate">
+                  {{ jsCurriculum.totalPublishedLessons() }} live lessons • {{ jsProgress.completedLessons().length }} completed • Browser Sandbox
+                </div>
+              </div>
+            </div>
+            <a routerLink="/learn/javascript" class="btn btn-sm jsa-btn-soft flex-shrink-0">
+              Open JS
+            </a>
+          </div>
+        </div>
+      </section>
+
       <!-- Hero Banner -->
       <section class="csa-hero p-4 p-lg-5 mb-4 shadow-sm">
         <div class="row align-items-center g-4">

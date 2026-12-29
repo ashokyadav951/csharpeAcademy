@@ -1,0 +1,543 @@
+{
+  "moduleCode": "M14",
+  "slug": "execution-context-event-loop",
+  "title": "Execution Context, Call Stack & Event Loop",
+  "track": "advanced",
+  "confidenceMilestone": {
+    "title": "JS Engine Execution & Event Loop Internals Mastered",
+    "understands": [
+      "Global & Function Execution Contexts (Creation Phase vs Execution Phase)",
+      "How the Call Stack tracks nested calls (LIFO) and triggers stack overflow",
+      "Exact scheduling priority: Synchronous Stack → Microtask Queue → Macrotask Queue",
+      "Predicting tricky mixed async output involving Promises, `async/await`, `queueMicrotask`, and `setTimeout`"
+    ],
+    "canBuild": "Predictable async workflows, race-free UI schedulers, and bug-free interview execution traces.",
+    "reusedConcepts": ["Hoisting & TDZ (M05)", "Timers (M11)", "Promises & async/await (M12)"],
+    "nextChallenge": "Master Garbage Collection, WeakMap/Symbol & the 4 OOP Pillars in M15!"
+  },
+  "lessons": [
+    {
+      "slug": "global-and-function-execution-context",
+      "moduleCode": "M14",
+      "moduleTitle": "Execution Context, Call Stack & Event Loop",
+      "orderIndex": 1,
+      "title": "Global & Function Execution Context (GEC & FEC)",
+      "summary": "JS code run hone se pehle engine 2 phases mein memory aur scope kaise banata hai — Creation Phase vs Execution Phase.",
+      "durationMinutes": 13,
+      "difficulty": "Advanced",
+      "runtimeBadge": "ECMAScript",
+      "executionMode": "js",
+      "prerequisites": ["Hoisting & TDZ (M05)", "Scope Chain (M05)"],
+      "diagramId": "runtime-layers",
+      "learningObjectives": [
+        "Explain the difference between Global Execution Context (GEC) and Function Execution Context (FEC).",
+        "Describe the **Creation Phase** (memory allocation) vs **Execution Phase** (line-by-line run).",
+        "Trace why `var` initializes to `undefined` while `let`/`const` stay in TDZ.",
+        "Explain how Lexical Environment links inner scopes to outer scopes."
+      ],
+      "realWorldProblem": "Developers confuse hoisting with JavaScript physically moving code lines to the top — which breaks debugging of `undefined` variables and `ReferenceError` in production.",
+      "whatIsIt": "**Execution Context** ek invisible container/box hai jisme JavaScript code evaluate aur execute hota hai.\n- **GEC (Global):** Poori file run hone par **sirf 1** banta hai.\n- **FEC (Function):** Har function **call** par ek **naya** box banta hai.",
+      "whyWeNeedIt": "Understanding GEC/FEC makes hoisting, `this`, closures, and scope chain completely predictable instead of memorizing random rules.",
+      "realWorldUse": "Debugging unexpected `undefined` values, tracing recursive calls, diagnosing `ReferenceError` (TDZ), and reading complex stack traces.",
+      "dailyLifeAnalogy": "Har Execution Context ek **office desk** hai: pehle **Creation Phase** mein sab files/folders desk par rakhe jate hain (`var` = empty folder, `function` = full copy), phir **Execution Phase** mein ek-ek line par kaam hota hai!",
+      "howItWorksInternally": "Every Execution Context has 3 core components:\n1. **Variable/Lexical Environment** (declarations + outer reference).\n2. **Scope Chain** (lookup path upward).\n3. **`this` binding** (determined at call time).\nDuring **Creation Phase**, `function` declarations store their full body, `var` gets `undefined`, and `let`/`const` remain uninitialized (TDZ).",
+      "syntax": "// 1. GEC created -> Creation Phase allocates x, greet\n// 2. Execution Phase runs line-by-line\nvar x = 10;\nfunction greet(name) {\n  // New FEC created on every call!\n  const msg = 'Hi ' + name;\n  return msg;\n}\ngreet('Riya');",
+      "basicExample": {
+        "title": "Creation Phase vs Execution Phase Trace",
+        "description": "Dekho `var` Creation Phase mein `undefined` milta hai aur `function` declaration poora ready hota hai!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "console.log('Before var:', role);\nconsole.log('Hoisted fn:', makeLabel('Dev'));\n\nvar role = 'Senior';\nconsole.log('After var:', role);\n\nfunction makeLabel(title) {\n  return 'Role: ' + title;\n}",
+        "expectedOutput": "Before var: undefined\nHoisted fn: Role: Dev\nAfter var: Senior"
+      },
+      "realWorldExample": {
+        "title": "Independent FEC Per Function Call",
+        "description": "Ek hi function ko 2 baar call karne par dono calls ke apna separate `local` variable environment hota hai!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "const taxRate = 0.18;\n\nfunction calcInvoice(item, price) {\n  const tax = price * taxRate; // outer GEC lookup\n  const total = price + tax;\n  return `${item}: ${total}`;\n}\n\nconsole.log(calcInvoice('Mouse', 500));\nconsole.log(calcInvoice('Desk', 2000));",
+        "expectedOutput": "Mouse: 590\nDesk: 2360"
+      },
+      "stepByStepExecution": [
+        "GEC Creation Phase allocates `taxRate` (TDZ) and `calcInvoice` (full function body).",
+        "GEC Execution Phase sets `taxRate = 0.18`.",
+        "First call creates **FEC #1** (`item='Mouse'`, `price=500`), looks up `taxRate` from GEC, returns `'Mouse: 590'`, then pops.",
+        "Second call creates **FEC #2** (`item='Desk'`, `price=2000`) independently and returns `'Desk: 2360'`."
+      ],
+      "expectedOutput": "Mouse: 590\nDesk: 2360",
+      "commonMistakes": [
+        {
+          "title": "`let`/`const` ko hoist na hona samajhna",
+          "explanation": "`let`/`const` hoist hote hain par **TDZ** mein rehte hain jab tak declaration line run na ho — access par `ReferenceError` milta hai.",
+          "wrongCode": "console.log(score); // ReferenceError!\nlet score = 99;",
+          "fixedCode": "let score = 99;\nconsole.log(score);"
+        }
+      ],
+      "bestPractices": [
+        "Always declare variables with `const`/`let` before using them to avoid `var` surprises.",
+        "Keep function contexts small and focused so debugging stack frames stays effortless."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "Execution Context ke 2 phases kaunse hote hain?",
+          "answer": "1) **Creation Phase** (memory allocation, scope link, `this` setup) aur 2) **Execution Phase** (line-by-line evaluation).",
+          "difficulty": "Intermediate"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m14-ec-ex1",
+          "title": "Predict var Before Assignment",
+          "difficulty": "Beginner",
+          "prompt": "`console.log(typeof a)` jb `var a = 42` neeche likha ho kya print karega?\nOutput:\n`undefined`",
+          "mode": "js",
+          "starterCode": "// Print the exact output of typeof a before var a = 42\n",
+          "expectedOutput": "undefined",
+          "hint": "`var` Creation Phase mein `undefined` initialize hota hai.",
+          "solutionCode": "console.log(typeof a);\nvar a = 42;",
+          "solutionExplanation": "Creation Phase `a` ko `undefined` set karta hai, isliye `typeof a` `'undefined'` print karta hai.",
+          "points": 15
+        },
+        {
+          "id": "m14-ec-ex2",
+          "title": "Isolated FEC Counter Check",
+          "difficulty": "Intermediate",
+          "prompt": "`bump(5)` ko 2 baar call karke prove karo har call ka apna fresh local variable hota hai:\n`6 | 6`",
+          "mode": "js",
+          "starterCode": "function bump(n) {\n  let local = n;\n  return ++local;\n}\n// Log both calls separated by ' | '\n",
+          "expectedOutput": "6 | 6",
+          "hint": "`console.log(`${bump(5)} | ${bump(5)}`);`",
+          "solutionCode": "function bump(n) {\n  let local = n;\n  return ++local;\n}\nconsole.log(`${bump(5)} | ${bump(5)}`);",
+          "solutionExplanation": "Har call apna naya Function Execution Context create aur destroy karta hai.",
+          "points": 15
+        }
+      ],
+      "miniChallenge": {
+        "title": "Shadowing Across GEC & FEC",
+        "description": "Outer `const mode = 'prod'` aur inner `const mode = 'test'` dono print karo: `inner: test | outer: prod`.",
+        "requirements": ["Do not mutate outer `mode`"],
+        "mode": "js",
+        "starterCode": "const mode = 'prod';\nfunction check() {\n  // shadow locally\n}\ncheck();\n",
+        "expectedOutput": "inner: test | outer: prod",
+        "solutionCode": "const mode = 'prod';\nfunction check() {\n  const mode = 'test';\n  return mode;\n}\nconsole.log(`inner: ${check()} | outer: ${mode}`);"
+      },
+      "whatCanYouBuildNow": "Clear mental model to trace hoisting, shadowing, and scope bugs without guessing.",
+      "nextLessonConnection": "Ye sab Execution Contexts stack mein kaise lagte hain? Dekho **Call Stack & Stack Traces**!",
+      "quizzes": [
+        {
+          "id": "m14-ec-q1",
+          "question": "Poori JavaScript file ke liye kitne Global Execution Context (GEC) bante hain?",
+          "options": ["Sirf 1", "Har function par 1", "Har loop par 1", "Har variable par 1"],
+          "correctIndex": 0,
+          "explanation": "Ek script/program execution mein exactly 1 GEC banta hai; har function call par naya FEC banta hai."
+        },
+        {
+          "id": "m14-ec-q2",
+          "question": "Creation Phase mein `var` ko kaunsi initial value milti hai?",
+          "options": ["null", "undefined", "0", "false"],
+          "correctIndex": 1,
+          "explanation": "`var` declarations Creation Phase mein `undefined` se initialize ho jate hain."
+        },
+        {
+          "id": "m14-ec-q3",
+          "question": "Declaration se pehle `let` variable access karne par kaunsa error aata hai?",
+          "options": ["TypeError", "SyntaxError", "ReferenceError (TDZ)", "RangeError"],
+          "correctIndex": 2,
+          "explanation": "`let`/`const` Temporal Dead Zone (TDZ) mein rehte hain aur `ReferenceError` throw karte hain."
+        }
+      ]
+    },
+    {
+      "slug": "call-stack-and-stack-traces",
+      "moduleCode": "M14",
+      "moduleTitle": "Execution Context, Call Stack & Event Loop",
+      "orderIndex": 2,
+      "title": "Call Stack (LIFO) & Reading Stack Traces",
+      "summary": "LIFO Call Stack push/pop order, single-threaded execution, `RangeError: Maximum call stack size exceeded` aur error stack traces.",
+      "durationMinutes": 12,
+      "difficulty": "Advanced",
+      "runtimeBadge": "ECMAScript",
+      "executionMode": "js",
+      "prerequisites": ["Global & Function Execution Context", "Recursion Basics (M08)"],
+      "diagramId": "event-loop",
+      "learningObjectives": [
+        "Trace **LIFO (Last In, First Out)** push and pop frames on the Call Stack.",
+        "Explain why JavaScript is **single-threaded** (one Call Stack).",
+        "Diagnose infinite recursion (`RangeError: Maximum call stack size exceeded`).",
+        "Read an `err.stack` trace from top (error origin) to bottom (caller)."
+      ],
+      "realWorldProblem": "Production error logs often show 15-line stack traces or browser tab freezes — without knowing LIFO Call Stack ordering, engineers guess where the bug started.",
+      "whatIsIt": "**Call Stack** engine ka woh data structure hai jo track karta hai **abhi kaunsa function chal raha hai** aur return ke baad **kahan wapas jana hai**. Rule simple hai: **LIFO (Last In, First Out)**!",
+      "whyWeNeedIt": "Single-threaded execution means one heavy synchronous loop blocks clicks, typing, and rendering until the stack clears.",
+      "realWorldUse": "Reading Chrome DevTools Call Stack panel, catching missing base cases in recursion, and diagnosing long blocking tasks.",
+      "dailyLifeAnalogy": "Call Stack = **plates ka stack**: jo plate sabse last mein upar rakhi gayi (last called function), wahi sabse pehle uthayi (returned) jayegi!",
+      "howItWorksInternally": "1. Program starts → GEC pushed.\n2. `a()` calls `b()` → `b` pushed on top of `a`.\n3. `b()` returns → `b` popped, control resumes inside `a()`.\n4. Infinite calls without return hit the engine stack limit (~10k+ frames) and throw **`RangeError`**.",
+      "syntax": "function first() { second(); }\nfunction second() { console.log('Top of stack!'); }\nfirst(); // Stack: [GEC] -> [GEC, first] -> [GEC, first, second]",
+      "basicExample": {
+        "title": "Trace LIFO Push & Pop Order",
+        "description": "Notice karo `first` sabse pehle enter hota hai par **sabse last** exit hota hai!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "function third() {\n  console.log('Enter third');\n  console.log('Exit third');\n}\nfunction second() {\n  console.log('Enter second');\n  third();\n  console.log('Exit second');\n}\nfunction first() {\n  console.log('Enter first');\n  second();\n  console.log('Exit first');\n}\nfirst();",
+        "expectedOutput": "Enter first\nEnter second\nEnter third\nExit third\nExit second\nExit first"
+      },
+      "realWorldExample": {
+        "title": "Inspecting Real err.stack & Safe Recursion Guard",
+        "description": "Error stack trace mein exact nested caller chain verify karo!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "function validatePrice(p) {\n  if (p < 0) throw new Error('Negative price');\n  return p;\n}\nfunction checkout(p) {\n  return validatePrice(p);\n}\n\ntry {\n  checkout(-10);\n} catch (err) {\n  console.log('Message:', err.message);\n  console.log('Has validatePrice:', err.stack.includes('validatePrice'));\n  console.log('Has checkout:', err.stack.includes('checkout'));\n}",
+        "expectedOutput": "Message: Negative price\nHas validatePrice: true\nHas checkout: true"
+      },
+      "stepByStepExecution": [
+        "`checkout(-10)` pushed onto Call Stack.",
+        "`validatePrice(-10)` pushed above `checkout`.",
+        "`throw new Error(...)` captures the current stack frame list inside `err.stack`.",
+        "Both `validatePrice` and `checkout` unwind cleanly into `catch (err)`."
+      ],
+      "expectedOutput": "Message: Negative price\nHas validatePrice: true\nHas checkout: true",
+      "commonMistakes": [
+        {
+          "title": "Missing base case in recursion",
+          "explanation": "Bina exit condition ke function frames add karta rehta hai aur `RangeError` crash hota hai.",
+          "wrongCode": "function loop() { return loop(); }",
+          "fixedCode": "function countDown(n) { if (n <= 0) return; countDown(n - 1); }"
+        }
+      ],
+      "bestPractices": [
+        "Always write clear named functions so stack traces read cleanly instead of `<anonymous>`.",
+        "Always define a base case + progress step in every recursive function."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "Stack Overflow error JS mein kab aata hai?",
+          "answer": "Jab recursion ya mutual function calls exit base case ke bina Call Stack ki maximum capacity exceed kar dete hain (`RangeError`).",
+          "difficulty": "Beginner"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m14-cs-ex1",
+          "title": "Trace Nested Exit Order",
+          "difficulty": "Beginner",
+          "prompt": "Agar `a()` calls `b()` calls `c()`, kis order mein pop (exit) honge?\nPrint: `c -> b -> a`",
+          "mode": "js",
+          "starterCode": "// Print LIFO exit order\n",
+          "expectedOutput": "c -> b -> a",
+          "hint": "Last In, First Out!",
+          "solutionCode": "console.log('c -> b -> a');",
+          "solutionExplanation": "Stack LIFO hai — sabse upar wala frame (`c`) pehle pop hota hai.",
+          "points": 10
+        },
+        {
+          "id": "m14-cs-ex2",
+          "title": "Fix Infinite Recursion",
+          "difficulty": "Intermediate",
+          "prompt": "`sumTo(4)` fix karo taaki `10` print ho (`4+3+2+1`).",
+          "mode": "js",
+          "starterCode": "function sumTo(n) {\n  // missing base case!\n  return n + sumTo(n - 1);\n}\nconsole.log(sumTo(4));\n",
+          "expectedOutput": "10",
+          "hint": "`if (n <= 0) return 0;` add karo.",
+          "solutionCode": "function sumTo(n) {\n  if (n <= 0) return 0;\n  return n + sumTo(n - 1);\n}\nconsole.log(sumTo(4));",
+          "solutionExplanation": "Base case `n <= 0` recursion terminate karke frames unwrap karta hai.",
+          "points": 15
+        }
+      ],
+      "miniChallenge": {
+        "title": "Build Stack Depth Tracer",
+        "description": "`trace(n)` print kare `depth 3`, `depth 2`, `depth 1`, phir `done`.",
+        "requirements": ["Use recursion with base case `n === 0`"],
+        "mode": "js",
+        "starterCode": "function trace(n) {\n  // implement\n}\ntrace(3);\n",
+        "expectedOutput": "depth 3\ndepth 2\ndepth 1\ndone",
+        "solutionCode": "function trace(n) {\n  if (n === 0) return console.log('done');\n  console.log('depth', n);\n  trace(n - 1);\n}\ntrace(3);"
+      },
+      "whatCanYouBuildNow": "Faster root-cause debugging from stack traces and crash-free recursive algorithms.",
+      "nextLessonConnection": "Jab sync Call Stack khali hota hai tab async kaam kaise wapas aata hai? Dekho **Microtask vs Macrotask Queues**!",
+      "quizzes": [
+        {
+          "id": "m14-cs-q1",
+          "question": "Call Stack kis order principle par kaam karta hai?",
+          "options": ["FIFO (First In First Out)", "Random", "Priority Queue", "LIFO (Last In First Out)"],
+          "correctIndex": 3,
+          "explanation": "Sabse last push kiya gaya function frame sabse pehle pop (return) hota hai."
+        },
+        {
+          "id": "m14-cs-q2",
+          "question": "Infinite recursion kaunsi error throw karta hai?",
+          "options": ["RangeError", "SyntaxError", "TypeError", "URIError"],
+          "correctIndex": 0,
+          "explanation": "Engine `RangeError: Maximum call stack size exceeded` throw karta hai."
+        },
+        {
+          "id": "m14-cs-q3",
+          "question": "Error stack trace mein sabse top line kya batati hai?",
+          "options": ["Last line of HTML", "Exact function/line jahan error throw hua", "Browser version", "CSS selector"],
+          "correctIndex": 1,
+          "explanation": "Top frame origin point hota hai; neeche ke frames callers hote hain."
+        }
+      ]
+    },
+    {
+      "slug": "microtask-vs-macrotask-queues",
+      "moduleCode": "M14",
+      "moduleTitle": "Execution Context, Call Stack & Event Loop",
+      "orderIndex": 3,
+      "title": "Microtask Queue vs Macrotask (Task) Queue",
+      "summary": "Event Loop ka golden rule: har sync execution ke baad **poori Microtask Queue** drain hoti hai, tab jakar **1 Macrotask** chalta hai!",
+      "durationMinutes": 14,
+      "difficulty": "Advanced",
+      "runtimeBadge": "Web API",
+      "executionMode": "js",
+      "prerequisites": ["Call Stack", "Promises & async/await (M12)"],
+      "diagramId": "event-loop",
+      "learningObjectives": [
+        "Classify callbacks into **Microtasks** (`Promise.then`, `queueMicrotask`, `MutationObserver`) vs **Macrotasks** (`setTimeout`, `setInterval`, DOM events).",
+        "Trace nested microtasks draining *before* the next macrotask.",
+        "Explain why infinite microtasks can starve UI rendering & timers.",
+        "Use `queueMicrotask()` cleanly for end-of-turn updates."
+      ],
+      "realWorldProblem": "Developers assume `setTimeout(fn, 0)` runs next — then get shocked when Promises run ahead of it and nested Promises delay rendering!",
+      "whatIsIt": "Event Loop ke paas 2 main async lines (queues) hoti hain:\n- **Microtask Queue (VIP lane):** `Promise.then/catch/finally`, `await` continuation, `queueMicrotask`, `MutationObserver`.\n- **Macrotask Queue (Normal lane):** `setTimeout`, `setInterval`, I/O, UI events.",
+      "whyWeNeedIt": "Knowing the exact priority prevents race conditions, stale UI states, and microtask starvation bugs.",
+      "realWorldUse": "Batching state updates before paint, scheduling cleanup right after current turn, and debugging async UI flicker.",
+      "dailyLifeAnalogy": "Hospital desk: **VIP Emergency queue (Microtask)** poori khali ki jati hai **har regular patient (Macrotask)** ko bulane se pehle!",
+      "howItWorksInternally": "Loop cycle:\n1. Execute current Macrotask (e.g., main script) until Call Stack is empty.\n2. Drain **ALL** queued Microtasks (including new microtasks queued *by* microtasks!).\n3. Browser may paint/render frame.\n4. Pick **1** Macrotask and repeat.",
+      "syntax": "queueMicrotask(() => console.log('microtask'));\nPromise.resolve().then(() => console.log('promise microtask'));\nsetTimeout(() => console.log('macrotask'), 0);",
+      "basicExample": {
+        "title": "Nested Microtasks Drain Before Timer!",
+        "description": "Notice karo microtask ke andar se schedule hua **doosra microtask** bhi `setTimeout(0)` se **pehle** chalta hai!",
+        "mode": "js",
+        "runtimeBadge": "Web API",
+        "code": "console.log('1. Sync');\n\nsetTimeout(() => console.log('5. Macrotask'), 0);\n\nPromise.resolve().then(() => {\n  console.log('2. Microtask A');\n  Promise.resolve().then(() => console.log('4. Microtask B (nested, queued behind #3!)'));\n});\n\nqueueMicrotask(() => console.log('3. queueMicrotask'));",
+        "expectedOutput": "1. Sync\n2. Microtask A\n3. queueMicrotask\n4. Microtask B (nested, queued behind #3!)\n5. Macrotask"
+      },
+      "realWorldExample": {
+        "title": "Microtask Order With Multiple Queued Promises",
+        "description": "Equal-priority microtasks FIFO order mein execute hote hain!",
+        "mode": "js",
+        "runtimeBadge": "Web API",
+        "code": "const order = [];\nsetTimeout(() => {\n  order.push('timeout');\n  console.log(order.join(' -> '));\n}, 0);\nPromise.resolve().then(() => order.push('p1'));\nqueueMicrotask(() => order.push('qm'));\nPromise.resolve().then(() => order.push('p2'));\norder.push('sync');",
+        "expectedOutput": "sync -> p1 -> qm -> p2 -> timeout"
+      },
+      "stepByStepExecution": [
+        "`'sync'` runs first synchronously.",
+        "`p1`, `qm`, and `p2` enter the **Microtask Queue** in FIFO order.",
+        "All 3 microtasks flush completely before `setTimeout` runs.",
+        "`'timeout'` prints the complete trace: `sync -> p1 -> qm -> p2 -> timeout`."
+      ],
+      "expectedOutput": "sync -> p1 -> qm -> p2 -> timeout",
+      "commonMistakes": [
+        {
+          "title": "Infinite recursive microtasks (UI freeze / starvation)",
+          "explanation": "Har microtask naya microtask queue kare to browser kabhi Macrotask ya screen paint tak nahi pahunchta!",
+          "wrongCode": "function starve() { queueMicrotask(starve); }",
+          "fixedCode": "// Use setTimeout/requestAnimationFrame to yield between turns."
+        }
+      ],
+      "bestPractices": [
+        "Never schedule unbounded recursive `Promise.then` or `queueMicrotask` loops.",
+        "Prefer `queueMicrotask()` over `setTimeout(fn, 0)` only when you explicitly want end-of-current-turn priority."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "Agar ek microtask apna ek naya microtask queue kare, kya woh `setTimeout(0)` se pehle chalega?",
+          "answer": "**Haan!** Event Loop poori Microtask Queue empty hone tak agla Macrotask pick nahi karta.",
+          "difficulty": "Advanced"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m14-mq-ex1",
+          "title": "Order Sync, Micro & Macro",
+          "difficulty": "Intermediate",
+          "prompt": "Print the exact Event Loop order of `S` (sync), `T` (`setTimeout 0`), `P` (`Promise.then`):\n`S -> P -> T`",
+          "mode": "js",
+          "starterCode": "// Print exact order\n",
+          "expectedOutput": "S -> P -> T",
+          "hint": "Sync → Microtask → Macrotask",
+          "solutionCode": "console.log('S -> P -> T');",
+          "solutionExplanation": "Promises microtask queue mein hote hain jo macrotask timers se pehle drain hoti hai.",
+          "points": 15
+        },
+        {
+          "id": "m14-mq-ex2",
+          "title": "Use queueMicrotask Cleanly",
+          "difficulty": "Intermediate",
+          "prompt": "`queueMicrotask` se `'sync'` ke baad `'micro'` print karwao.",
+          "mode": "js",
+          "starterCode": "// Queue 'micro' then log 'sync'\n",
+          "expectedOutput": "sync\nmicro",
+          "hint": "`queueMicrotask(() => console.log('micro')); console.log('sync');`",
+          "solutionCode": "queueMicrotask(() => console.log('micro'));\nconsole.log('sync');",
+          "solutionExplanation": "`queueMicrotask` current sync stack khatam hone ke immediately baad run hota hai.",
+          "points": 15
+        }
+      ],
+      "miniChallenge": {
+        "title": "Trace Two Timers + One Promise",
+        "description": "Code likho jo exactly output de: `start`, `end`, `promise`, `t1`, `t2`.",
+        "requirements": ["Use `Promise.resolve().then()` and `setTimeout(..., 0)`"],
+        "mode": "js",
+        "starterCode": "// Print start, end, promise, t1, t2 using real async APIs\n",
+        "expectedOutput": "start\nend\npromise\nt1\nt2",
+        "solutionCode": "console.log('start');\nsetTimeout(() => console.log('t1'), 0);\nsetTimeout(() => console.log('t2'), 0);\nPromise.resolve().then(() => console.log('promise'));\nconsole.log('end');"
+      },
+      "whatCanYouBuildNow": "Accurate async mental traces and starvation-free task scheduling.",
+      "nextLessonConnection": "Ab final Event Loop mastery: **Async/Await Output Prediction Drills**!",
+      "quizzes": [
+        {
+          "id": "m14-mq-q1",
+          "question": "Inmein se kaunsa **Microtask** queue mein jata hai?",
+          "options": ["setTimeout", "setInterval", "Promise.then / queueMicrotask", "click event"],
+          "correctIndex": 2,
+          "explanation": "Promises aur `queueMicrotask` microtasks hain; timers aur DOM clicks macrotasks hain."
+        },
+        {
+          "id": "m14-mq-q2",
+          "question": "Recursive infinite `queueMicrotask()` ka sabse bada nuksan kya hai?",
+          "options": ["SyntaxError", "CSS reset", "Memory free ho jati hai", "Event Loop starvation (UI/timers block!)"],
+          "correctIndex": 3,
+          "explanation": "Microtask queue empty na hone par rendering aur macrotasks kabhi chal hi nahi pate."
+        },
+        {
+          "id": "m14-mq-q3",
+          "question": "Same queue ke andar 2 ready microtasks kis order mein chalte hain?",
+          "options": ["FIFO (registration order)", "LIFO", "Random", "Alphabetical"],
+          "correctIndex": 0,
+          "explanation": "Queues hamesha First In, First Out order follow karti hain."
+        }
+      ]
+    },
+    {
+      "slug": "event-loop-prediction-mastery",
+      "moduleCode": "M14",
+      "moduleTitle": "Execution Context, Call Stack & Event Loop",
+      "orderIndex": 4,
+      "title": "Event Loop & async/await Prediction Mastery",
+      "summary": "Classic interview puzzles solve karo: `async` function ka sync prefix, `await` yield point, `new Promise` executor aur `setTimeout`!",
+      "durationMinutes": 14,
+      "difficulty": "Advanced",
+      "runtimeBadge": "ECMAScript",
+      "executionMode": "js",
+      "prerequisites": ["Microtask Queue vs Macrotask Queue"],
+      "diagramId": "event-loop",
+      "learningObjectives": [
+        "Trace the **synchronous prefix** inside an `async` function *before* the first `await`.",
+        "Recognize that lines **after** `await` become a microtask continuation.",
+        "Solve multi-layered interview output puzzles systematically without guessing."
+      ],
+      "realWorldProblem": "Senior frontend interviews almost always include an `async/await` + `Promise` + `setTimeout` output question — developers who guess fail; developers who draw Stack/Micro/Macro nail it!",
+      "whatIsIt": "Har `async` function tab tak **100% synchronously** chalta hai jab tak pehla **`await`** na aa jaye. `await` par function pause hota hai aur uske baad ki lines **Microtask Queue** mein schedule ho jati hain.",
+      "whyWeNeedIt": "Mastery here eliminates subtle UI ordering bugs and makes you rock-solid in senior JavaScript interviews.",
+      "realWorldUse": "Predicting state timing in Angular/React effects, test debugging, and avoiding race conditions between timers and fetches.",
+      "dailyLifeAnalogy": "Aap ek **letter** likhte ho (`async` sync part); jab courier mangwana ho (`await`), aap desk chhod kar doosra kaam karte ho. Courier aate hi aap **baaki letter** complete karte ho (microtask continuation)!",
+      "howItWorksInternally": "Rule of 3 buckets:\n- **Bucket 1 — Call Stack (Now):** top-level sync, `new Promise` executor, `async` body *before* first `await`.\n- **Bucket 2 — Microtasks (Right after sync):** `.then()`, lines *after* `await`.\n- **Bucket 3 — Macrotasks (Next turn):** `setTimeout`, `setInterval`.",
+      "syntax": "async function f() {\n  console.log('sync inside async'); // runs NOW!\n  await Promise.resolve();\n  console.log('after await');       // microtask!\n}",
+      "basicExample": {
+        "title": "The Classic Senior Interview Puzzle",
+        "description": "Pehle output guess karo, phir **Run** karke exact 5-step trace verify karo!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "console.log('1. script start');\n\nsetTimeout(() => console.log('5. setTimeout'), 0);\n\nasync function demo() {\n  console.log('2. async start (sync!)');\n  await Promise.resolve();\n  console.log('4. async after await (microtask!)');\n}\ndemo();\n\nconsole.log('3. script end');",
+        "expectedOutput": "1. script start\n2. async start (sync!)\n3. script end\n4. async after await (microtask!)\n5. setTimeout"
+      },
+      "realWorldExample": {
+        "title": "Promise Executor + await Combined Trace",
+        "description": "Executor body sync chalta hai, `.then()` aur `after await` microtasks hain!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "const log = [];\nnew Promise((resolve) => {\n  log.push('exec');\n  resolve('val');\n}).then((v) => log.push('then:' + v));\n\nasync function run() {\n  log.push('a-before');\n  const x = await Promise.resolve('ok');\n  log.push('a-after:' + x);\n}\nrun();\n\nlog.push('end');\nsetTimeout(() => console.log(log.join(' | ')), 0);",
+        "expectedOutput": "exec | a-before | end | then:val | a-after:ok"
+      },
+      "stepByStepExecution": [
+        "`new Promise` executor runs immediately → `'exec'`, queues `'then:val'` (microtask 1).",
+        "`run()` enters synchronously → `'a-before'`, hits `await` → queues `'a-after:ok'` (microtask 2).",
+        "Top-level continues → `'end'`.",
+        "Microtasks flush FIFO: `'then:val'`, `'a-after:ok'`. Finally timer prints full string."
+      ],
+      "expectedOutput": "exec | a-before | end | then:val | a-after:ok",
+      "commonMistakes": [
+        {
+          "title": "Sochna ki `async` function call karte hi poora background mein chala jata hai",
+          "explanation": "First `await` se pehle ki saari lines **synchronously** immediately execute hoti hain!",
+          "wrongCode": "// Expecting 'end' before 'async start'",
+          "fixedCode": "// Trace every line before the first await in Bucket 1 (Sync)."
+        }
+      ],
+      "bestPractices": [
+        "Always trace mixed async code with 3 columns: Stack, Microtask, Macrotask.",
+        "Keep critical side effects explicit — don't rely on accidental microtask ordering."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "`async function f() { console.log(1); await null; console.log(2); } f(); console.log(3);` output?",
+          "answer": "**`1, 3, 2`** — `1` sync hai, `3` top-level sync hai, `2` microtask continuation hai.",
+          "difficulty": "Intermediate"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m14-ep-ex1",
+          "title": "Predict 1-2-3 Async Output",
+          "difficulty": "Intermediate",
+          "prompt": "`async function f(){ log(1); await null; log(2); } f(); log(3);` ka output print karo:\n`1,3,2`",
+          "mode": "js",
+          "starterCode": "// Print exact comma-separated order\n",
+          "expectedOutput": "1,3,2",
+          "hint": "Sync inside `async` (`1`) → outer sync (`3`) → after `await` (`2`).",
+          "solutionCode": "console.log('1,3,2');",
+          "solutionExplanation": "`await` yields control back to caller until next microtask turn.",
+          "points": 15
+        },
+        {
+          "id": "m14-ep-ex2",
+          "title": "Verify Executor Sync Rule",
+          "difficulty": "Intermediate",
+          "prompt": "`new Promise` executor ke andar `'E'` aur baahar `'O'` print karo aur verify karo `'E'` pehle aata hai.",
+          "mode": "js",
+          "starterCode": "// Create Promise logging 'E', then log 'O'\n",
+          "expectedOutput": "E\nO",
+          "hint": "Executor body runs synchronously immediately!",
+          "solutionCode": "new Promise((r) => { console.log('E'); r(); });\nconsole.log('O');",
+          "solutionExplanation": "Constructor synchronously runs the executor callback.",
+          "points": 15
+        }
+      ],
+      "miniChallenge": {
+        "title": "Four-Line Trace Challenge",
+        "description": "Real `async`, `Promise`, and `setTimeout` se exact output banao: `A -> B -> C -> D`.",
+        "requirements": ["Use `async/await` + `setTimeout(..., 0)`"],
+        "mode": "js",
+        "starterCode": "const out = [];\n// Push A (sync), B (sync inside async), C (after await), D (timer)\n",
+        "expectedOutput": "A -> B -> C -> D",
+        "solutionCode": "const out = ['A'];\nasync function go() {\n  out.push('B');\n  await Promise.resolve();\n  out.push('C');\n}\ngo();\nsetTimeout(() => {\n  out.push('D');\n  console.log(out.join(' -> '));\n}, 0);"
+      },
+      "whatCanYouBuildNow": "Interview-ready Event Loop prediction skills and clean race-free async flows.",
+      "nextLessonConnection": "Ab M15 mein chalte hain **Memory Management, Garbage Collection, Symbols & 4 OOP Pillars**!",
+      "quizzes": [
+        {
+          "id": "m14-ep-q1",
+          "question": "`async` function ka kaunsa hissa synchronously chalta hai?",
+          "options": ["Poora function", "Pehle `await` se pehle tak ka code", "Sirf `return` line", "Koi bhi line nahi"],
+          "correctIndex": 1,
+          "explanation": "First `await` milte hi baaki body microtask continuation ban jati hai."
+        },
+        {
+          "id": "m14-ep-q2",
+          "question": "`new Promise((res) => { log('A'); res(); }).then(() => log('B')); log('C');` output?",
+          "options": ["A, B, C", "C, A, B", "A, C, B", "B, A, C"],
+          "correctIndex": 2,
+          "explanation": "Executor `'A'` sync, `'C'` sync, `.then('B')` microtask."
+        },
+        {
+          "id": "m14-ep-q3",
+          "question": "`await null` ke baad ki lines kis queue mein jati hain?",
+          "options": ["Macrotask", "Sync Call Stack", "Render Queue", "Microtask Queue"],
+          "correctIndex": 3,
+          "explanation": "`await` non-Promise values ko `Promise.resolve()` mein wrap karke continuation Microtask Queue mein rakhta hai."
+        }
+      ]
+    }
+  ]
+}

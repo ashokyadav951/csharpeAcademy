@@ -1,0 +1,539 @@
+{
+  "moduleCode": "M15",
+  "slug": "memory-symbols-oop",
+  "title": "Memory, Symbols & OOP (4 Pillars + Patterns)",
+  "track": "advanced",
+  "confidenceMilestone": {
+    "title": "Memory Hygiene, Symbols, Weak Collections & OOP Mastered",
+    "understands": [
+      "Reachability-based Mark-and-Sweep Garbage Collection and common memory leak causes",
+      "Collision-free metadata with `Symbol` and GC-friendly object caching with `WeakMap` / `WeakSet`",
+      "All 4 OOP Pillars in modern ES Classes: Encapsulation (`#private`), Abstraction, Inheritance, Polymorphism",
+      "Clean reusable design patterns: Factory Function and Revealing Module Pattern"
+    ],
+    "canBuild": "Leak-free caches, well-structured domain models, encapsulated classes, and maintainable modular services.",
+    "reusedConcepts": ["Stack vs Heap (M02)", "Closures (M08)", "Prototypes (M09)"],
+    "nextChallenge": "Optimize rapid UI events & debugging in M16 (Debounce, Throttle & Debugger)!"
+  },
+  "lessons": [
+    {
+      "slug": "garbage-collection-and-memory-leaks",
+      "moduleCode": "M15",
+      "moduleTitle": "Memory, Symbols & OOP (4 Pillars + Patterns)",
+      "orderIndex": 1,
+      "title": "Garbage Collection & Memory Leak Prevention",
+      "summary": "Mark-and-Sweep GC kaise unreachable objects clean karta hai — aur kaunsi 4 common galtiyan memory leaks banati hain!",
+      "durationMinutes": 12,
+      "difficulty": "Advanced",
+      "runtimeBadge": "ECMAScript",
+      "executionMode": "js",
+      "prerequisites": ["Stack vs Heap (M02)", "Closures (M08)"],
+      "diagramId": "gc-memory",
+      "learningObjectives": [
+        "Explain **reachability** and **Mark-and-Sweep Garbage Collection**.",
+        "Explain why circular references are *no longer* leaked by modern GC.",
+        "Identify the 4 top JS leaks: un-cleared timers, detached DOM refs, unremoved listeners, accidental globals.",
+        "Apply cleanup lifecycles (`clearInterval`, `removeEventListener`, `disconnect`)."
+      ],
+      "realWorldProblem": "Single-page apps (SPAs) jo hours tak khuli rehti hain, agar timers/listeners/caches clean na karein to RAM dheere-dheere GBs tak badh kar tab crash kar deti hai!",
+      "whatIsIt": "**Garbage Collection (GC)** JS engine ka automatic memory cleaner hai jo Heap se un objects ko remove karta hai jo **GC Roots** (`global`, Call Stack, active closures) se **unreachable** ho chuke hain.",
+      "whyWeNeedIt": "Knowing how GC works lets you keep dashboards, editors, and SPAs fast and stable across long user sessions.",
+      "realWorldUse": "Angular `ngOnDestroy` / React cleanup functions, bounded caches, listener teardown, and timer management.",
+      "dailyLifeAnalogy": "Mark-and-Sweep = **desk declutter**: jo papers aapki active file se connected hain (reachable), unhe **Mark** karke rakho; baaki sab **Sweep** (recycle bin) mein daal do!",
+      "howItWorksInternally": "V8 uses **Mark-and-Sweep** (generational GC: young Scavenger + old Major GC):\n1. Start from **Roots**.\n2. Follow every live pointer and **mark** objects.\n3. Free every **unmarked** object — even circular `a.ref = b; b.ref = a` islands!",
+      "syntax": "const controller = new AbortController();\nbtn.addEventListener('click', handler, { signal: controller.signal });\n// One-call cleanup removes listener & releases references:\ncontroller.abort();",
+      "basicExample": {
+        "title": "Modern One-Call Listener Cleanup Pattern",
+        "description": "`AbortController` se multiple listeners aur closures ek hi cleanup call mein release ho sakte hain!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "function createSubscription(target) {\n  const timer = setInterval(() => {}, 1000);\n  let cache = { items: [1, 2, 3] };\n\n  return {\n    size: () => (cache ? cache.items.length : 0),\n    dispose() {\n      clearInterval(timer);\n      cache = null; // break reference for GC!\n      target.active = false;\n      console.log('Disposed cleanly');\n    }\n  };\n}\n\nconst state = { active: true };\nconst sub = createSubscription(state);\nconsole.log('Before dispose:', sub.size(), 'active:', state.active);\nsub.dispose();\nconsole.log('After dispose:', sub.size(), 'active:', state.active);",
+        "expectedOutput": "Before dispose: 3 active: true\nDisposed cleanly\nAfter dispose: 0 active: false"
+      },
+      "realWorldExample": {
+        "title": "Bounded LRU-Style Cache (Prevent Unbounded Growth)",
+        "description": "Unbounded `Map` forever badhta rehta hai — max size enforce karo taaki memory safe rahe!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "function createBoundedCache(maxSize) {\n  const map = new Map();\n  return {\n    set(k, v) {\n      if (map.size >= maxSize) {\n        const oldestKey = map.keys().next().value;\n        map.delete(oldestKey);\n      }\n      map.set(k, v);\n    },\n    keys: () => [...map.keys()]\n  };\n}\n\nconst c = createBoundedCache(2);\nc.set('a', 1); c.set('b', 2); c.set('c', 3);\nconsole.log('Cached keys:', c.keys().join(', '));",
+        "expectedOutput": "Cached keys: b, c"
+      },
+      "stepByStepExecution": [
+        "`'a'` and `'b'` inserted → `map.size === 2`.",
+        "Inserting `'c'` evicts oldest key `'a'` first.",
+        "Only `'b, c'` remain — memory stays capped forever."
+      ],
+      "expectedOutput": "Cached keys: b, c",
+      "commonMistakes": [
+        {
+          "title": "Infinite unbounded global array/Map cache",
+          "explanation": "Har API call result forever push karne se RAM crash hoti hai — max size ya `WeakMap` use karo.",
+          "wrongCode": "const globalCache = {}; // grows forever!",
+          "fixedCode": "// Cap cache size or use WeakMap keyed by object."
+        }
+      ],
+      "bestPractices": [
+        "Always clear timers, disconnect observers, and remove event listeners on component destroy.",
+        "Always use `'use strict'` (default in ES modules) to stop accidental global leaks."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "Kya modern Mark-and-Sweep GC circular references (`a.b = b; b.a = a`) clean kar sakta hai?",
+          "answer": "**Haan!** Agar dono GC Roots se unreachable hain to Mark phase unhe touch nahi karta aur Sweep dono ko free kar deta hai.",
+          "difficulty": "Intermediate"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m15-gc-ex1",
+          "title": "Fix Bounded Cache Eviction",
+          "difficulty": "Intermediate",
+          "prompt": "Max size `2` ke baad `'x'` add karne par `'old'` evict hokar `'mid,x'` print ho.",
+          "mode": "js",
+          "starterCode": "const cache = new Map([['old', 1], ['mid', 2]]);\n// Evict oldest key before adding 'x'\nconsole.log([...cache.keys()].join(','));\n",
+          "expectedOutput": "mid,x",
+          "hint": "`cache.delete(cache.keys().next().value); cache.set('x', 3);`",
+          "solutionCode": "const cache = new Map([['old', 1], ['mid', 2]]);\ncache.delete(cache.keys().next().value);\ncache.set('x', 3);\nconsole.log([...cache.keys()].join(','));",
+          "solutionExplanation": "`Map` insertion order preserve karta hai, isliye first key oldest hoti hai.",
+          "points": 15
+        },
+        {
+          "id": "m15-gc-ex2",
+          "title": "Identify GC Algorithm",
+          "difficulty": "Beginner",
+          "prompt": "Modern JS engines ka primary reachability-based GC algorithm print karo:\n`Mark-and-Sweep`",
+          "mode": "js",
+          "starterCode": "// Print GC algorithm name\n",
+          "expectedOutput": "Mark-and-Sweep",
+          "hint": "`console.log('Mark-and-Sweep');`",
+          "solutionCode": "console.log('Mark-and-Sweep');",
+          "solutionExplanation": "Mark-and-Sweep roots se reachable objects ko mark karke baaki free karta hai.",
+          "points": 10
+        }
+      ],
+      "miniChallenge": {
+        "title": "Dispose Pattern Helper",
+        "description": "`manager` mein 2 cleanup callbacks register karke `disposeAll()` call karo aur `'Cleaned: 2'` print karo.",
+        "requirements": ["Run every cleanup callback once and clear array"],
+        "mode": "js",
+        "starterCode": "const tasks = [];\n// Add 2 callbacks, run all, empty tasks\n",
+        "expectedOutput": "Cleaned: 2",
+        "solutionCode": "const tasks = [];\nlet done = 0;\ntasks.push(() => done++, () => done++);\ntasks.splice(0).forEach((fn) => fn());\nconsole.log('Cleaned:', done);"
+      },
+      "whatCanYouBuildNow": "Memory-safe SPA cleanup managers and bounded caches.",
+      "nextLessonConnection": "Ab dekhte hain **Symbol, `WeakSet` & `WeakMap`** — leak-proof object metadata!",
+      "quizzes": [
+        {
+          "id": "m15-gc-q1",
+          "question": "GC kisi object ko free karne ka decision kis basis par leta hai?",
+          "options": ["Age > 10s", "GC Roots se unreachable hona", "Variable name", "File size"],
+          "correctIndex": 1,
+          "explanation": "Reachability-based Mark-and-Sweep unreachable objects ko automatically free karta hai."
+        },
+        {
+          "id": "m15-gc-q2",
+          "question": "Inmein se kaun memory leak create kar sakta hai?",
+          "options": ["Pure function", "Local variable inside loop", "Un-cleared `setInterval` holding DOM reference", "const number"],
+          "correctIndex": 2,
+          "explanation": "Active timer callback root reference bana rehta hai aur closure/DOM free nahi hone deta."
+        },
+        {
+          "id": "m15-gc-q3",
+          "question": "Event listeners ko cleanest one-call tareeke se kaise remove karein?",
+          "options": ["location.reload()", "AbortController signal", "delete window", "innerHTML = ''"],
+          "correctIndex": 1,
+          "explanation": "`{ signal: controller.signal }` aur `controller.abort()` ek saath saare listeners clean kar deta hai."
+        }
+      ]
+    },
+    {
+      "slug": "symbols-weakmap-and-weakset",
+      "moduleCode": "M15",
+      "moduleTitle": "Memory, Symbols & OOP (4 Pillars + Patterns)",
+      "orderIndex": 2,
+      "title": "Symbol, WeakMap & WeakSet",
+      "summary": "Guaranteed unique keys via `Symbol()` aur GC-friendly private metadata via `WeakMap` / `WeakSet`!",
+      "durationMinutes": 12,
+      "difficulty": "Advanced",
+      "runtimeBadge": "ECMAScript",
+      "executionMode": "js",
+      "prerequisites": ["Garbage Collection & Memory Leaks"],
+      "diagramId": "gc-memory",
+      "learningObjectives": [
+        "Create collision-free object keys using `Symbol('desc')`.",
+        "Explain how `Symbol` keys behave with `Object.keys()` and `JSON.stringify()`.",
+        "Use `WeakMap` and `WeakSet` for **weakly-held object references** that don't prevent GC.",
+        "Explain why `WeakMap`/`WeakSet` are **not iterable**."
+      ],
+      "realWorldProblem": "Agar aap kisi library object (ya DOM element) par apni metadata property `el.myId = 1` attach karo to key collision ho sakti hai; aur agar normal `Map` mein store karo to element delete hone ke baad bhi memory leak hoti hai!",
+      "whatIsIt": "- **`Symbol`:** Guaranteed **unique** primitive value (do `Symbol('id')` kabhi equal nahi hote!).\n- **`WeakMap`:** Key **must be an object/symbol**, weakly held (GC free kar sakta hai!).\n- **`WeakSet`:** Values **must be objects**, weakly held membership tracking.",
+      "whyWeNeedIt": "Safe hidden metadata keys, library extensions without polluting user objects, and leak-proof object-keyed caches.",
+      "realWorldUse": "Tracking visited DOM nodes (`WeakSet`), caching computed stats per object (`WeakMap`), and custom iterators (`Symbol.iterator`).",
+      "dailyLifeAnalogy": "`WeakMap` = **hotel guest sticky note**: jab guest room chhod kar chala jaye (object deleted), note **automatically vanish** ho jata hai — registry mein bheed nahi jamti!",
+      "howItWorksInternally": "Because GC can delete a `WeakMap` key at any unpredictable moment, JS forbids `.size`, `.keys()`, and `for...of` iteration on `WeakMap`/`WeakSet` (otherwise output would be non-deterministic!).",
+      "syntax": "const id = Symbol('id');\nconst wm = new WeakMap();\nconst ws = new WeakSet();\nwm.set(obj, { hits: 1 });\nws.add(obj);",
+      "basicExample": {
+        "title": "Symbol Uniqueness & Hidden Metadata",
+        "description": "Same description wale 2 Symbols bhi strictly **unequal (`false`)** hote hain aur `Object.keys()` mein nahi dikhte!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "const s1 = Symbol('secret');\nconst s2 = Symbol('secret');\nconsole.log('Equal:', s1 === s2);\n\nconst user = { name: 'Riya', [s1]: 'internal-token' };\nconsole.log('Object.keys:', Object.keys(user).join(','));\nconsole.log('Symbol value:', user[s1]);",
+        "expectedOutput": "Equal: false\nObject.keys: name\nSymbol value: internal-token"
+      },
+      "realWorldExample": {
+        "title": "WeakMap & WeakSet For Leak-Free Tracking",
+        "description": "Object par direct property mutate kiye bina metadata aur processed status store karo!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "const meta = new WeakMap();\nconst visited = new WeakSet();\n\nconst card = { title: 'JS Guide' };\nmeta.set(card, { views: 10 });\nvisited.add(card);\n\nconsole.log('Views:', meta.get(card).views);\nconsole.log('Visited:', visited.has(card));\nconsole.log('Card keys untouched:', Object.keys(card).join(','));",
+        "expectedOutput": "Views: 10\nVisited: true\nCard keys untouched: title"
+      },
+      "stepByStepExecution": [
+        "`meta.set(card, ...)` associates metadata externally without mutating `card`.",
+        "`visited.add(card)` tracks membership with weak reference.",
+        "When `card` goes out of scope later, GC automatically reclaims both `card` and its `WeakMap` entry!"
+      ],
+      "expectedOutput": "Views: 10\nVisited: true\nCard keys untouched: title",
+      "commonMistakes": [
+        {
+          "title": "Primitive key ko `WeakMap` mein daalna",
+          "explanation": "`wm.set('str', 1)` `TypeError` throw karta hai — keys object hona zaroori hai.",
+          "wrongCode": "new WeakMap().set('key', 123);",
+          "fixedCode": "new WeakMap().set({ id: 'key' }, 123);"
+        }
+      ],
+      "bestPractices": [
+        "Use `WeakMap` when attaching per-object caches or private state that shouldn't outlive the object.",
+        "Use `Symbol` for collision-free keys, not for cryptographic secrecy (still visible via `Object.getOwnPropertySymbols`)."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "`WeakMap` par `.size` aur `for...of` kyun nahi hote?",
+          "answer": "Kyunki GC kisi bhi waqt unreachable keys ko clean kar sakta hai — deterministic size/iteration possible nahi hota.",
+          "difficulty": "Advanced"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m15-sw-ex1",
+          "title": "Verify Symbol Equality",
+          "difficulty": "Beginner",
+          "prompt": "Print `false` proving two `Symbol('x')` calls are always distinct.",
+          "mode": "js",
+          "starterCode": "const a = Symbol('x');\nconst b = Symbol('x');\n// compare strictly\n",
+          "expectedOutput": "false",
+          "hint": "`console.log(a === b);`",
+          "solutionCode": "const a = Symbol('x');\nconst b = Symbol('x');\nconsole.log(a === b);",
+          "solutionExplanation": "Har `Symbol()` call guaranteed unique primitive banata hai.",
+          "points": 10
+        },
+        {
+          "id": "m15-sw-ex2",
+          "title": "Store Metadata in WeakMap",
+          "difficulty": "Intermediate",
+          "prompt": "`node` object ke liye `WeakMap` mein `{ count: 5 }` store karke `5` print karo.",
+          "mode": "js",
+          "starterCode": "const node = { id: 1 };\nconst wm = new WeakMap();\n// set and log count\n",
+          "expectedOutput": "5",
+          "hint": "`wm.set(node, { count: 5 }); console.log(wm.get(node).count);`",
+          "solutionCode": "const node = { id: 1 };\nconst wm = new WeakMap();\nwm.set(node, { count: 5 });\nconsole.log(wm.get(node).count);",
+          "solutionExplanation": "`WeakMap` external object metadata bina leak ke store karta hai.",
+          "points": 15
+        }
+      ],
+      "miniChallenge": {
+        "title": "Prevent Duplicate Processing with WeakSet",
+        "description": "Same object ko 2 baar `process(obj)` karne par pehli baar `'Processed'`, doosri baar `'Skipped'` print karo.",
+        "requirements": ["Use `WeakSet`"],
+        "mode": "js",
+        "starterCode": "const seen = new WeakSet();\nfunction process(item) {\n  // implement\n}\nconst doc = { id: 9 };\nconsole.log(process(doc));\nconsole.log(process(doc));\n",
+        "expectedOutput": "Processed\nSkipped",
+        "solutionCode": "const seen = new WeakSet();\nfunction process(item) {\n  if (seen.has(item)) return 'Skipped';\n  seen.add(item);\n  return 'Processed';\n}\nconst doc = { id: 9 };\nconsole.log(process(doc));\nconsole.log(process(doc));"
+      },
+      "whatCanYouBuildNow": "Leak-proof object caches, duplicate-processing guards, and collision-free symbol tags.",
+      "nextLessonConnection": "Ab modern JavaScript classes ke **4 OOP Pillars** master karte hain!",
+      "quizzes": [
+        {
+          "id": "m15-sw-q1",
+          "question": "`Symbol('id') === Symbol('id')` kya return karta hai?",
+          "options": ["true", "undefined", "false", "throws error"],
+          "correctIndex": 2,
+          "explanation": "Har `Symbol()` invocation bilkul unique identity generate karta hai."
+        },
+        {
+          "id": "m15-sw-q2",
+          "question": "`WeakMap` keys ke liye kaunse type allowed hain (standard rule)?",
+          "options": ["Numbers only", "Strings only", "Booleans", "Objects (and non-registered Symbols)"],
+          "correctIndex": 3,
+          "explanation": "`WeakMap` weak GC references ke liye object keys require karta hai."
+        },
+        {
+          "id": "m15-sw-q3",
+          "question": "`Object.keys(obj)` mein Symbol keys dikhti hain?",
+          "options": ["Nahi", "Haan hamesha", "Sirf strict mode mein", "Sirf arrays par"],
+          "correctIndex": 0,
+          "explanation": "Symbols `Object.keys()` aur `JSON.stringify()` se skip ho jate hain."
+        }
+      ]
+    },
+    {
+      "slug": "four-oop-pillars-es-classes",
+      "moduleCode": "M15",
+      "moduleTitle": "Memory, Symbols & OOP (4 Pillars + Patterns)",
+      "orderIndex": 3,
+      "title": "The 4 OOP Pillars with Modern ES Classes",
+      "summary": "Real-world JavaScript OOP: **Encapsulation (`#private`)**, **Abstraction**, **Inheritance (`extends`/`super`)**, aur **Polymorphism**!",
+      "durationMinutes": 14,
+      "difficulty": "Advanced",
+      "runtimeBadge": "ECMAScript",
+      "executionMode": "js",
+      "prerequisites": ["Prototypes (M09)"],
+      "diagramId": "oop-pillars",
+      "learningObjectives": [
+        "Protect invariants using real ES2022 `#private` fields (**Encapsulation**).",
+        "Hide internal validation complexity behind clean methods (**Abstraction**).",
+        "Reuse base logic cleanly with `extends` and `super()` (**Inheritance**).",
+        "Override methods for specialized runtime behavior (**Polymorphism**)."
+      ],
+      "realWorldProblem": "Agar `account.balance = -99999` direct mutate ho sake to banking/cart logic toot jata hai! OOP pillars rules ko class ke andar safely lock karte hain.",
+      "whatIsIt": "ES Classes JavaScript ke **prototype inheritance** par clean syntax hain jo 4 pillars express karte hain:\n1. **Encapsulation:** Data + methods bundle, `#private` guard.\n2. **Abstraction:** Clean public API, internal steps hidden.\n3. **Inheritance:** `class Admin extends User`.\n4. **Polymorphism:** Same method name, different subclass behavior.",
+      "whyWeNeedIt": "Structured domain models (accounts, payments, notifications, roles) scale far better than scattered global functions.",
+      "realWorldUse": "Payment gateways (`CardPayment`, `UpiPayment`), Angular services, UI component hierarchies, and game entities.",
+      "dailyLifeAnalogy": "ATM Machine: aapko sirf `withdraw()` button dikhta hai (**Abstraction**); andar cash balance locked hai (**Encapsulation**); Savings/Current accounts shared base rules inherit karte hain (**Inheritance**); har card type apna fee rule chalata hai (**Polymorphism**)!",
+      "howItWorksInternally": "`class` keyword actually creates a constructor function whose methods live on `ClassName.prototype` (zero per-instance duplication!). `#private` fields enforce true engine-level privacy — bahar se `obj.#balance` `SyntaxError` hai!",
+      "syntax": "class Account {\n  #balance = 0;\n  deposit(amount) { if (amount > 0) this.#balance += amount; }\n  get balance() { return this.#balance; }\n}",
+      "basicExample": {
+        "title": "Encapsulation & Abstraction: Safe BankAccount",
+        "description": "`#balance` bahar se modify nahi ho sakta — sirf validated `deposit()` / `withdraw()` se!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "class BankAccount {\n  #balance;\n  constructor(opening) {\n    this.#balance = opening;\n  }\n  deposit(amount) {\n    if (amount <= 0) throw new Error('Invalid deposit');\n    this.#balance += amount;\n  }\n  get balance() {\n    return this.#balance;\n  }\n}\n\nconst acc = new BankAccount(1000);\nacc.deposit(500);\nconsole.log('Safe balance:', acc.balance);",
+        "expectedOutput": "Safe balance: 1500"
+      },
+      "realWorldExample": {
+        "title": "Inheritance & Polymorphism: Notification Channels",
+        "description": "Same `send()` method har channel par apna customized output deta hai!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "class Notifier {\n  constructor(target) { this.target = target; }\n  send(msg) { return `Base -> ${this.target}: ${msg}`; }\n}\nclass EmailNotifier extends Notifier {\n  send(msg) { return `EMAIL(${this.target}): ${msg}`; }\n}\nclass SmsNotifier extends Notifier {\n  send(msg) { return `SMS(${this.target}): ${msg}`; }\n}\n\nconst channels = [new EmailNotifier('a@b.in'), new SmsNotifier('9999')];\nchannels.forEach((c) => console.log(c.send('OTP 4821')));",
+        "expectedOutput": "EMAIL(a@b.in): OTP 4821\nSMS(9999): OTP 4821"
+      },
+      "stepByStepExecution": [
+        "`EmailNotifier` and `SmsNotifier` inherit `constructor` via `extends Notifier`.",
+        "Each overrides `send(msg)` with its own formatting.",
+        "Looping polymorphically calls `c.send(...)` without `if/else` type checks!"
+      ],
+      "expectedOutput": "EMAIL(a@b.in): OTP 4821\nSMS(9999): OTP 4821",
+      "commonMistakes": [
+        {
+          "title": "Subclass constructor mein `super()` call bhool jana",
+          "explanation": "`this` access se pehle `super(...)` call na karne par `ReferenceError` aata hai.",
+          "wrongCode": "class Admin extends User { constructor(r) { this.role = r; } }",
+          "fixedCode": "class Admin extends User { constructor(n, r) { super(n); this.role = r; } }"
+        }
+      ],
+      "bestPractices": [
+        "Prefer true `#private` fields over `_underscore` naming convention.",
+        "Favor composition over deep inheritance (> 2 levels)."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "ES6 Classes naya OOP system laati hain ya Prototypes par syntax sugar hain?",
+          "answer": "Under the hood methods `Class.prototype` par hi store hote hain — bas syntax cleaner aur strict mode + `super` + `#private` enforced hote hain.",
+          "difficulty": "Intermediate"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m15-oop-ex1",
+          "title": "Encapsulate Private Counter",
+          "difficulty": "Intermediate",
+          "prompt": "`Counter` class banao `#count = 0` private field ke saath. `inc()` 2 baar call karke `2` print karo.",
+          "mode": "js",
+          "starterCode": "class Counter {\n  #count = 0;\n  // add inc() and get value()\n}\n",
+          "expectedOutput": "2",
+          "hint": "`inc() { this.#count++; } get value() { return this.#count; }`",
+          "solutionCode": "class Counter {\n  #count = 0;\n  inc() { this.#count++; }\n  get value() { return this.#count; }\n}\nconst c = new Counter();\nc.inc(); c.inc();\nconsole.log(c.value);",
+          "solutionExplanation": "`#count` external direct mutation se completely safe rehta hai.",
+          "points": 15
+        },
+        {
+          "id": "m15-oop-ex2",
+          "title": "Polymorphic Area Method",
+          "difficulty": "Intermediate",
+          "prompt": "`Square(4)` and `Rect(3, 5)` ke `area()` sum print karo:\n`Total: 31`",
+          "mode": "js",
+          "starterCode": "class Square { constructor(s) { this.s = s; } area() { return this.s * this.s; } }\nclass Rect { constructor(w, h) { this.w = w; this.h = h; } area() { return this.w * this.h; } }\n// sum areas\n",
+          "expectedOutput": "Total: 31",
+          "hint": "`[new Square(4), new Rect(3, 5)].reduce((sum, x) => sum + x.area(), 0)`",
+          "solutionCode": "class Square { constructor(s) { this.s = s; } area() { return this.s * this.s; } }\nclass Rect { constructor(w, h) { this.w = w; this.h = h; } area() { return this.w * this.h; } }\nconst total = [new Square(4), new Rect(3, 5)].reduce((sum, x) => sum + x.area(), 0);\nconsole.log('Total:', total);",
+          "solutionExplanation": "Polymorphism lets one `reduce` call `area()` on distinct shapes cleanly.",
+          "points": 15
+        }
+      ],
+      "miniChallenge": {
+        "title": "Role Inheritance With super()",
+        "description": "`User(name)` aur `Admin extends User` banao jo `'Admin: Asha (root)'` return kare.",
+        "requirements": ["Use `extends` and `super(name)`"],
+        "mode": "js",
+        "starterCode": "class User { constructor(name) { this.name = name; } }\nclass Admin extends User {}\n",
+        "expectedOutput": "Admin: Asha (root)",
+        "solutionCode": "class User { constructor(name) { this.name = name; } }\nclass Admin extends User {\n  constructor(name, level) { super(name); this.level = level; }\n  label() { return `Admin: ${this.name} (${this.level})`; }\n}\nconsole.log(new Admin('Asha', 'root').label());"
+      },
+      "whatCanYouBuildNow": "Encapsulated, extensible domain classes cleanly modeling real business entities.",
+      "nextLessonConnection": "Ab dekhte hain lightweight alternatives: **Factory & Module Design Patterns**!",
+      "quizzes": [
+        {
+          "id": "m15-oop-q1",
+          "question": "ES2022 classes mein true private field kaise likhte hain?",
+          "options": ["private x", "_x", "#x", "$x"],
+          "correctIndex": 2,
+          "explanation": "`#` prefix engine-level strict privacy enforce karta hai."
+        },
+        {
+          "id": "m15-oop-q2",
+          "question": "Same method name (`send()`) alag subclasses mein alag behavior de — isse kya kehte hain?",
+          "options": ["Polymorphism", "Hoisting", "Coercion", "Debouncing"],
+          "correctIndex": 0,
+          "explanation": "Polymorphism caller ko `if/else` type checks se bachata hai."
+        },
+        {
+          "id": "m15-oop-q3",
+          "question": "Subclass constructor mein `this` se pehle kya call karna mandatory hai?",
+          "options": ["this.init()", "super()", "new Parent()", "Object.create()"],
+          "correctIndex": 1,
+          "explanation": "`super()` parent constructor chala kar `this` initialize karta hai."
+        }
+      ]
+    },
+    {
+      "slug": "factory-and-module-patterns",
+      "moduleCode": "M15",
+      "moduleTitle": "Memory, Symbols & OOP (4 Pillars + Patterns)",
+      "orderIndex": 4,
+      "title": "Factory & Module Design Patterns",
+      "summary": "Without `new` or `this` bugs! Closure-powered **Factory Functions**, **Revealing Module Pattern**, aur composition over inheritance.",
+      "durationMinutes": 11,
+      "difficulty": "Advanced",
+      "runtimeBadge": "ECMAScript",
+      "executionMode": "js",
+      "prerequisites": ["Closures (M08)", "4 OOP Pillars"],
+      "diagramId": "closure-bubble",
+      "learningObjectives": [
+        "Build objects safely using **Factory Functions** (zero `new` or detached `this` bugs!).",
+        "Encapsulate private helpers & state with the **Module Pattern** (and ES Modules).",
+        "Decide clearly when to pick **Factory/Composition** vs **Class**."
+      ],
+      "realWorldProblem": "Passing `classInstance.method` as a callback loses `this` — and deep inheritance trees become rigid. Factory + Module patterns keep code composable and safe!",
+      "whatIsIt": "- **Factory Function:** Normal function jo naya object return karta hai (private state closure mein!).\n- **Module Pattern:** Related private helpers aur public API ko cleanly separate karna.",
+      "whyWeNeedIt": "Clean public APIs, easy unit testing, zero `this`-binding surprises, and flexible feature composition.",
+      "realWorldUse": "Logger factories, API client creators (`createHttpClient(baseUrl)`), state stores, and utility modules.",
+      "dailyLifeAnalogy": "Factory = **chai stall machine**: order do (`createLogger('AUTH')`), har baar fresh customized cup (object) milta hai — internal boiler (private state) hidden rehta hai!",
+      "howItWorksInternally": "Every call to a factory creates a fresh closure scope for private variables (`let count = 0`). Returning `{ inc, get }` exposes ONLY the approved public contract.",
+      "syntax": "function createLogger(prefix) {\n  let logs = 0;\n  return {\n    info(msg) { logs++; return `[${prefix}] ${msg}`; },\n    count: () => logs\n  };\n}",
+      "basicExample": {
+        "title": "Factory Function With Zero `this` Bugs",
+        "description": "Notice karo `const { info } = logger; info('hi')` destructure karne par bhi perfectly chalta hai!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "function createCounter(label, step = 1) {\n  let count = 0; // truly private via closure\n  return {\n    inc() {\n      count += step;\n      return `${label}: ${count}`;\n    },\n    value: () => count\n  };\n}\n\nconst { inc, value } = createCounter('Clicks', 2);\nconsole.log(inc());\nconsole.log(inc());\nconsole.log('Final:', value());",
+        "expectedOutput": "Clicks: 2\nClicks: 4\nFinal: 4"
+      },
+      "realWorldExample": {
+        "title": "Composition Over Inheritance (Mixins/Factory)",
+        "description": "Alag behaviors ko small functions se compose karke flexible objects banao!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "const withTimestamp = (obj) => ({ ...obj, stamp: () => '2026-01-01' });\nconst withTag = (tag) => (obj) => ({ ...obj, tag });\n\nconst buildEvent = (msg) => withTag('INFO')(withTimestamp({ msg }));\nconst ev = buildEvent('Server ready');\nconsole.log(`[${ev.tag}] ${ev.stamp()} ${ev.msg}`);",
+        "expectedOutput": "[INFO] 2026-01-01 Server ready"
+      },
+      "stepByStepExecution": [
+        "`{ msg: 'Server ready' }` wrapped by `withTimestamp` adding `stamp()`.",
+        "`withTag('INFO')` adds `tag: 'INFO'` cleanly without mutating anything.",
+        "Final composed object prints `'[INFO] 2026-01-01 Server ready'`."
+      ],
+      "expectedOutput": "[INFO] 2026-01-01 Server ready",
+      "commonMistakes": [
+        {
+          "title": "Har tiny utility ko giant class banana",
+          "explanation": "Simple stateless helpers plain functions/modules hone chahiye, unnecessary classes nahi.",
+          "wrongCode": "class MathHelper { static add(a,b){return a+b;} }",
+          "fixedCode": "const add = (a, b) => a + b;"
+        }
+      ],
+      "bestPractices": [
+        "Prefer ES Modules (`export` / `import`) + Factory functions for clean service composition.",
+        "Return frozen/read-only views (`Object.freeze`) for immutable config objects."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "Factory function ka Class par ek key advantage kya hai?",
+          "answer": "Methods closure use karte hain isliye `const { method } = obj` destructuring par `this` loss nahi hota, aur `new` keyword bhoolne ka risk nahi rehta.",
+          "difficulty": "Intermediate"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m15-fm-ex1",
+          "title": "Create Prefixed Logger Factory",
+          "difficulty": "Beginner",
+          "prompt": "`createLog('API')` ka `format('OK')` call karke print karo:\n`[API] OK`",
+          "mode": "js",
+          "starterCode": "function createLog(prefix) {\n  // return { format }\n}\nconst log = createLog('API');\nconsole.log(log.format('OK'));\n",
+          "expectedOutput": "[API] OK",
+          "hint": "`return { format: (msg) => `[${prefix}] ${msg}` };`",
+          "solutionCode": "function createLog(prefix) {\n  return { format: (msg) => `[${prefix}] ${msg}` };\n}\nconst log = createLog('API');\nconsole.log(log.format('OK'));",
+          "solutionExplanation": "Closure `prefix` ko preserve karta hai without `this`.",
+          "points": 10
+        },
+        {
+          "id": "m15-fm-ex2",
+          "title": "Module Pattern Private Tax",
+          "difficulty": "Intermediate",
+          "prompt": "`taxModule` mein private `rate = 0.1` rakho aur `total(200)` se `220` print karo.",
+          "mode": "js",
+          "starterCode": "const taxModule = (() => {\n  const rate = 0.1;\n  // return { total }\n})();\nconsole.log(taxModule.total(200));\n",
+          "expectedOutput": "220",
+          "hint": "`return { total: (amt) => amt + amt * rate };`",
+          "solutionCode": "const taxModule = (() => {\n  const rate = 0.1;\n  return { total: (amt) => amt + amt * rate };\n})();\nconsole.log(taxModule.total(200));",
+          "solutionExplanation": "IIFE private `rate` ko outer scope se hide karta hai.",
+          "points": 15
+        }
+      ],
+      "miniChallenge": {
+        "title": "Compose Discount + Format",
+        "description": "`applyOff(1000, 10)` → `'Rs.900'` using two small pure helper functions.",
+        "requirements": ["No classes, pure functions only"],
+        "mode": "js",
+        "starterCode": "const discount = (amt, pct) => amt * (1 - pct / 100);\n// compose with formatter\n",
+        "expectedOutput": "Rs.900",
+        "solutionCode": "const discount = (amt, pct) => amt * (1 - pct / 100);\nconst inr = (n) => 'Rs.' + n;\nconsole.log(inr(discount(1000, 10)));"
+      },
+      "whatCanYouBuildNow": "Clean, destructure-safe factories, API clients, and composable service modules.",
+      "nextLessonConnection": "Ab M16 mein app ko lightning-fast banate hain: **Debounce, Throttle, Debugger & DOM Batching**!",
+      "quizzes": [
+        {
+          "id": "m15-fm-q1",
+          "question": "Factory function return karta hai ek object — kya isme `new` keyword zaroori hai?",
+          "options": ["Haan mandatory", "Sirf arrays ke liye", "Sirf strict mode mein", "Nahi, normal call sufficient hai"],
+          "correctIndex": 3,
+          "explanation": "Factory functions normal call (`createUser()`) se naya object return karte hain."
+        },
+        {
+          "id": "m15-fm-q2",
+          "question": "Module pattern ka primary goal kya hai?",
+          "options": ["Implementation details hide karke clean public API dena", "Global variables badhana", "HTML parse karna", "Speed kam karna"],
+          "correctIndex": 0,
+          "explanation": "Encapsulation collisions aur accidental mutation rokta hai."
+        },
+        {
+          "id": "m15-fm-q3",
+          "question": "Deep inheritance trees se bachne ka popular design rule kya hai?",
+          "options": ["Global variables over functions", "Composition over inheritance", "eval over closures", "var over const"],
+          "correctIndex": 1,
+          "explanation": "Small composable functions rigid hierarchies se zyada flexible hote hain."
+        }
+      ]
+    }
+  ]
+}

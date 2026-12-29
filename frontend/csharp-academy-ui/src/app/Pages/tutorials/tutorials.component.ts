@@ -128,6 +128,7 @@ export class TutorialsComponent implements OnInit {
 
     this.route.paramMap.subscribe((params) => {
       const slug = params.get('slug') ?? 'introduction-to-csharp-syntax';
+      this.closeMobileDrawer();
       this.loadLesson(slug);
     });
 
@@ -148,6 +149,12 @@ export class TutorialsComponent implements OnInit {
     this.activeSection.set(sectionId);
     this.router.navigate(['/tutorials', l.slug], { fragment: sectionId, replaceUrl: true });
     document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  closeMobileDrawer(): void {
+    const el = document.getElementById('csaCurriculumDrawer');
+    const bs = (window as unknown as { bootstrap?: { Offcanvas?: { getInstance: (e: Element) => { hide: () => void } | null } } }).bootstrap;
+    bs?.Offcanvas?.getInstance(el as Element)?.hide();
   }
 
   retryLoad(): void {

@@ -1,29 +1,74 @@
 <div class="container-xl py-4">
-  <div class="mb-3">
-    <h1 class="h4 fw-bold mb-1"><i class="bi bi-patch-question text-primary me-2"></i>C# Interactive Quizzes</h1>
-    <p class="small text-muted mb-0">Har published module ke topics par apni understanding check karein instant Hinglish explanations ke saath.</p>
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+      <h1 class="h4 fw-bold mb-1"><i class="bi bi-patch-question me-2" style="color: var(--csa-brand);"></i>C# Interactive Quizzes</h1>
+      <p class="small text-muted mb-0">Har published module ke topics par instant Hinglish explanations ke saath apni understanding check karein.</p>
+    </div>
+    <span class="badge csa-badge-brand">{{ filteredLessons().length }} Quizzes</span>
+  </div>
+
+  <!-- Module Filter & Search Bar -->
+  <div class="row g-2 mb-3">
+    <div class="col-md-5 col-lg-4">
+      <label for="quizModuleFilter" class="visually-hidden">Filter quizzes by module</label>
+      <select id="quizModuleFilter"
+              class="form-select form-select-sm"
+              [ngModel]="selectedModuleCode()"
+              (ngModelChange)="selectedModuleCode.set($event); onFilterChange()">
+        <option value="ALL">All Modules</option>
+        @for (m of publishedModules(); track m.id) {
+          <option [value]="m.moduleCode">M{{ m.moduleCode }} — {{ m.title }}</option>
+        }
+      </select>
+    </div>
+    <div class="col-md-7 col-lg-4">
+      <label for="quizSearch" class="visually-hidden">Search quizzes</label>
+      <input id="quizSearch"
+             type="text"
+             class="form-control form-control-sm"
+             placeholder="Search quiz topic..."
+             [ngModel]="searchQuery()"
+             (ngModelChange)="searchQuery.set($event); onFilterChange()" />
+    </div>
+    <!-- Mobile/Tablet Quiz Picker (< 992px) -->
+    <div class="col-12 d-lg-none">
+      <label for="quizMobileSelect" class="form-label small fw-semibold mb-1">Choose Quiz Topic</label>
+      <select id="quizMobileSelect"
+              class="form-select form-select-sm"
+              [ngModel]="selectedLesson()?.id"
+              (ngModelChange)="onSelectById($event)">
+        @for (l of filteredLessons(); track l.id) {
+          <option [ngValue]="l.id">M{{ l.moduleCode }}.{{ l.orderIndex }} — {{ l.title }} ({{ l.quizCount }} Q)</option>
+        }
+      </select>
+    </div>
   </div>
 
   <div class="row g-3">
-    <div class="col-lg-4">
-      <div class="csa-card p-2">
-        <div class="list-group list-group-flush">
-          @for (l of lessons(); track l.id) {
-            <button type="button"
-                    class="list-group-item list-group-item-action border-0 rounded-2 mb-1 text-start d-flex justify-content-between align-items-center"
-                    [class.active]="selectedLesson()?.id === l.id"
-                    (click)="selectLesson(l)">
-              <span class="small fw-semibold">{{ l.orderIndex }}. {{ l.title }}</span>
-              <span class="badge bg-secondary-subtle text-secondary">{{ l.quizCount }} Q</span>
-            </button>
-          }
-        </div>
+    <!-- Desktop Scrollable Quiz List (>= 992px) -->
+    <div class="d-none d-lg-block col-lg-4">
+      <div class="csa-card p-2 csa-list-pane">
+        @if (filteredLessons().length === 0) {
+          <div class="p-3 text-center small text-muted">No matching quizzes found.</div>
+        } @else {
+          <div class="list-group list-group-flush">
+            @for (l of filteredLessons(); track l.id) {
+              <button type="button"
+                      class="list-group-item list-group-item-action csa-quiz-item border-0 rounded-2 mb-1 text-start d-flex justify-content-between align-items-center gap-2"
+                      [class.active]="selectedLesson()?.id === l.id"
+                      (click)="selectLesson(l)">
+                <span class="small fw-semibold text-truncate">M{{ l.moduleCode }}.{{ l.orderIndex }} {{ l.title }}</span>
+                <span class="badge bg-secondary-subtle text-secondary flex-shrink-0">{{ l.quizCount }} Q</span>
+              </button>
+            }
+          </div>
+        }
       </div>
     </div>
 
-    <div class="col-lg-8">
+    <div class="col-12 col-lg-8">
       @if (selectedLesson(); as l) {
-        <div class="csa-card p-4">
+        <div class="csa-card p-3 p-md-4">
           <h2 class="h5 fw-bold mb-3">{{ l.orderIndex }}. {{ l.title }} — Quiz</h2>
 
           @for (q of questions(); track q.id; let qi = $index) {

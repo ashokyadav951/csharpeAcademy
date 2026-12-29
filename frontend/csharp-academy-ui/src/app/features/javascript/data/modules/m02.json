@@ -1,0 +1,600 @@
+{
+  "moduleCode": "M02",
+  "slug": "variables-types-coercion",
+  "title": "Variables, Data Types & Memory",
+  "track": "beginner",
+  "lessons": [
+    {
+      "slug": "var-let-const-scope",
+      "moduleCode": "M02",
+      "moduleTitle": "Variables, Data Types & Memory",
+      "orderIndex": 1,
+      "title": "Variables: var, let & const (Block vs Function Scope)",
+      "summary": "ZIP 01_letVarConst.js (SyntaxErrors fixed!): Samjho modern JS mein const/let kyun use karte hain aur var se bugs kyun aate hain.",
+      "durationMinutes": 12,
+      "difficulty": "Beginner",
+      "runtimeBadge": "ECMAScript",
+      "executionMode": "js",
+      "prerequisites": ["M01: What is JavaScript?"],
+      "whatIsIt": "Variables data store karne ke **named containers** hote hain. JavaScript mein variable banane ke 3 keywords hain:\n- **`const`**: Constant binding — na redeclare ho sakta hai, na reassign.\n- **`let`**: Block-scoped (`{}`) — reassign ho sakta hai, redeclare nahi.\n- **`var`** *(legacy)*: Function-scoped — redeclare & reassign dono allow karta hai aur accidental bugs create karta hai.",
+      "whyWeNeedIt": "Agar ek `if` block ya `for` loop ke andar `var` likh do, to woh bahar leak ho jaata hai. `let` aur `const` variables ko apne `{}` block ke andar safely lock rakhte hain.",
+      "realWorldUse": "| Use Case | Best Keyword |\n|---|---|\n| GST rate, API base URL, app config | `const` |\n| Cart item count, active score, loop index `i` | `let` |\n| Legacy pre-ES6 code maintenance | `var` (avoid in new code) |",
+      "dailyLifeAnalogy": "Socho 3 tarah ke dabbe:\n- **`const`** = Glass box jiska label aur content fix hai.\n- **`let`** = Whiteboard box — label same, andar ka number badal sakte ho.\n- **`var`** = Khula tokra — poore kamre (function) mein kahin se bhi overwrite ho sakta hai!",
+      "howItWorksInternally": "JS Engine `let` aur `const` ko current **Block Lexical Environment** (`{ ... }`) mein rakhta hai. `var` nearest **Function Scope** (ya Global Scope) mein attach ho jata hai — `if`/`for` blocks ko ignore karta hai.",
+      "syntax": "const appName = 'Dev Academy'; // cannot reassign\nlet score = 0;                 // can reassign\nscore = 10;",
+      "basicExample": {
+        "title": "Function Scope (var) vs Block Scope (let/const)",
+        "description": "Compare karo ki `if` block ke bahar `var` leak hota hai, jabki `let` aur `const` block ke andar safe rehte hain.",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "function testVar() {\n  if (true) {\n    var leaked = 'I leaked outside if!';\n  }\n  console.log('var outside if:', leaked);\n}\ntestVar();\n\nfunction testLetConst() {\n  let outerMsg = 'Safe outside';\n  if (true) {\n    let count = 5;\n    const name = 'Mohit';\n    console.log('inside if:', count, name);\n  }\n  console.log('let outside:', outerMsg);\n}\ntestLetConst();",
+        "expectedOutput": "var outside if: I leaked outside if!\ninside if: 5 Mohit\nlet outside: Safe outside"
+      },
+      "realWorldExample": {
+        "title": "E-commerce Checkout Config & Dynamic Total",
+        "description": "Fixed tax rate ke liye `const` aur badalte subtotal ke liye `let` use karo.",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "const TAX_RATE = 0.18;\nlet cartTotal = 1000;\n\ncartTotal = cartTotal + 500; // User added another item\nconst finalAmount = cartTotal + cartTotal * TAX_RATE;\n\nconsole.log('Subtotal:', cartTotal);\nconsole.log('Final Payable:', finalAmount);",
+        "expectedOutput": "Subtotal: 1500\nFinal Payable: 1770"
+      },
+      "stepByStepExecution": [
+        "`TAX_RATE` constant `0.18` fix ho gaya — galti se badal nahi sakta.",
+        "`cartTotal` pehle `1000` tha, `let` hone ki wajah se `1500` update hua.",
+        "`finalAmount = 1500 + (1500 * 0.18) = 1770`.",
+        "Dono clean values console par print hoti hain."
+      ],
+      "expectedOutput": "Subtotal: 1500\nFinal Payable: 1770",
+      "commonMistakes": [
+        {
+          "title": "Same block mein `let` ya `const` redeclare karna",
+          "explanation": "Original ZIP `01_letVarConst.js` mein yeh uncommented tha isliye poori file crash hui! Ek hi scope mein `let y` do baar likhna `SyntaxError` deta hai.",
+          "wrongCode": "let y = 10;\nlet y = 20; // SyntaxError!",
+          "fixedCode": "let y = 10;\ny = 20; // Reassignment allowed"
+        }
+      ],
+      "bestPractices": [
+        "By default hamesha **`const`** use karo; sirf tab **`let`** use karo jab value actually reassign karni ho.",
+        "New JavaScript code mein **`var`** avoid karo."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "`const` object ki properties change kar sakte hain kya?",
+          "answer": "Haan! `const` sirf reference binding ko lock karta hai. `user.age = 25` allowed hai, lekin `user = {}` allowed nahi hai.",
+          "difficulty": "Beginner"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m02-l1-ex1",
+          "title": "Fix Redeclaration Bug",
+          "difficulty": "Beginner",
+          "prompt": "`price` ko `let` se declare karke `100` se `250` update karo aur print karo:\n`Updated Price: 250`",
+          "mode": "js",
+          "starterCode": "const price = 100;\n// Fix keyword & update to 250\nconsole.log('Updated Price:', price);\n",
+          "expectedOutput": "Updated Price: 250",
+          "hint": "`const` ko `let` banao aur `price = 250;` likho.",
+          "solutionCode": "let price = 100;\nprice = 250;\nconsole.log('Updated Price:', price);",
+          "points": 10
+        },
+        {
+          "id": "m02-l1-ex2",
+          "title": "Discount Constant Calculation",
+          "difficulty": "Beginner",
+          "prompt": "`const DISCOUNT = 50;` aur `let bill = 500;` use karke print karo:\n`Payable: 450`",
+          "mode": "js",
+          "starterCode": "// Declare constants and print Payable\n",
+          "expectedOutput": "Payable: 450",
+          "hint": "`console.log('Payable:', bill - DISCOUNT);`",
+          "solutionCode": "const DISCOUNT = 50;\nlet bill = 500;\nconsole.log('Payable:', bill - DISCOUNT);",
+          "points": 10
+        }
+      ],
+      "miniChallenge": {
+        "title": "Score Tracker Update",
+        "description": "Ek `const MAX_SCORE = 100` aur `let currentScore = 40` rakho. Do rounds ke points add karo aur print karo.",
+        "requirements": ["Round 1 +25, Round 2 +20", "Remaining points to MAX print karo"],
+        "mode": "js",
+        "starterCode": "const MAX_SCORE = 100;\nlet currentScore = 40;\n// Add points & print\n",
+        "expectedOutput": "Score: 85\nRemaining: 15",
+        "solutionCode": "const MAX_SCORE = 100;\nlet currentScore = 40;\ncurrentScore += 25;\ncurrentScore += 20;\nconsole.log('Score:', currentScore);\nconsole.log('Remaining:', MAX_SCORE - currentScore);"
+      },
+      "quizzes": [
+        {
+          "id": "m02-l1-q1",
+          "question": "Kaunsa keyword block-scoped (`{}`) hai aur reassignment allow nahi karta?",
+          "options": ["var", "let", "const", "static"],
+          "correctIndex": 2,
+          "explanation": "`const` block-scoped hai aur reassignment ya redeclaration dono block karta hai."
+        },
+        {
+          "id": "m02-l1-q2",
+          "question": "Ek `if` block ke andar `var x = 5;` declare karne par woh kahan accessible hota hai?",
+          "options": ["Sirf if block mein", "Poore enclosing function/global scope mein", "Kahin nahi", "Sirf next line par"],
+          "correctIndex": 1,
+          "explanation": "`var` function-scoped hota hai — `if` block ki boundary ko ignore karta hai."
+        },
+        {
+          "id": "m02-l1-q3",
+          "question": "Same block mein `let y = 1; let y = 2;` likhne par kaunsa error aata hai?",
+          "options": ["TypeError", "SyntaxError", "RangeError", "Koi error nahi"],
+          "correctIndex": 1,
+          "explanation": "`let` same scope mein redeclare karne par parse-time `SyntaxError` throw karta hai."
+        }
+      ]
+    },
+    {
+      "slug": "primitive-data-types",
+      "moduleCode": "M02",
+      "moduleTitle": "Variables, Data Types & Memory",
+      "orderIndex": 2,
+      "title": "Primitive Data Types & typeof Quirks",
+      "summary": "ZIP 02_dataType.js (strict mode fixed!): 7 primitive types (String, Number, Boolean, null, undefined, BigInt, Symbol) aur typeof null quirk.",
+      "durationMinutes": 11,
+      "difficulty": "Beginner",
+      "runtimeBadge": "ECMAScript",
+      "executionMode": "js",
+      "prerequisites": ["var, let & const"],
+      "whatIsIt": "JavaScript mein **7 Primitive Data Types** hote hain (immutable single values):\n1. `string` — text\n2. `number` — integer & decimal (64-bit float)\n3. `boolean` — `true` / `false`\n4. `undefined` — value abhi assign nahi hui\n5. `null` — jaan-bujh kar empty value\n6. `bigint` — bahut bade integers (`123n`)\n7. `symbol` — guaranteed unique identifier",
+      "whyWeNeedIt": "Form validation, API checks, aur math logic mein pata hona zaroori hai ki koi value number hai ya string (`\"10\" + 5 === \"105\"`!).",
+      "realWorldUse": "User profile API mein `middleName: null`, optional `phone: undefined`, `isActive: true`, aur `orderAmount: 1999.50` sabhi primitive types hain.",
+      "dailyLifeAnalogy": "Socho **bank account form**: Name = text (`string`), Age = number (`number`), Verified = checkbox (`boolean`), Nominee abhi blank chhoda (`undefined`), Nominee explicitly 'none' bhara (`null`).",
+      "howItWorksInternally": "Primitives directly value ke roop mein store hote hain aur **immutable** hote hain. Historic JS bug (1995) ki wajah se **`typeof null === \"object\"`** return karta hai — isliye null check hamesha `value === null` se karo!",
+      "syntax": "\"use strict\"; // Must be FIRST line (NOT capitalized, NOT in parens!)\nconst name = 'Aarav';\nconst count = 42;\nconst big = 9007199254740993n;\nconst id = Symbol('user');",
+      "basicExample": {
+        "title": "All 7 Primitives & typeof Check",
+        "description": "Saare 7 primitive types aur unka exact `typeof` output dekhein.",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "\"use strict\";\nconst name = 'Mohit';\nconst age = 22;\nconst isStudent = true;\nconst emptyValue = null;\nlet notAssigned;\nconst bigNum = 12345678901234567890n;\nconst sym = Symbol('unique');\n\nconsole.log('string:', typeof name);\nconsole.log('number:', typeof age);\nconsole.log('boolean:', typeof isStudent);\nconsole.log('null quirk:', typeof emptyValue);\nconsole.log('undefined:', typeof notAssigned);\nconsole.log('bigint:', typeof bigNum);\nconsole.log('symbol:', typeof sym);",
+        "expectedOutput": "string: string\nnumber: number\nboolean: boolean\nnull quirk: object\nundefined: undefined\nbigint: bigint\nsymbol: symbol"
+      },
+      "realWorldExample": {
+        "title": "Safe API Field Validation",
+        "description": "Check karo ki discount value `null` ya `undefined` to nahi hai before applying.",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "const user = { name: 'Riya', phone: undefined, coupon: null };\n\nconsole.log('Has phone:', user.phone !== undefined);\nconsole.log('Has coupon:', user.coupon !== null);\nconsole.log('Is null really object?:', user.coupon === null);",
+        "expectedOutput": "Has phone: false\nHas coupon: false\nIs null really object?: true"
+      },
+      "stepByStepExecution": [
+        "`user.phone` unset (`undefined`) hai → `!== undefined` returns `false`.",
+        "`user.coupon` explicitly `null` hai → `!== null` returns `false`.",
+        "Always prefer `=== null` over `typeof x === 'object'`!"
+      ],
+      "expectedOutput": "Has phone: false\nHas coupon: false\nIs null really object?: true",
+      "commonMistakes": [
+        {
+          "title": "Broken `(\"Use strict\");` directive at bottom of file",
+          "explanation": "Original ZIP `02_dataType.js` mein `(\"Use strict\");` bottom par tha — JS engine usko completely ignore kar deta hai!",
+          "wrongCode": "console.log(1 + 2);\n(\"Use strict\"); // Ignored!",
+          "fixedCode": "\"use strict\";\nconsole.log(1 + 2);"
+        }
+      ],
+      "bestPractices": [
+        "Null check ke liye hamesha `value === null` use karein — `typeof` nahi.",
+        "Strict mode ke liye lowercase `\"use strict\";` line 1 par rakho (ES modules mein automatic hota hai)."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "`typeof null` kya return karta hai aur kyun?",
+          "answer": "`\"object\"` — yeh 1995 ke JS implementation ka historic bug hai jo backward compatibility ke liye kabhi change nahi hua.",
+          "difficulty": "Beginner"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m02-l2-ex1",
+          "title": "Identify typeof Outputs",
+          "difficulty": "Beginner",
+          "prompt": "`typeof 99n` aur `typeof null` ko print karo exact format mein:\n`bigint`\n`object`",
+          "mode": "js",
+          "starterCode": "// 2 console.log statements\n",
+          "expectedOutput": "bigint\nobject",
+          "hint": "`console.log(typeof 99n);`",
+          "solutionCode": "console.log(typeof 99n);\nconsole.log(typeof null);",
+          "points": 10
+        },
+        {
+          "id": "m02-l2-ex2",
+          "title": "Strict Null Guard",
+          "difficulty": "Beginner",
+          "prompt": "`const token = null;` check karke print karo:\n`Token missing: true`",
+          "mode": "js",
+          "starterCode": "const token = null;\n",
+          "expectedOutput": "Token missing: true",
+          "hint": "`token === null` use karo.",
+          "solutionCode": "const token = null;\nconsole.log('Token missing:', token === null);",
+          "points": 10
+        }
+      ],
+      "miniChallenge": {
+        "title": "Symbol Uniqueness Test",
+        "description": "Do same-description Symbols compare karke prove karo ki har Symbol unique hota hai.",
+        "requirements": ["`Symbol('id')` do baar banao", "Strict equality `===` result print karo"],
+        "mode": "js",
+        "starterCode": "const s1 = Symbol('id');\nconst s2 = Symbol('id');\n// Print equality check\n",
+        "expectedOutput": "Same symbol?: false",
+        "solutionCode": "const s1 = Symbol('id');\nconst s2 = Symbol('id');\nconsole.log('Same symbol?:', s1 === s2);"
+      },
+      "quizzes": [
+        {
+          "id": "m02-l2-q1",
+          "question": "`typeof null` JavaScript mein kya return karta hai?",
+          "options": ["'null'", "'undefined'", "'object'", "'empty'"],
+          "correctIndex": 2,
+          "explanation": "Historic JS quirk ki wajah se `typeof null` `'object'` return karta hai."
+        },
+        {
+          "id": "m02-l2-q2",
+          "question": "`\"use strict\";` sahi se kaam karne ke liye kahan hona chahiye?",
+          "options": ["File ke end mein", "Parentheses ke andar", "File ya function ke top par lowercase mein", "Comment mein"],
+          "correctIndex": 2,
+          "explanation": "Strict directive lowercase `\"use strict\";` file ya function ke bilkul top par likhna padta hai."
+        },
+        {
+          "id": "m02-l2-q3",
+          "question": "`Symbol('a') === Symbol('a')` kya evaluate hota hai?",
+          "options": ["true", "false", "undefined", "TypeError"],
+          "correctIndex": 1,
+          "explanation": "Har `Symbol()` call ek guaranteed unique value create karti hai."
+        }
+      ]
+    },
+    {
+      "slug": "reference-data-types",
+      "moduleCode": "M02",
+      "moduleTitle": "Variables, Data Types & Memory",
+      "orderIndex": 3,
+      "title": "Reference Data Types: Objects, Arrays & Functions",
+      "summary": "ZIP 03_refrenceDataType.js (greet output bug fixed!): Multi-value structures aur Array.isArray() check.",
+      "durationMinutes": 10,
+      "difficulty": "Beginner",
+      "runtimeBadge": "ECMAScript",
+      "executionMode": "js",
+      "prerequisites": ["Primitive Data Types"],
+      "whatIsIt": "Jab ek variable mein multiple related values ya logic store karni ho, hum **Reference (Non-Primitive) Types** use karte hain:\n- **Object** (`{ key: value }`)\n- **Array** (`[item1, item2]`)\n- **Function** (callable object!)",
+      "whyWeNeedIt": "100 employees ke naam aur salary alag variables mein rakhna impossible hai — objects aur arrays structured data ko cleanly group karte hain.",
+      "realWorldUse": "Har REST API response ek JSON Object ya Array of Objects hota hai (`[{ id: 1, name: 'Laptop', price: 55000 }]`).",
+      "dailyLifeAnalogy": "Primitive ek single **visiting card** hai; Reference type ek poori **file folder** hai jiska address aap share karte ho.",
+      "howItWorksInternally": "Interesting quirk: `typeof []` bhi `'object'` deta hai! Isliye arrays check karne ke liye hamesha **`Array.isArray(x)`** use karo. Functions ke liye `typeof fn === 'function'`.",
+      "syntax": "const user = { name: 'Mohit', age: 30 };\nconst fruits = ['Apple', 'Banana'];\nfunction greet() { return 'Hello!'; }",
+      "basicExample": {
+        "title": "Inspecting Object, Array & Function",
+        "description": "Note karo ki `greet()` agar kuch return na kare to `console.log(greet())` mein `undefined` print hota hai!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "const person = { name: 'Mohit', age: 30, city: 'Delhi' };\nconst fruits = ['Apple', 'Banana', 'Mango'];\nfunction greet() {\n  return 'Hello, ' + person.name + '!';\n}\n\nconsole.log('person typeof:', typeof person);\nconsole.log('fruits typeof:', typeof fruits);\nconsole.log('Array.isArray:', Array.isArray(fruits));\nconsole.log('greet typeof:', typeof greet);\nconsole.log('greet call:', greet());",
+        "expectedOutput": "person typeof: object\nfruits typeof: object\nArray.isArray: true\ngreet typeof: function\ngreet call: Hello, Mohit!"
+      },
+      "realWorldExample": {
+        "title": "Product Catalog Record",
+        "description": "Ek product object ke andar nested array of tags store aur read karna.",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "const product = {\n  id: 101,\n  title: 'Mechanical Keyboard',\n  price: 2999,\n  tags: ['wireless', 'rgb', 'gaming']\n};\n\nconsole.log(product.title, '- Rs.' + product.price);\nconsole.log('First tag:', product.tags[0]);\nconsole.log('Tags count:', product.tags.length);",
+        "expectedOutput": "Mechanical Keyboard - Rs.2999\nFirst tag: wireless\nTags count: 3"
+      },
+      "stepByStepExecution": [
+        "`product` object mein numeric, string aur array properties stored hain.",
+        "`product.tags[0]` zero-based indexing se `'wireless'` return karta hai.",
+        "`product.tags.length` total `3` tags deta hai."
+      ],
+      "expectedOutput": "Mechanical Keyboard - Rs.2999\nFirst tag: wireless\nTags count: 3",
+      "commonMistakes": [
+        {
+          "title": "Function return kiye bina `console.log(greet())` likhna",
+          "explanation": "Original ZIP `03_refrenceDataType.js` comment mein `[Function: greet]` likha tha — actually output `Hello...` ke baad `undefined` hota hai!",
+          "wrongCode": "function greet() { console.log('Hi'); }\nconsole.log(greet()); // prints 'Hi' then undefined",
+          "fixedCode": "function greet() { return 'Hi'; }\nconsole.log(greet()); // prints 'Hi'"
+        }
+      ],
+      "bestPractices": [
+        "Array check karne ke liye hamesha `Array.isArray(val)` use karo (`typeof` nahi).",
+        "Functions se values return karo taaki test aur reuse easy ho."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "`typeof []` aur `Array.isArray([])` kya return karte hain?",
+          "answer": "`typeof []` → `'object'`; `Array.isArray([])` → `true`.",
+          "difficulty": "Beginner"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m02-l3-ex1",
+          "title": "Check Array Safely",
+          "difficulty": "Beginner",
+          "prompt": "`const items = ['a', 'b'];` ke liye print karo:\n`Is Array: true`",
+          "mode": "js",
+          "starterCode": "const items = ['a', 'b'];\n",
+          "expectedOutput": "Is Array: true",
+          "hint": "`Array.isArray(items)` use karo.",
+          "solutionCode": "const items = ['a', 'b'];\nconsole.log('Is Array:', Array.isArray(items));",
+          "points": 10
+        },
+        {
+          "id": "m02-l3-ex2",
+          "title": "Return Greeting String",
+          "difficulty": "Beginner",
+          "prompt": "`sayHi(name)` function banao jo `'Hi ' + name` return kare aur `'Hi Aman'` print ho.",
+          "mode": "js",
+          "starterCode": "function sayHi(name) {\n  // return string\n}\nconsole.log(sayHi('Aman'));\n",
+          "expectedOutput": "Hi Aman",
+          "hint": "`return 'Hi ' + name;`",
+          "solutionCode": "function sayHi(name) {\n  return 'Hi ' + name;\n}\nconsole.log(sayHi('Aman'));",
+          "points": 10
+        }
+      ],
+      "miniChallenge": {
+        "title": "Student Card Object",
+        "description": "Ek `student` object banao with `name` & `marks` array aur first mark print karo.",
+        "requirements": ["`name: 'Kiran'`", "`marks: [88, 92, 79]`"],
+        "mode": "js",
+        "starterCode": "// Create student object\n",
+        "expectedOutput": "Kiran scored 88 first",
+        "solutionCode": "const student = { name: 'Kiran', marks: [88, 92, 79] };\nconsole.log(`${student.name} scored ${student.marks[0]} first`);"
+      },
+      "quizzes": [
+        {
+          "id": "m02-l3-q1",
+          "question": "Check karne ka best tareeka ki variable ek Array hai?",
+          "options": ["typeof x === 'array'", "Array.isArray(x)", "x.type === 'list'", "x === []"],
+          "correctIndex": 1,
+          "explanation": "`Array.isArray(x)` accurately `true` sirf real arrays par deta hai."
+        },
+        {
+          "id": "m02-l3-q2",
+          "question": "Agar function kuch `return` nahi karta, to call ka result kya hota hai?",
+          "options": ["null", "0", "undefined", "false"],
+          "correctIndex": 2,
+          "explanation": "Bina `return` statement wale JS functions implicitly `undefined` return karte hain."
+        },
+        {
+          "id": "m02-l3-q3",
+          "question": "`typeof function(){}` kya return karta hai?",
+          "options": ["'object'", "'function'", "'method'", "'callable'"],
+          "correctIndex": 1,
+          "explanation": "Functions callable objects hote hain, par `typeof` unke liye `'function'` return karta hai."
+        }
+      ]
+    },
+    {
+      "slug": "stack-vs-heap-memory",
+      "moduleCode": "M02",
+      "moduleTitle": "Variables, Data Types & Memory",
+      "orderIndex": 4,
+      "title": "Stack vs Heap Memory (Copy by Value vs Reference)",
+      "summary": "ZIP 04_DataTypeMemory.js: Kyun ek object change karne se doosra variable bhi badal jata hai, par numbers alag rehte hain!",
+      "durationMinutes": 10,
+      "difficulty": "Beginner",
+      "runtimeBadge": "ECMAScript",
+      "executionMode": "js",
+      "prerequisites": ["Primitive & Reference Data Types"],
+      "diagramId": "memory-stack",
+      "whatIsIt": "Conceptually:\n- **Stack (Copy by Value):** Primitives (`10`, `'hi'`, `true`) — assign karne par ek **independent copy** banti hai.\n- **Heap (Copy by Reference):** Objects & Arrays — assign karne par sirf **memory address (pointer)** copy hota hai, asli object shared rehta hai!",
+      "whyWeNeedIt": "Frontend bugs mein 50% state bugs is wajah se hote hain ki developer galti se original array/object mutate kar deta hai bina copy banaye.",
+      "realWorldUse": "Angular/React state update karte waqt hum `{ ...user, name: 'New' }` spread copy banate hain taaki purana reference mutate na ho.",
+      "dailyLifeAnalogy": "- **Stack (Copy):** PDF print karke dost ko dena — woh pen se likhe to aapka original safe hai.\n- **Heap (Reference):** Google Doc edit link share karna — dost edit karega to aapka bhi badal jayega!",
+      "howItWorksInternally": "Variable `person2 = person1` dono Stack variables mein ek hi Heap address store karta hai (`person1 === person2` is `true`).",
+      "syntax": "// Primitive copy\nlet a = 10; let b = a; b = 20; // a is still 10\n\n// Reference copy\nconst p1 = { name: 'Mohit' };\nconst p2 = p1; p2.name = 'Rohit'; // p1.name is ALSO 'Rohit'!",
+      "basicExample": {
+        "title": "Value Copy vs Shared Reference",
+        "description": "Khud run karke dekho Stack vs Heap behavior!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "// Primitive (independent copy)\nlet a = 10;\nlet b = a;\nb = 20;\nconsole.log('Primitive a:', a, '| b:', b);\n\n// Reference (shared object)\nconst person1 = { name: 'Mohit' };\nconst person2 = person1;\nperson2.name = 'Rohit';\nconsole.log('Object p1:', person1.name, '| p2:', person2.name);\nconsole.log('Same reference?:', person1 === person2);",
+        "expectedOutput": "Primitive a: 10 | b: 20\nObject p1: Rohit | p2: Rohit\nSame reference?: true"
+      },
+      "realWorldExample": {
+        "title": "Safe Cart Clone Using Spread",
+        "description": "Mutation bug se bachne ke liye spread operator se nayi object copy banao.",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "const originalOrder = { item: 'Watch', qty: 1 };\nconst updatedOrder = { ...originalOrder, qty: 2 };\n\nconsole.log('Original qty:', originalOrder.qty);\nconsole.log('Updated qty:', updatedOrder.qty);\nconsole.log('Different objects?:', originalOrder !== updatedOrder);",
+        "expectedOutput": "Original qty: 1\nUpdated qty: 2\nDifferent objects?: true"
+      },
+      "stepByStepExecution": [
+        "`updatedOrder` ek naya object create karta hai spread `...originalOrder` ke saath.",
+        "`qty: 2` sirf `updatedOrder` par lagta hai.",
+        "`originalOrder.qty` safe `1` rehta hai!"
+      ],
+      "expectedOutput": "Original qty: 1\nUpdated qty: 2\nDifferent objects?: true",
+      "commonMistakes": [
+        {
+          "title": "Direct assignment se object backup lena",
+          "explanation": "`const backup = user;` koi backup nahi banata — dono ek hi object ko point karte hain!",
+          "wrongCode": "const backup = user;\nbackup.role = 'Guest'; // corrupts user!",
+          "fixedCode": "const backup = { ...user }; // safe shallow clone\nbackup.role = 'Guest';"
+        }
+      ],
+      "bestPractices": [
+        "State updates aur function arguments ko mutate karne ke bajay naye copies (`{ ...obj }`, `[...arr]`) return karo.",
+        "Nested objects ke liye `structuredClone()` use karo (covered in M07)."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "`{} === {}` kya return karta hai aur kyun?",
+          "answer": "`false` — dono alag Heap addresses par created alag objects hain.",
+          "difficulty": "Beginner"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m02-l4-ex1",
+          "title": "Fix Accidental Mutation",
+          "difficulty": "Beginner",
+          "prompt": "`copy` ko spread `{ ...orig }` se banao taaki `orig.city` `'Delhi'` hi rahe:\n`Delhi | Mumbai`",
+          "mode": "js",
+          "starterCode": "const orig = { city: 'Delhi' };\nconst copy = orig;\ncopy.city = 'Mumbai';\nconsole.log(orig.city + ' | ' + copy.city);\n",
+          "expectedOutput": "Delhi | Mumbai",
+          "hint": "`const copy = { ...orig };`",
+          "solutionCode": "const orig = { city: 'Delhi' };\nconst copy = { ...orig };\ncopy.city = 'Mumbai';\nconsole.log(orig.city + ' | ' + copy.city);",
+          "points": 15
+        },
+        {
+          "id": "m02-l4-ex2",
+          "title": "Compare Two Distinct Objects",
+          "difficulty": "Beginner",
+          "prompt": "Print karo `{ a: 1 } === { a: 1 }` ka result:\n`Equal?: false`",
+          "mode": "js",
+          "starterCode": "const x = { a: 1 };\nconst y = { a: 1 };\n",
+          "expectedOutput": "Equal?: false",
+          "hint": "`console.log('Equal?:', x === y);`",
+          "solutionCode": "const x = { a: 1 };\nconst y = { a: 1 };\nconsole.log('Equal?:', x === y);",
+          "points": 10
+        }
+      ],
+      "miniChallenge": {
+        "title": "Immutable Score List",
+        "description": "Original array ko touch kiye bina `nextScores` banao with extra score `95`.",
+        "requirements": ["Spread `[...scores, 95]` use karo", "Dono lengths print karo"],
+        "mode": "js",
+        "starterCode": "const scores = [70, 80];\n// Create nextScores without mutating scores\n",
+        "expectedOutput": "Original length: 2\nNext length: 3",
+        "solutionCode": "const scores = [70, 80];\nconst nextScores = [...scores, 95];\nconsole.log('Original length:', scores.length);\nconsole.log('Next length:', nextScores.length);"
+      },
+      "quizzes": [
+        {
+          "id": "m02-l4-q1",
+          "question": "`let p2 = p1; p2.age = 40;` karne par `p1.age` kya hoga (agar `p1` object hai)?",
+          "options": ["Purani value", "40", "undefined", "Error"],
+          "correctIndex": 1,
+          "explanation": "Objects copy-by-reference hote hain, isliye `p1` aur `p2` same object point karte hain."
+        },
+        {
+          "id": "m02-l4-q2",
+          "question": "`let b = a; b = 99;` karne par `a` (number `10`) kya rahega?",
+          "options": ["99", "10", "NaN", "undefined"],
+          "correctIndex": 1,
+          "explanation": "Primitives independent copy banate hain."
+        },
+        {
+          "id": "m02-l4-q3",
+          "question": "`[1, 2] === [1, 2]` kya return karta hai?",
+          "options": ["true", "false", "undefined", "TypeError"],
+          "correctIndex": 1,
+          "explanation": "Dono alag array instances hain alag memory references ke saath."
+        }
+      ]
+    },
+    {
+      "slug": "type-conversion-truthy-falsy",
+      "moduleCode": "M02",
+      "moduleTitle": "Variables, Data Types & Memory",
+      "orderIndex": 5,
+      "title": "Type Conversion, Coercion & Truthy / Falsy Values",
+      "summary": "ZIP 05_DataTypeConversion.js (comments fixed!): Number(), String(), Boolean(), NaN aur exactly 8 falsy values yaad rakho.",
+      "durationMinutes": 12,
+      "difficulty": "Beginner",
+      "runtimeBadge": "ECMAScript",
+      "executionMode": "js",
+      "prerequisites": ["Primitive Data Types"],
+      "whatIsIt": "- **Explicit Type Conversion:** Developer khud `Number()`, `String()`, `Boolean()` call karta hai.\n- **Implicit Coercion:** JS engine automatically convert karta hai (`'5' + 2 === '52'`, `'5' - 2 === 3`).\n- **Falsy Values (sirf yeh 8!):** `false`, `0`, `-0`, `0n`, `\"\"`, `null`, `undefined`, `NaN`. Baaki **sab kuch** (`\"0\"`, `[]`, `{}`) **Truthy** hai!",
+      "whyWeNeedIt": "HTML `<input>` values hamesha **`string`** hoti hain (`\"100\" + \"50\" === \"10050\"`!). Checkout totals aur form validation ke liye conversion essential hai.",
+      "realWorldUse": "Price input `'499'` ko `Number('499')` banao aur `Number.isNaN()` se invalid text `'abc'` pakdo.",
+      "dailyLifeAnalogy": "Socho rupee note (`\"500\"` likha kagaz) — calculator mein daalne se pehle use **numeric 500** mein convert karna padta hai!",
+      "howItWorksInternally": "`+` operator agar ek side string dekhe to concatenation karta hai. `-`, `*`, `/` strings ko number mein convert karte hain (fail hone par `NaN` — **Not a Number**).",
+      "syntax": "Number('42');      // 42\nNumber('123xyz');  // NaN\nString(true);      // 'true'\nBoolean('');       // false\nBoolean('hello');  // true",
+      "basicExample": {
+        "title": "Explicit Conversion & NaN Detection",
+        "description": "Original ZIP bug fixed: ab actual converted value aur type print hota hai!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "console.log('Number(\"42\"):', Number('42'));\nconsole.log('Number(\"123xyz\"):', Number('123xyz'));\nconsole.log('isNaN check:', Number.isNaN(Number('123xyz')));\n\nconst flag = true;\nconst flagText = String(flag);\nconsole.log('String(true):', flagText, typeof flagText);\n\nconsole.log('Boolean(\"\"):', Boolean(''));\nconsole.log('Boolean(\"0\"):', Boolean('0'));\nconsole.log('Boolean([]):', Boolean([]));",
+        "expectedOutput": "Number(\"42\"): 42\nNumber(\"123xyz\"): NaN\nisNaN check: true\nString(true): true string\nBoolean(\"\"): false\nBoolean(\"0\"): true\nBoolean([]): true"
+      },
+      "realWorldExample": {
+        "title": "Form Input Numeric Validation",
+        "description": "User ne quantity text field mein `'3'` ya `'abc'` bhara — safely parse aur validate karo.",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "function parseQty(raw) {\n  const n = Number(raw);\n  if (Number.isNaN(n) || n <= 0) return 'Invalid qty';\n  return n * 100;\n}\n\nconsole.log('Input \"3\":', parseQty('3'));\nconsole.log('Input \"abc\":', parseQty('abc'));\nconsole.log('Input \"0\":', parseQty('0'));",
+        "expectedOutput": "Input \"3\": 300\nInput \"abc\": Invalid qty\nInput \"0\": Invalid qty"
+      },
+      "stepByStepExecution": [
+        "`Number('3')` = `3` → valid positive → `300`.",
+        "`Number('abc')` = `NaN` → `Number.isNaN(n)` `true` → `'Invalid qty'`.",
+        "`Number('0')` = `0` → `n <= 0` → `'Invalid qty'`."
+      ],
+      "expectedOutput": "Input \"3\": 300\nInput \"abc\": Invalid qty\nInput \"0\": Invalid qty",
+      "commonMistakes": [
+        {
+          "title": "`'5' + 2` ko `7` samajhna",
+          "explanation": "Binary `+` string concatenation prefer karta hai, isliye `'5' + 2 === '52'`.",
+          "wrongCode": "const total = '500' + 50; // '50050'!",
+          "fixedCode": "const total = Number('500') + 50; // 550"
+        }
+      ],
+      "bestPractices": [
+        "Input values ko boundary par hi `Number()` se convert karo aur `Number.isNaN()` check lagao.",
+        "Loose equality `==` avoid karo taaki hidden coercion bugs na aayein."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "`Boolean([])` aur `Boolean('false')` kya return karte hain?",
+          "answer": "Dono **`true`** return karte hain — empty array aur non-empty string dono Truthy hain!",
+          "difficulty": "Beginner"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m02-l5-ex1",
+          "title": "Fix String Concatenation Bug",
+          "difficulty": "Beginner",
+          "prompt": "`priceInput = '250'` aur `tax = 50` ko add karke print karo:\n`Total: 300`",
+          "mode": "js",
+          "starterCode": "const priceInput = '250';\nconst tax = 50;\nconsole.log('Total:', priceInput + tax);\n",
+          "expectedOutput": "Total: 300",
+          "hint": "`Number(priceInput) + tax`",
+          "solutionCode": "const priceInput = '250';\nconst tax = 50;\nconsole.log('Total:', Number(priceInput) + tax);",
+          "points": 10
+        },
+        {
+          "id": "m02-l5-ex2",
+          "title": "Detect Invalid Number",
+          "difficulty": "Beginner",
+          "prompt": "`Number('hello')` ko check karo using `Number.isNaN()` aur print karo:\n`Invalid: true`",
+          "mode": "js",
+          "starterCode": "const val = Number('hello');\n",
+          "expectedOutput": "Invalid: true",
+          "hint": "`Number.isNaN(val)`",
+          "solutionCode": "const val = Number('hello');\nconsole.log('Invalid:', Number.isNaN(val));",
+          "points": 10
+        }
+      ],
+      "miniChallenge": {
+        "title": "Truthy / Falsy Classifier",
+        "description": "`0`, `'0'`, aur `''` ka Boolean value print karo.",
+        "requirements": ["3 separate console lines", "Use `Boolean(...)`"],
+        "mode": "js",
+        "starterCode": "// Print Boolean result for 0, '0', and ''\n",
+        "expectedOutput": "0: false\n'0': true\n'': false",
+        "solutionCode": "console.log('0:', Boolean(0));\nconsole.log(\"'0':\", Boolean('0'));\nconsole.log(\"'':\", Boolean(''));"
+      },
+      "quizzes": [
+        {
+          "id": "m02-l5-q1",
+          "question": "`'10' + 5` aur `'10' - 5` ke results kya honge?",
+          "options": ["15 aur 5", "'105' aur 5", "'105' aur '5'", "NaN aur 5"],
+          "correctIndex": 1,
+          "explanation": "`+` string concatenation karta hai (`'105'`), jabki `-` numeric coercion (`5`)."
+        },
+        {
+          "id": "m02-l5-q2",
+          "question": "Inmein se kaunsi value **Truthy** hai?",
+          "options": ["0", "''", "null", "'0'"],
+          "correctIndex": 3,
+          "explanation": "Non-empty string `'0'` Truthy hai."
+        },
+        {
+          "id": "m02-l5-q3",
+          "question": "`Number('123abc')` kya return karta hai?",
+          "options": ["123", "0", "NaN", "undefined"],
+          "correctIndex": 2,
+          "explanation": "Invalid numeric string convert karne par `NaN` milta hai."
+        }
+      ]
+    }
+  ]
+}

@@ -3,15 +3,21 @@
     <div class="row g-4 align-items-start">
       <!-- Brand -->
       <div class="col-12 col-md-5">
-        <a routerLink="/" class="d-inline-flex align-items-center gap-2 text-decoration-none fw-bold mb-2" style="color: var(--csa-text);">
-          <span class="d-inline-flex align-items-center justify-content-center rounded-3 text-white"
-                style="width:32px; height:32px; background: var(--csa-brand); font-size:0.88rem;">
-            C#
+        <a [routerLink]="isJsTrack() ? '/learn/javascript' : '/'" class="d-inline-flex align-items-center gap-2 text-decoration-none fw-bold mb-2" style="color: var(--csa-text);">
+          <span class="d-inline-flex align-items-center justify-content-center rounded-3 fw-bolder"
+                style="width:32px; height:32px; font-size:0.84rem;"
+                [style.background]="isJsTrack() ? 'var(--jsa-js-gold, #f7df1e)' : 'var(--csa-brand)'"
+                [style.color]="isJsTrack() ? '#111827' : '#ffffff'">
+            {{ isJsTrack() ? 'JS' : 'DA' }}
           </span>
-          <span>C# Learning Academy</span>
+          <span>{{ isJsTrack() ? 'JavaScript Learning Academy' : 'Developer Learning Academy' }}</span>
         </a>
         <p class="small text-muted mb-2" style="max-width: 360px;">
-          Beginner se Professional tak C# aur .NET seekhne ka interactive Hinglish + English platform — real isolated C# execution ke saath.
+          @if (isJsTrack()) {
+            Zero se Professional JavaScript simple Hinglish mein — real-world analogies, visual diagrams aur live isolated browser &amp; DOM sandbox ke saath.
+          } @else {
+            Ek unified Hinglish platform — C# / .NET (isolated Runner + SQL Server) aur JavaScript (live Browser &amp; DOM Sandbox) dono ek hi app mein!
+          }
         </p>
         @if (publishedModulesCount() > 0) {
           <div class="d-inline-flex align-items-center gap-2 small px-2 py-1 rounded-pill"
@@ -25,14 +31,29 @@
       <!-- Quick Links -->
       <div class="col-6 col-md-3">
         <div class="small fw-bold text-uppercase text-muted mb-2">Quick Links</div>
-        <ul class="list-unstyled small mb-0 d-flex flex-column gap-1">
-          <li><a routerLink="/" class="csa-footer-link">Home</a></li>
-          <li><a routerLink="/tutorials" class="csa-footer-link">Tutorials</a></li>
-          <li><a routerLink="/playground" class="csa-footer-link">Code Playground</a></li>
-          <li><a routerLink="/exercises" class="csa-footer-link">Practice Exercises</a></li>
-          <li><a routerLink="/quizzes" class="csa-footer-link">Interactive Quizzes</a></li>
-          <li><a routerLink="/progress" class="csa-footer-link">Learning Progress</a></li>
-        </ul>
+        @if (isJsTrack()) {
+          <ul class="list-unstyled small mb-0 d-flex flex-column gap-1">
+            <li><a routerLink="/learn/javascript" class="csa-footer-link">JS Dashboard</a></li>
+            <li><a routerLink="/learn/javascript/tutorials" class="csa-footer-link">Tutorials</a></li>
+            <li><a routerLink="/learn/javascript/playground" class="csa-footer-link">JS &amp; DOM Playground</a></li>
+            <li><a routerLink="/learn/javascript/roadmap" class="csa-footer-link">Learning Roadmap</a></li>
+            <li><a routerLink="/learn/javascript/projects" class="csa-footer-link">Practical Projects</a></li>
+            <li><a routerLink="/learn/javascript/exercises" class="csa-footer-link">Coding Exercises</a></li>
+            <li><a routerLink="/learn/javascript/quizzes" class="csa-footer-link">Quizzes</a></li>
+            <li><a routerLink="/learn/javascript/progress" class="csa-footer-link">Learning Progress</a></li>
+          </ul>
+        } @else {
+          <ul class="list-unstyled small mb-0 d-flex flex-column gap-1">
+            <li><a routerLink="/" class="csa-footer-link">Home</a></li>
+            <li><a routerLink="/tutorials" class="csa-footer-link">Tutorials</a></li>
+            <li><a routerLink="/playground" class="csa-footer-link">C# Playground</a></li>
+            <li><a routerLink="/learn/javascript" class="csa-footer-link">JavaScript Track</a></li>
+            <li><a routerLink="/learn/javascript/playground" class="csa-footer-link">JS &amp; DOM Sandbox</a></li>
+            <li><a routerLink="/exercises" class="csa-footer-link">C# Exercises</a></li>
+            <li><a routerLink="/quizzes" class="csa-footer-link">C# Quizzes</a></li>
+            <li><a routerLink="/progress" class="csa-footer-link">Learning Progress</a></li>
+          </ul>
+        }
       </div>
 
       <!-- Platform Info -->
@@ -42,12 +63,21 @@
           <span class="badge bg-secondary-subtle text-secondary fw-medium">Angular 20</span>
           <span class="badge bg-secondary-subtle text-secondary fw-medium">Bootstrap 5</span>
           <span class="badge bg-secondary-subtle text-secondary fw-medium">Monaco Editor</span>
-          <span class="badge bg-secondary-subtle text-secondary fw-medium">ASP.NET Core 8</span>
-          <span class="badge bg-secondary-subtle text-secondary fw-medium">SQL Server</span>
+          @if (isJsTrack()) {
+            <span class="badge bg-secondary-subtle text-secondary fw-medium">Sandboxed Iframe</span>
+            <span class="badge bg-secondary-subtle text-secondary fw-medium">LocalStorage</span>
+          } @else {
+            <span class="badge bg-secondary-subtle text-secondary fw-medium">ASP.NET Core 8</span>
+            <span class="badge bg-secondary-subtle text-secondary fw-medium">SQL Server</span>
+          }
         </div>
         <div class="small text-muted">
           <i class="bi bi-shield-check text-success me-1"></i>
-          All code examples run inside the isolated C# Runner sandbox.
+          @if (isJsTrack()) {
+            All JavaScript &amp; DOM examples run locally in an isolated browser sandbox.
+          } @else {
+            All code examples run inside the isolated C# Runner sandbox.
+          }
         </div>
       </div>
     </div>
@@ -55,9 +85,9 @@
     <hr class="my-3" style="border-color: var(--csa-border); opacity: 0.7;" />
 
     <div class="d-flex flex-column flex-sm-row align-items-center justify-content-between gap-2 small text-muted">
-      <span>© {{ currentYear }} C# Learning Academy. Hinglish explanations • English technical terms.</span>
-      <a routerLink="/playground" class="csa-footer-link fw-medium">
-        <i class="bi bi-code-slash me-1"></i>Try C# Playground
+      <span>© {{ currentYear }} {{ isJsTrack() ? 'JavaScript Learning Academy' : 'C# Learning Academy' }}. Hinglish explanations • English technical terms.</span>
+      <a [routerLink]="isJsTrack() ? '/learn/javascript/playground' : '/playground'" class="csa-footer-link fw-medium">
+        <i class="bi bi-code-slash me-1"></i>{{ isJsTrack() ? 'Open JS Sandbox' : 'Try C# Playground' }}
       </a>
     </div>
   </div>

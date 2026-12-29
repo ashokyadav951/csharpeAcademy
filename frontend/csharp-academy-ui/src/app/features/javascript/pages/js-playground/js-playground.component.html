@@ -1,0 +1,497 @@
+@if (viewMode() === 'hub') {
+  <app-js-project-hub
+    [projects]="projects"
+    [levelMeta]="levelMeta"
+    [totalCompletedLevels]="totalCompletedLevels()"
+    [overallProjectPct]="overallProjectPct()"
+    [statsFn]="getProjectCardStats"
+    [statusFn]="getLevelStatus"
+    (openProject)="openProject($event.projectId, $event.levelId)"
+    (openSandbox)="openFreeSandbox()"
+  />
+} @else {
+  <!-- =====================================================================
+       VIEW 2 & 3: GUIDED PROJECT WORKSPACE OR FREE SANDBOX
+       ===================================================================== -->
+  <div class="studio-root" [class.is-fullscreen]="fullscreenPreview()">
+    <!-- Compact Unified Hybrid Toolbar -->
+    <header class="st-toolbar">
+      <div class="st-left">
+        <button
+          type="button"
+          class="st-back-btn"
+          (click)="openProjectHub()"
+          title="Back to 4 Progressive Projects"
+        >
+          <i class="bi bi-arrow-left"></i>
+          <span class="d-none d-sm-inline">Projects</span>
+        </button>
+
+        <div class="st-meta min-w-0">
+          @if (viewMode() === 'workspace' && activeProject(); as proj) {
+            <div class="st-proj-title-row">
+              <span class="st-proj-num">P{{ proj.number }}</span>
+              <span class="st-proj-name text-truncate">{{ proj.title }}</span>
+            </div>
+            <!-- Level Progression Selector (Basic / Intermediate / Advanced) -->
+            <div class="st-level-tabs" role="tablist" aria-label="Project level">
+              @for (lm of levelMeta; track lm.id) {
+                @let st = getLevelStatus(proj.id, lm.id);
+                <button
+                  type="button"
+                  role="tab"
+                  class="st-level-tab"
+                  [class.active]="activeLevelId() === lm.id"
+                  [attr.data-status]="st"
+                  [attr.aria-selected]="activeLevelId() === lm.id"
+                  (click)="selectLevel(lm.id)"
+                  [title]="st === 'locked' ? 'Complete previous level to unlock' : lm.label"
+                >
+                  @if (st === 'completed') { <i class="bi bi-check-circle-fill"></i> }
+                  @else if (st === 'locked') { <i class="bi bi-lock-fill"></i> }
+                  @else if (st === 'in_progress') { <i class="bi bi-record-circle"></i> }
+                  <span>{{ lm.label }}</span>
+                </button>
+              }
+            </div>
+          } @else {
+            <input
+              type="text"
+              class="st-project-input"
+              aria-label="Project name"
+              [ngModel]="projectName()"
+              (ngModelChange)="projectName.set($event)"
+              placeholder="Untitled Project"
+            />
+            <select
+              class="st-template-select"
+              aria-label="Load starter template"
+              [ngModel]="activeTemplateId()"
+              (ngModelChange)="onTemplateSelect($event)"
+            >
+              @for (tpl of templates; track tpl.id) {
+                <option [value]="tpl.id">{{ tpl.name }} ({{ tpl.defaultMode === 'js-focus' ? 'JS' : 'Web' }})</option>
+              }
+            </select>
+          }
+        </div>
+      </div>
+
+      <!-- Center Hybrid Mode Switcher -->
+      <div class="st-mode-switch" role="group" aria-label="Workspace mode">
+        <button
+          type="button"
+          class="st-mode-btn"
+          [class.active]="workspaceMode() === 'js-focus'"
+          [attr.aria-pressed]="workspaceMode() === 'js-focus'"
+          (click)="setWorkspaceMode('js-focus')"
+        >
+          <i class="bi bi-terminal"></i>
+          <span>JS Focus</span>
+        </button>
+        <button
+          type="button"
+          class="st-mode-btn"
+          [class.active]="workspaceMode() === 'web-studio'"
+          [attr.aria-pressed]="workspaceMode() === 'web-studio'"
+          (click)="setWorkspaceMode('web-studio')"
+        >
+          <i class="bi bi-columns-gap"></i>
+          <span>Web Studio</span>
+        </button>
+      </div>
+
+      <div class="st-actions">
+        @if (viewMode() === 'workspace') {
+          <button
+            type="button"
+            class="st-btn"
+            [class.active]="guideOpen()"
+            (click)="toggleGuide()"
+            [attr.aria-pressed]="guideOpen()"
+            title="Toggle project guide"
+          >
+            <i class="bi bi-book"></i>
+            <span class="d-none d-xl-inline">Guide</span>
+          </button>
+        }
+
+        <button type="button" class="st-run-btn" (click)="run()" title="Run code (Ctrl + Enter)">
+          <i class="bi bi-play-fill"></i>
+          <span>Run</span>
+        </button>
+
+        @if (status() === 'running') {
+          <button type="button" class="st-btn danger" (click)="stop()" title="Stop execution" aria-label="Stop">
+            <i class="bi bi-stop-fill"></i>
+          </button>
+        }
+
+        <button
+          type="button"
+          class="st-btn"
+          [class.active]="autoRun()"
+          (click)="toggleAutoRun()"
+          [attr.aria-pressed]="autoRun()"
+          title="Toggle debounced auto-run (600ms)"
+        >
+          <i class="bi" [class.bi-lightning-charge-fill]="autoRun()" [class.bi-lightning]="!autoRun()"></i>
+          <span class="d-none d-xxl-inline">Auto</span>
+        </button>
+
+        <button type="button" class="st-btn" (click)="saveProject()" title="Save code to browser storage">
+          <i class="bi" [class.bi-check2]="savedToast()" [class.text-success]="savedToast()" [class.bi-floppy]="!savedToast()"></i>
+          <span class="d-none d-md-inline">{{ savedToast() ? 'Saved' : 'Save' }}</span>
+        </button>
+
+        <button type="button" class="st-btn" (click)="resetProject()" title="Reset to starter code">
+          <i class="bi bi-arrow-counterclockwise"></i>
+          <span class="d-none d-xxl-inline">Reset</span>
+        </button>
+
+        <button
+          type="button"
+          class="st-btn icon-only"
+          (click)="themeService.toggle()"
+          [title]="themeService.theme() === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'"
+          aria-label="Toggle theme"
+        >
+          <i class="bi" [class.bi-sun-fill]="themeService.theme() === 'dark'" [class.bi-moon-stars]="themeService.theme() === 'light'"></i>
+        </button>
+
+        @if (workspaceMode() === 'web-studio') {
+          <button
+            type="button"
+            class="st-btn icon-only"
+            [class.active]="fullscreenPreview()"
+            (click)="toggleFullscreen()"
+            [title]="fullscreenPreview() ? 'Exit fullscreen preview (Esc)' : 'Fullscreen preview'"
+            aria-label="Toggle fullscreen preview"
+          >
+            <i class="bi" [class.bi-fullscreen-exit]="fullscreenPreview()" [class.bi-arrows-fullscreen]="!fullscreenPreview()"></i>
+          </button>
+        }
+      </div>
+    </header>
+
+    @if (lockToast(); as msg) {
+      <div class="st-lock-toast" role="status" aria-live="polite">
+        <i class="bi bi-lock-fill"></i>
+        <span>{{ msg }}</span>
+      </div>
+    }
+
+    @if (justCompletedBanner() && viewMode() === 'workspace') {
+      <div class="st-complete-banner" role="status">
+        <div class="d-flex align-items-center gap-2">
+          <i class="bi bi-trophy-fill"></i>
+          <span>
+            <strong>Level Completed!</strong>
+            @if (nextUnlockedLevelId(); as nextLvl) {
+              {{ nextLvl === 'intermediate' ? 'Intermediate' : 'Advanced' }} level ab unlocked hai!
+            } @else {
+              Awesome! Aapne is project ke teeno levels complete kar liye!
+            }
+          </span>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          @if (nextUnlockedLevelId()) {
+            <button type="button" class="st-next-lvl-btn" (click)="goToNextLevel()">
+              Next Level <i class="bi bi-arrow-right"></i>
+            </button>
+          } @else {
+            <button type="button" class="st-next-lvl-btn" (click)="openProjectHub()">
+              All 4 Projects <i class="bi bi-grid"></i>
+            </button>
+          }
+          <button type="button" class="st-mini-btn" (click)="justCompletedBanner.set(false)" aria-label="Dismiss">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+      </div>
+    }
+
+    <!-- Body Layout: Optional Guide Drawer + Active Editor Workspace -->
+    <div class="ws-body" [class.has-guide]="viewMode() === 'workspace' && guideOpen() && !fullscreenPreview()">
+      @if (viewMode() === 'workspace' && guideOpen() && !fullscreenPreview() && activeLevel(); as lvl) {
+        <app-js-project-guide
+          [level]="lvl"
+          [levelStatus]="activeLevelStatus()"
+          [guideTab]="guideTab()"
+          [hintsRevealed]="hintsRevealed()"
+          [solutionRevealed]="solutionRevealed()"
+          [nextLevelId]="nextUnlockedLevelId()"
+          (closeGuide)="toggleGuide()"
+          (tabChange)="setGuideTab($event)"
+          (revealHint)="revealNextHint()"
+          (revealSolution)="revealSolution()"
+          (loadSolution)="loadSolutionIntoEditor()"
+          (completeLevel)="completeCurrentLevel()"
+          (goNextLevel)="goToNextLevel()"
+        />
+      }
+
+      <!-- Active Coding Stage: Preserved JS Focus OR Web Studio -->
+      <div class="ws-stage">
+        @if (workspaceMode() === 'js-focus') {
+          <div class="jf-stage">
+            <iframe
+              #previewFrame
+              class="d-none"
+              sandbox="allow-scripts"
+              title="Isolated JavaScript runner"
+              referrerpolicy="no-referrer"
+            ></iframe>
+
+            <section class="jf-pane jf-editor">
+              <div class="st-pane-head">
+                <div class="d-flex align-items-center gap-2">
+                  <span class="lang-dot js"></span>
+                  <span class="st-pane-title">script.js</span>
+                  <span class="st-sandbox-note d-none d-sm-inline">Pure JS Sandbox</span>
+                </div>
+                <span class="st-pane-sub tabular-nums">Ln {{ jsLineCount() }} • Ctrl+Enter</span>
+              </div>
+              <div class="st-monaco-box">
+                <app-monaco-editor
+                  [value]="jsCode()"
+                  language="javascript"
+                  [tabSize]="2"
+                  height="100%"
+                  (valueChange)="onCodeEdit('js', $event)"
+                  (runShortcut)="run()"
+                />
+              </div>
+            </section>
+
+            <aside class="jf-pane jf-console" aria-label="JavaScript Console">
+              <div class="st-pane-head console">
+                <div class="d-flex align-items-center gap-2 flex-wrap min-w-0">
+                  <i class="bi bi-terminal text-jsa-primary"></i>
+                  <span class="st-pane-title">Console</span>
+                  <span class="st-exec-pill" [attr.data-state]="status()">
+                    <span class="st-exec-dot"></span>
+                    @if (status() === 'running') { Running }
+                    @else if (status() === 'success') { OK{{ durationMs() !== null ? ' • ' + durationMs() + 'ms' : '' }} }
+                    @else if (status() === 'error') { Error }
+                    @else if (status() === 'timeout') { Timeout }
+                    @else if (status() === 'stopped') { Stopped }
+                    @else { Idle }
+                  </span>
+                </div>
+
+                <div class="d-flex align-items-center gap-1 flex-shrink-0">
+                  <button type="button" class="st-filter-chip" [class.active]="logFilter() === 'all'" (click)="setLogFilter('all')">
+                    All <span class="opacity-75">{{ logs().length }}</span>
+                  </button>
+                  <button type="button" class="st-filter-chip" [class.active]="logFilter() === 'error'" [class.has-err]="issueCount() > 0" (click)="setLogFilter('error')">
+                    Issues <span class="opacity-75">{{ issueCount() }}</span>
+                  </button>
+                  <button type="button" class="st-mini-btn ms-1" (click)="clearConsole()" title="Clear console" aria-label="Clear console">
+                    <i class="bi bi-trash3"></i>
+                  </button>
+                </div>
+              </div>
+
+              @if (showDomHint()) {
+                <div class="jf-dom-hint" role="note">
+                  <span class="jf-dom-hint-text">
+                    <i class="bi bi-info-circle-fill"></i>
+                    <span>HTML &amp; CSS are hidden in <strong>JS Focus</strong> mode, so DOM elements are unavailable here.</span>
+                  </span>
+                  <button type="button" class="jf-dom-hint-btn" (click)="setWorkspaceMode('web-studio')">
+                    <i class="bi bi-columns-gap"></i>
+                    <span>Open in Web Studio</span>
+                  </button>
+                </div>
+              }
+
+              <div #consoleScroll class="st-console-body font-mono" role="log" aria-live="polite">
+                @if (filteredLogs().length === 0) {
+                  <div class="st-console-empty">
+                    <i class="bi bi-terminal-dash fs-4 opacity-50 mb-1"></i>
+                    @if (logs().length === 0) {
+                      <span>Click <strong>Run</strong> (Ctrl+Enter) to execute JavaScript.</span>
+                    } @else {
+                      <span>No errors or warnings in this run.</span>
+                    }
+                  </div>
+                } @else {
+                  @for (entry of filteredLogs(); track $index) {
+                    <div class="st-log-row" [class]="'st-lvl-' + entry.level">
+                      <span class="st-lvl-tag">{{ entry.level === 'system' ? 'SYS' : entry.level.toUpperCase() }}</span>
+                      <pre class="st-log-text mb-0">{{ entry.message }}</pre>
+                      <span class="st-log-ts tabular-nums">+{{ entry.timestampMs }}ms</span>
+                    </div>
+                  }
+                }
+              </div>
+            </aside>
+          </div>
+        } @else {
+          <div #studioMain class="st-main">
+            <div class="st-mobile-tabs d-lg-none" role="tablist" aria-label="Switch code editor">
+              <button type="button" role="tab" class="st-mtab" [class.active]="mobileTab() === 'html'" (click)="mobileTab.set('html')">
+                <span class="lang-dot html"></span>HTML
+              </button>
+              <button type="button" role="tab" class="st-mtab" [class.active]="mobileTab() === 'css'" (click)="mobileTab.set('css')">
+                <span class="lang-dot css"></span>CSS
+              </button>
+              <button type="button" role="tab" class="st-mtab" [class.active]="mobileTab() === 'js'" (click)="mobileTab.set('js')">
+                <span class="lang-dot js"></span>JS
+              </button>
+            </div>
+
+            <section
+              class="st-editors-row"
+              [class.has-max]="maximizedPane() !== null"
+              [style.--st-editor-pct.%]="editorSplitPct()"
+            >
+              <div class="st-editor-pane" [class.m-active]="mobileTab() === 'html'" [class.is-max]="maximizedPane() === 'html'" [class.is-hidden]="maximizedPane() !== null && maximizedPane() !== 'html'">
+                <div class="st-pane-head">
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="lang-dot html"></span>
+                    <span class="st-pane-title">HTML</span>
+                    <span class="st-pane-sub">index.html</span>
+                  </div>
+                  <button type="button" class="st-mini-btn d-none d-lg-inline-flex" (click)="toggleMaximize('html')" [title]="maximizedPane() === 'html' ? 'Restore 3 panes' : 'Expand HTML pane'">
+                    <i class="bi" [class.bi-arrows-angle-contract]="maximizedPane() === 'html'" [class.bi-arrows-angle-expand]="maximizedPane() !== 'html'"></i>
+                  </button>
+                </div>
+                <div class="st-monaco-box">
+                  <app-monaco-editor [value]="htmlCode()" language="html" [tabSize]="2" height="100%" (valueChange)="onCodeEdit('html', $event)" (runShortcut)="run()" />
+                </div>
+              </div>
+
+              <div class="st-editor-pane" [class.m-active]="mobileTab() === 'css'" [class.is-max]="maximizedPane() === 'css'" [class.is-hidden]="maximizedPane() !== null && maximizedPane() !== 'css'">
+                <div class="st-pane-head">
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="lang-dot css"></span>
+                    <span class="st-pane-title">CSS</span>
+                    <span class="st-pane-sub">style.css</span>
+                  </div>
+                  <button type="button" class="st-mini-btn d-none d-lg-inline-flex" (click)="toggleMaximize('css')" [title]="maximizedPane() === 'css' ? 'Restore 3 panes' : 'Expand CSS pane'">
+                    <i class="bi" [class.bi-arrows-angle-contract]="maximizedPane() === 'css'" [class.bi-arrows-angle-expand]="maximizedPane() !== 'css'"></i>
+                  </button>
+                </div>
+                <div class="st-monaco-box">
+                  <app-monaco-editor [value]="cssCode()" language="css" [tabSize]="2" height="100%" (valueChange)="onCodeEdit('css', $event)" (runShortcut)="run()" />
+                </div>
+              </div>
+
+              <div class="st-editor-pane" [class.m-active]="mobileTab() === 'js'" [class.is-max]="maximizedPane() === 'js'" [class.is-hidden]="maximizedPane() !== null && maximizedPane() !== 'js'">
+                <div class="st-pane-head">
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="lang-dot js"></span>
+                    <span class="st-pane-title">JS</span>
+                    <span class="st-pane-sub">script.js</span>
+                  </div>
+                  <button type="button" class="st-mini-btn d-none d-lg-inline-flex" (click)="toggleMaximize('js')" [title]="maximizedPane() === 'js' ? 'Restore 3 panes' : 'Expand JS pane'">
+                    <i class="bi" [class.bi-arrows-angle-contract]="maximizedPane() === 'js'" [class.bi-arrows-angle-expand]="maximizedPane() !== 'js'"></i>
+                  </button>
+                </div>
+                <div class="st-monaco-box">
+                  <app-monaco-editor [value]="jsCode()" language="javascript" [tabSize]="2" height="100%" (valueChange)="onCodeEdit('js', $event)" (runShortcut)="run()" />
+                </div>
+              </div>
+            </section>
+
+            <div
+              class="st-splitter d-none d-lg-flex"
+              role="separator"
+              aria-orientation="horizontal"
+              aria-label="Resize editors and preview"
+              title="Drag to resize editor & preview height"
+              (mousedown)="startSplitDrag($event)"
+            >
+              <span class="st-splitter-grip"></span>
+            </div>
+
+            <section class="st-output-row" [class.console-collapsed]="!consoleOpen()">
+              <div class="st-preview-pane">
+                <div class="st-pane-head preview">
+                  <div class="d-flex align-items-center gap-2 min-w-0">
+                    <i class="bi bi-globe2 text-teal"></i>
+                    <span class="st-pane-title">Preview</span>
+                    <span class="st-sandbox-note d-none d-sm-inline">sandbox="allow-scripts"</span>
+                  </div>
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="st-exec-pill" [attr.data-state]="status()">
+                      <span class="st-exec-dot"></span>
+                      @if (status() === 'running') { Running }
+                      @else if (status() === 'success') { OK{{ durationMs() !== null ? ' • ' + durationMs() + 'ms' : '' }} }
+                      @else if (status() === 'error') { Error }
+                      @else if (status() === 'timeout') { Timeout }
+                      @else if (status() === 'stopped') { Stopped }
+                      @else { Idle }
+                    </span>
+                    @if (fullscreenPreview()) {
+                      <button type="button" class="st-mini-btn" (click)="toggleFullscreen()" title="Exit fullscreen">
+                        <i class="bi bi-fullscreen-exit"></i>
+                      </button>
+                    } @else {
+                      <button type="button" class="st-console-toggle" [class.open]="consoleOpen()" (click)="toggleConsole()">
+                        <i class="bi bi-terminal"></i>
+                        <span>Console</span>
+                        <span class="st-log-count">{{ logs().length }}</span>
+                        @if (issueCount() > 0) {
+                          <span class="st-issue-dot">{{ issueCount() }}</span>
+                        }
+                      </button>
+                    }
+                  </div>
+                </div>
+                <iframe
+                  #previewFrame
+                  class="st-preview-iframe"
+                  sandbox="allow-scripts"
+                  title="Isolated HTML CSS JavaScript live preview"
+                  referrerpolicy="no-referrer"
+                ></iframe>
+              </div>
+
+              @if (consoleOpen() && !fullscreenPreview()) {
+                <aside class="st-console-pane" aria-label="JavaScript Console">
+                  <div class="st-pane-head console">
+                    <div class="d-flex align-items-center gap-2">
+                      <i class="bi bi-terminal text-jsa-primary"></i>
+                      <span class="st-pane-title">Console</span>
+                      @if (issueCount() > 0) {
+                        <span class="st-err-count">{{ issueCount() }} error{{ issueCount() > 1 ? 's' : '' }}</span>
+                      }
+                    </div>
+                    <div class="d-flex align-items-center gap-1">
+                      <button type="button" class="st-mini-btn" (click)="clearConsole()" title="Clear console" aria-label="Clear console">
+                        <i class="bi bi-trash3"></i>
+                      </button>
+                      <button type="button" class="st-mini-btn" (click)="toggleConsole()" title="Hide console" aria-label="Hide console">
+                        <i class="bi bi-x-lg"></i>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div #consoleScroll class="st-console-body font-mono" role="log" aria-live="polite">
+                    @if (logs().length === 0) {
+                      <div class="st-console-empty">
+                        <i class="bi bi-terminal-dash opacity-50 mb-1"></i>
+                        <span>Console output &amp; errors appear here.</span>
+                      </div>
+                    } @else {
+                      @for (entry of logs(); track $index) {
+                        <div class="st-log-row" [class]="'st-lvl-' + entry.level">
+                          <span class="st-lvl-tag">{{ entry.level === 'system' ? 'SYS' : entry.level.toUpperCase() }}</span>
+                          <pre class="st-log-text mb-0">{{ entry.message }}</pre>
+                          <span class="st-log-ts">+{{ entry.timestampMs }}ms</span>
+                        </div>
+                      }
+                    }
+                  </div>
+                </aside>
+              }
+            </section>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+}

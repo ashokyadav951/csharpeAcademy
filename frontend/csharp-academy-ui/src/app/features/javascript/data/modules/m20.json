@@ -1,0 +1,404 @@
+{
+  "moduleCode": "M20",
+  "slug": "testing-and-capstone-architecture",
+  "title": "Testing Fundamentals & Capstone Architecture",
+  "track": "professional",
+  "confidenceMilestone": {
+    "title": "Complete M01–M20 JavaScript Engineering Track Mastered!",
+    "understands": [
+      "The Testing Pyramid: many fast Unit tests, focused Integration tests, few critical E2E tests",
+      "Writing **AAA (Arrange–Act–Assert)** tests and lightweight assertion helpers for pure core logic",
+      "Designing clean layered Capstone apps: Pure Domain → Storage/API Adapters → Thin UI Controller"
+    ],
+    "canBuild": "End-to-end modular, tested, secure, responsive JavaScript applications ready for real portfolios & jobs!",
+    "reusedConcepts": ["Everything across M01–M19!"],
+    "nextChallenge": "Build & polish Live Sandbox Projects #2, #4, #16 & #19 — then ship your own capstone!"
+  },
+  "lessons": [
+    {
+      "slug": "testing-pyramid-and-aaa-pattern",
+      "moduleCode": "M20",
+      "moduleTitle": "Testing Fundamentals & Capstone Architecture",
+      "orderIndex": 1,
+      "title": "Testing Fundamentals: Pyramid & AAA Pattern",
+      "summary": "Fearless refactoring! Unit vs Integration vs E2E testing aur clean **Arrange → Act → Assert** test structure.",
+      "durationMinutes": 11,
+      "difficulty": "Intermediate",
+      "runtimeBadge": "ECMAScript",
+      "executionMode": "js",
+      "prerequisites": ["Pure Functions (M17)"],
+      "diagramId": "testing-pyramid",
+      "learningObjectives": [
+        "Explain the **Testing Pyramid** (Unit / Integration / E2E).",
+        "Structure every test cleanly with **Arrange → Act → Assert (AAA)**.",
+        "Test happy paths, boundary cases (`0`, empty array), and error paths."
+      ],
+      "realWorldProblem": "Har chhote refactor ke baad poora app manually click karke verify karna slow hai — aur edge-case bugs production mein slip ho jate hain!",
+      "whatIsIt": "**Automated Testing** chhota code hota hai jo aapke production functions ko verify karta hai:\n- **Unit:** Single pure function (ms-fast!).\n- **Integration:** Modules/API working together.\n- **E2E:** Real browser user flows (login → checkout).",
+      "whyWeNeedIt": "Gives total confidence to ship changes and catch regressions in seconds.",
+      "realWorldUse": "Vitest, Jest, Angular TestBed, Playwright, and CI quality gates.",
+      "dailyLifeAnalogy": "Car factory: bolt check = **Unit**, engine + gearbox = **Integration**, track test drive = **E2E**!",
+      "howItWorksInternally": "Good unit tests are **isolated, fast, deterministic, and independent** — test #2 must never rely on test #1 running first.",
+      "syntax": "// Arrange: prepare inputs\n// Act: run the function\n// Assert: verify exact output or thrown error",
+      "basicExample": {
+        "title": "Zero-Dependency Mini Test Runner With AAA Pattern",
+        "description": "Real test runner (`it` + `expect`) bilkul 10 lines of plain JavaScript mein!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "function test(name, fn) {\n  try {\n    fn();\n    console.log('PASS:', name);\n  } catch (e) {\n    console.log('FAIL:', name, '-', e.message);\n  }\n}\nfunction assertEqual(actual, expected) {\n  if (actual !== expected) throw new Error(`expected ${expected}, got ${actual}`);\n}\n\nconst calcTax = (amt, rate = 0.18) => Math.round(amt * rate);\n\ntest('calculates 18% GST', () => {\n  const amt = 1000;            // Arrange\n  const tax = calcTax(amt);    // Act\n  assertEqual(tax, 180);       // Assert\n});\ntest('handles zero amount', () => {\n  assertEqual(calcTax(0), 0);\n});",
+        "expectedOutput": "PASS: calculates 18% GST\nPASS: handles zero amount"
+      },
+      "realWorldExample": {
+        "title": "Testing Thrown Errors Explicitly",
+        "description": "Verify karo invalid input par expected error zaroor throw hota hai!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "function divide(a, b) {\n  if (b === 0) throw new Error('Divide by zero');\n  return a / b;\n}\n\nfunction assertThrows(fn, expectedMsg) {\n  let threw = false;\n  try { fn(); } catch (e) { threw = e.message === expectedMsg; }\n  return threw;\n}\n\nconsole.log('Throws on 0:', assertThrows(() => divide(10, 0), 'Divide by zero'));\nconsole.log('Normal divide:', divide(10, 2));",
+        "expectedOutput": "Throws on 0: true\nNormal divide: 5"
+      },
+      "stepByStepExecution": [
+        "`assertThrows` catches the thrown error and matches exact message.",
+        "Confirms both error guard and happy path behave correctly."
+      ],
+      "expectedOutput": "Throws on 0: true\nNormal divide: 5",
+      "commonMistakes": [
+        {
+          "title": "Sirf happy path test karna (empty/null/zero skip!)",
+          "explanation": "Real production bugs boundary values (`0`, `''`, `[]`, `null`) par aate hain.",
+          "wrongCode": "assertEqual(avg([10, 20]), 15); // only happy path",
+          "fixedCode": "// Also test avg([]) -> 0 or throws cleanly."
+        }
+      ],
+      "bestPractices": [
+        "Follow AAA pattern and give tests behavior-describing names.",
+        "Focus bulk coverage on fast Unit tests of pure core logic."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "Testing Pyramid mein sabse zyada tests kis layer mein hone chahiye?",
+          "answer": "**Unit Tests** — sabse fast, cheap, aur reliable hote hain.",
+          "difficulty": "Beginner"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m20-tp-ex1",
+          "title": "Write assertEqual Helper",
+          "difficulty": "Beginner",
+          "prompt": "`assertEq(5, 5)` pass hokar `'OK'` print kare.",
+          "mode": "js",
+          "starterCode": "function assertEq(a, b) {\n  // throw if not strictly equal\n}\nassertEq(5, 5);\nconsole.log('OK');\n",
+          "expectedOutput": "OK",
+          "hint": "`if (a !== b) throw new Error('Mismatch');`",
+          "solutionCode": "function assertEq(a, b) {\n  if (a !== b) throw new Error('Mismatch');\n}\nassertEq(5, 5);\nconsole.log('OK');",
+          "solutionExplanation": "Strict inequality `!==` prevents type-coercion false positives.",
+          "points": 10
+        },
+        {
+          "id": "m20-tp-ex2",
+          "title": "Order AAA Pattern",
+          "difficulty": "Beginner",
+          "prompt": "Print the exact AAA unit-test sequence:\n`Arrange -> Act -> Assert`",
+          "mode": "js",
+          "starterCode": "// Print AAA order\n",
+          "expectedOutput": "Arrange -> Act -> Assert",
+          "hint": "Setup → Execute → Verify",
+          "solutionCode": "console.log('Arrange -> Act -> Assert');",
+          "solutionExplanation": "Clear structure makes failing tests readable in seconds.",
+          "points": 10
+        }
+      ],
+      "miniChallenge": {
+        "title": "Test Boundary Empty Array",
+        "description": "`maxNum([])` returns `null`, `maxNum([3, 9, 2])` returns `9`. Print `null | 9`.",
+        "requirements": ["Handle empty array explicitly"],
+        "mode": "js",
+        "starterCode": "function maxNum(arr) {\n  // implement\n}\nconsole.log(`${maxNum([])} | ${maxNum([3, 9, 2])}`);\n",
+        "expectedOutput": "null | 9",
+        "solutionCode": "function maxNum(arr) {\n  return arr.length === 0 ? null : Math.max(...arr);\n}\nconsole.log(`${maxNum([])} | ${maxNum([3, 9, 2])}`);"
+      },
+      "whatCanYouBuildNow": "Lightweight automated test suites verifying pure business logic and edge cases.",
+      "nextLessonConnection": "Ab seekhte hain **Testable Pure Core Design & Async Tests**!",
+      "quizzes": [
+        {
+          "id": "m20-tp-q1",
+          "question": "Testing Pyramid ke base mein kaunse tests sabse zyada hote hain?",
+          "options": ["Unit Tests", "E2E Tests", "Manual QA only", "Load Tests"],
+          "correctIndex": 0,
+          "explanation": "Unit tests milliseconds mein run hote hain aur pin-point failures dikhate hain."
+        },
+        {
+          "id": "m20-tp-q2",
+          "question": "AAA pattern mein `Act` step kya karta hai?",
+          "options": ["Test data banata hai", "Tested function ko invoke karta hai", "DB drop karta hai", "CSS check karta hai"],
+          "correctIndex": 1,
+          "explanation": "Arrange = setup, Act = run function, Assert = check outcome."
+        },
+        {
+          "id": "m20-tp-q3",
+          "question": "Strict assertion mein `==` ke bajay `===` kyun use karte hain?",
+          "options": ["Shorter code", "Faster JSON", "Type-coercion false positives rokne ke liye (`'5' == 5`)", "No difference"],
+          "correctIndex": 2,
+          "explanation": "`assertEqual('5', 5)` fail hona chahiye, silently pass nahi!"
+        }
+      ]
+    },
+    {
+      "slug": "writing-testable-code-and-async-tests",
+      "moduleCode": "M20",
+      "moduleTitle": "Testing Fundamentals & Capstone Architecture",
+      "orderIndex": 2,
+      "title": "Writing Testable Code & Async Test Verification",
+      "summary": "Dependency Injection se DOM/API/Clock ko decouple karo — aur Promises/`async` functions ko cleanly assert karo!",
+      "durationMinutes": 11,
+      "difficulty": "Intermediate",
+      "runtimeBadge": "ECMAScript",
+      "executionMode": "js",
+      "prerequisites": ["Testing Pyramid & AAA", "Promises & async/await (M12)"],
+      "diagramId": "testing-pyramid",
+      "learningObjectives": [
+        "Decouple external dependencies (`fetch`, `storage`, `clock`) via **Dependency Injection**.",
+        "Test `async` functions cleanly using `await` and fake stubs.",
+        "Verify both resolved values and rejected error states."
+      ],
+      "realWorldProblem": "Agar service direct global `fetch()` aur `localStorage` hardcode kare, to har test network/browser par depend hokar flaky ban jata hai!",
+      "whatIsIt": "**Dependency Injection (DI):** External dependency ko hardcode karne ke bajay **parameter** ki tarah pass karo — production mein real `fetch`, tests mein tiny fake stub!",
+      "whyWeNeedIt": "Makes tests 100% deterministic, offline-fast, and completely flake-free.",
+      "realWorldUse": "Angular DI services, Jest/Vitest spies/stubs, and clean Node API layers.",
+      "dailyLifeAnalogy": "TV remote battery slot: remote ko hard-soldered battery ke bajay **injectable slot** milta hai — testing ke liye dummy power pack bhi laga sakte ho!",
+      "howItWorksInternally": "Accept `{ fetchFn, now }` as options with production defaults. Tests pass synchronous or resolved fake functions so zero network calls occur.",
+      "syntax": "async function loadUser(id, fetchFn = fetch) {\n  const res = await fetchFn(`/api/users/${id}`);\n  if (!res.ok) throw new Error(`HTTP ${res.status}`);\n  return res.json();\n}",
+      "basicExample": {
+        "title": "Test an Async Service Using Injected Fake Stub",
+        "description": "Zero live network required — happy path aur HTTP 404 dono instant test!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "async function getUserName(id, fetchFn) {\n  const res = await fetchFn(`/users/${id}`);\n  if (!res.ok) throw new Error(`HTTP ${res.status}`);\n  const data = await res.json();\n  return data.name;\n}\n\nasync function runTests() {\n  const okStub = async () => ({ ok: true, status: 200, json: async () => ({ name: 'Aarav' }) });\n  const errStub = async () => ({ ok: false, status: 404, json: async () => ({}) });\n\n  console.log('Happy:', (await getUserName(1, okStub)) === 'Aarav');\n  try {\n    await getUserName(99, errStub);\n    console.log('404 test: FAIL');\n  } catch (e) {\n    console.log('404 test:', e.message === 'HTTP 404');\n  }\n}\nrunTests();",
+        "expectedOutput": "Happy: true\n404 test: true"
+      },
+      "realWorldExample": {
+        "title": "Pure Filter + Sort Service (Zero DOM Coupling)",
+        "description": "Task board search/filter pure function UI se alag rakh kar instant test karo!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "function filterTasks(tasks, { status = 'all', query = '' } = {}) {\n  const q = query.trim().toLowerCase();\n  return tasks.filter((t) =>\n    (status === 'all' || t.status === status) &&\n    (!q || t.title.toLowerCase().includes(q))\n  );\n}\n\nconst sample = [\n  { title: 'Build API', status: 'todo' },\n  { title: 'Write Tests', status: 'done' }\n];\nconsole.log('Done count:', filterTasks(sample, { status: 'done' }).length);\nconsole.log('Search api:', filterTasks(sample, { query: 'API' })[0].title);",
+        "expectedOutput": "Done count: 1\nSearch api: Build API"
+      },
+      "stepByStepExecution": [
+        "`filterTasks` accepts plain data and returns filtered array — zero DOM needed!",
+        "Matches both status filter and case-insensitive search."
+      ],
+      "expectedOutput": "Done count: 1\nSearch api: Build API",
+      "commonMistakes": [
+        {
+          "title": "Async test mein `await` bhool jana (false PASS!)",
+          "explanation": "Bina `await` ke assertion promise settle hone se pehle test finish ho kar green dikha deta hai!",
+          "wrongCode": "test('bad', () => { expectAsync(); }); // never awaited!",
+          "fixedCode": "test('good', async () => { await expectAsync(); });"
+        }
+      ],
+      "bestPractices": [
+        "Pass external I/O (`fetch`, `storage`, `Date.now`) as injectable parameters.",
+        "Always `await` async assertions inside test functions."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "Dependency Injection unit testing mein kya solve karta hai?",
+          "answer": "Real network/DB/clock ko fake stubs se replace karke fast, offline aur 100% deterministic tests enable karta hai.",
+          "difficulty": "Intermediate"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m20-tc-ex1",
+          "title": "Inject Clock for Greeting",
+          "difficulty": "Beginner",
+          "prompt": "`greet(hour)` se `greet(9)` → `'Good morning'` print karo.",
+          "mode": "js",
+          "starterCode": "const greet = (h) => h < 12 ? 'Good morning' : 'Hello';\n// log for hour 9\n",
+          "expectedOutput": "Good morning",
+          "hint": "`console.log(greet(9));`",
+          "solutionCode": "const greet = (h) => (h < 12 ? 'Good morning' : 'Hello');\nconsole.log(greet(9));",
+          "solutionExplanation": "Injecting `hour` avoids flaky clock-dependent tests.",
+          "points": 10
+        },
+        {
+          "id": "m20-tc-ex2",
+          "title": "Await Async Stub Result",
+          "difficulty": "Intermediate",
+          "prompt": "`load(() => Promise.resolve('OK'))` await karke `'OK'` print karo.",
+          "mode": "js",
+          "starterCode": "async function load(fn) {\n  // await fn()\n}\nload(() => Promise.resolve('OK')).then(console.log);\n",
+          "expectedOutput": "OK",
+          "hint": "`return await fn();`",
+          "solutionCode": "async function load(fn) {\n  return await fn();\n}\nload(() => Promise.resolve('OK')).then(console.log);",
+          "solutionExplanation": "Injected stub resolves cleanly with zero external dependency.",
+          "points": 15
+        }
+      ],
+      "miniChallenge": {
+        "title": "Test Case-Insensitive Search",
+        "description": "Verify `match('Angular 20', 'ang')` returns `true` and print `PASS`.",
+        "requirements": ["Handle trim & lowercase"],
+        "mode": "js",
+        "starterCode": "const match = (title, q) => title.toLowerCase().includes(q.trim().toLowerCase());\n// assert and print PASS\n",
+        "expectedOutput": "PASS",
+        "solutionCode": "const match = (title, q) => title.toLowerCase().includes(q.trim().toLowerCase());\nif (!match('Angular 20', ' ang ')) throw new Error('fail');\nconsole.log('PASS');"
+      },
+      "whatCanYouBuildNow": "Flake-free unit & async tests using clean Dependency Injection.",
+      "nextLessonConnection": "Final lesson of the entire academy! **Capstone Architecture Blueprint**!",
+      "quizzes": [
+        {
+          "id": "m20-tc-q1",
+          "question": "External dependencies ko hardcode karne ke bajay parameter ke roop mein pass karna kya kehlata hai?",
+          "options": ["Hoisting", "Dependency Injection", "Memoization", "Debouncing"],
+          "correctIndex": 1,
+          "explanation": "DI coupling kam karke testing aur swapping easy banata hai."
+        },
+        {
+          "id": "m20-tc-q2",
+          "question": "Async test mein `await` miss karne par kya khatra hota hai?",
+          "options": ["SyntaxError", "CSS crash", "False positive (test finishes before assertion runs)", "Memory leak"],
+          "correctIndex": 2,
+          "explanation": "Always `return` or `await` promises inside tests."
+        },
+        {
+          "id": "m20-tc-q3",
+          "question": "Production API test karne ke liye unit tests mein kya use karna chahiye?",
+          "options": ["Live payment gateway", "Manual refresh", "Hardcoded prod password", "Lightweight stubs / fake adapters"],
+          "correctIndex": 3,
+          "explanation": "Stubs fast, free aur deterministic behavior guarantee karte hain."
+        }
+      ]
+    },
+    {
+      "slug": "capstone-modular-app-architecture",
+      "moduleCode": "M20",
+      "moduleTitle": "Testing Fundamentals & Capstone Architecture",
+      "orderIndex": 3,
+      "title": "Capstone Architecture: Putting M01–M20 Together",
+      "summary": "Grand finale! Clean 3-layer browser app: **Pure State/Domain Store + Storage/API Adapter + Thin Delegated UI**!",
+      "durationMinutes": 13,
+      "difficulty": "Advanced",
+      "runtimeBadge": "ECMAScript",
+      "executionMode": "js",
+      "prerequisites": ["All Modules M01–M19", "Testing & DI"],
+      "diagramId": "runtime-layers",
+      "learningObjectives": [
+        "Structure any medium/large JS app into **3 clean layers**: Domain Core, Adapters (Storage/API), and Thin UI.",
+        "Keep every DOM update XSS-safe (`textContent` + `DocumentFragment`) with Event Delegation.",
+        "Wire `debounce`, `AbortController`, error boundaries, and unit tests together smoothly."
+      ],
+      "realWorldProblem": "Putting storage, fetch, math, validation, and DOM code inside one giant 800-line `app.js` makes even small features terrifying to edit!",
+      "whatIsIt": "**Layered Capstone Architecture** separates:\n1. **Core (`domain/`):** Pure functions — zero DOM/network.\n2. **Adapters (`services/`):** `fetch`, `localStorage` w/ fallback, error mapping.\n3. **UI (`ui/`):** Thin delegated event handlers + `DocumentFragment` rendering.",
+      "whyWeNeedIt": "Exact real-world architecture used in production Angular, React, and vanilla JS apps.",
+      "realWorldUse": "Portfolio capstones: Task Board (Live Project #19!), E-commerce Storefront, Employee Management Dashboard.",
+      "dailyLifeAnalogy": "Restaurant: **Chef (Core)** cooks, **Waiter (UI)** takes orders & serves plates, **Storekeeper (Adapter)** handles pantry & suppliers — clean separation = zero chaos!",
+      "howItWorksInternally": "One-way data flow: **UI Event → Core Pure Transition → Save via Adapter → Re-render Safely via `replaceChildren`**. Because Core is pure, you can test the entire app logic in Node in 5 milliseconds!",
+      "syntax": "// Layer 1: Pure Task Store (addTask, toggleTask, filterTasks)\n// Layer 2: Safe Storage Adapter (get/set JSON w/ try/catch)\n// Layer 3: Thin UI (delegated clicks + textContent + Fragment)",
+      "basicExample": {
+        "title": "Complete 3-Layer Pure Task Core (Mini Capstone Engine)",
+        "description": "Dekho Add → Toggle → Filter → Persist sab 100% pure, testable & modular!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "// Layer 1: Pure Domain Core\nconst addTask = (list, title) => {\n  const clean = title.trim();\n  if (!clean) throw new Error('Title required');\n  return [...list, { id: list.length + 1, title: clean, done: false }];\n};\nconst toggleTask = (list, id) =>\n  list.map((t) => (t.id === id ? { ...t, done: !t.done } : t));\nconst countDone = (list) => list.filter((t) => t.done).length;\n\n// Layer 2: Adapter (Injectable Memory Store)\nfunction createAdapter() {\n  let raw = '[]';\n  return { load: () => JSON.parse(raw), save: (v) => { raw = JSON.stringify(v); } };\n}\n\n// Orchestration (Thin Controller Flow)\nconst store = createAdapter();\nlet tasks = store.load();\ntasks = addTask(tasks, '  Finish M20  ');\ntasks = addTask(tasks, 'Build Capstone');\ntasks = toggleTask(tasks, 1);\nstore.save(tasks);\n\nconst loaded = store.load();\nconsole.log(`Total: ${loaded.length} | Done: ${countDone(loaded)}`);\nconsole.log('First:', loaded[0].title, loaded[0].done);",
+        "expectedOutput": "Total: 2 | Done: 1\nFirst: Finish M20 true"
+      },
+      "realWorldExample": {
+        "title": "End-to-End Acceptance Smoke Test",
+        "description": "Complete user journey assert karo bina ek bhi DOM line likhe!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "const add = (xs, t) => [...xs, { t, done: false }];\nconst stats = (xs) => ({ total: xs.length, pending: xs.filter((x) => !x.done).length });\n\nlet s = [];\ns = add(s, 'Ship M20');\ns = add(s, 'Launch Portfolio');\nconst r = stats(s);\nconsole.log('Acceptance PASS:', r.total === 2 && r.pending === 2);",
+        "expectedOutput": "Acceptance PASS: true"
+      },
+      "stepByStepExecution": [
+        "All business transitions (`addTask`, `toggleTask`, `countDone`) remain pure and immutable.",
+        "Persistence adapter swaps seamlessly between `localStorage` and memory stub.",
+        "Launch **Live Project #19 (Task Management Dashboard)** in Projects Hub to see this live in DOM!"
+      ],
+      "expectedOutput": "Acceptance PASS: true",
+      "commonMistakes": [
+        {
+          "title": "Ek hi giant file mein `fetch`, `localStorage`, validation aur `DOM` mix karna",
+          "explanation": "Keep pure domain rules separate from adapters and DOM rendering!",
+          "wrongCode": "// 800-line mixed spaghetti script.js",
+          "fixedCode": "// domain/ + services/ + ui/ clean layers"
+        }
+      ],
+      "bestPractices": [
+        "Always check empty states, invalid inputs, keyboard access, and persistence fallbacks.",
+        "Ship small working vertical slices first, then refine!"
+      ],
+      "interviewQuestions": [
+        {
+          "question": "Layered frontend architecture (Domain / Services / UI) ka sabse bada benefit kya hai?",
+          "answer": "Maintainability, testability (pure domain tests without DOM), aur easy backend/storage replacement.",
+          "difficulty": "Intermediate"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m20-cp-ex1",
+          "title": "Immutable Task Toggle",
+          "difficulty": "Beginner",
+          "prompt": "`toggle(tasks, 1)` se task 1 `done` flip karke `'true | false'` print karo.",
+          "mode": "js",
+          "starterCode": "const tasks = [{ id: 1, done: false }, { id: 2, done: false }];\n// map immutably\n",
+          "expectedOutput": "true | false",
+          "hint": "`tasks.map(t => t.id === 1 ? { ...t, done: !t.done } : t)`",
+          "solutionCode": "const tasks = [{ id: 1, done: false }, { id: 2, done: false }];\nconst next = tasks.map((t) => (t.id === 1 ? { ...t, done: !t.done } : t));\nconsole.log(`${next[0].done} | ${tasks[0].done}`);",
+          "solutionExplanation": "Original `tasks` array stays untouched while `next` reflects the toggle.",
+          "points": 10
+        },
+        {
+          "id": "m20-cp-ex2",
+          "title": "Validate Non-Empty Title",
+          "difficulty": "Beginner",
+          "prompt": "`validateTitle('   ')` throw kare `'Required'` aur catch print kare `'Required'`.",
+          "mode": "js",
+          "starterCode": "function validateTitle(t) {\n  // check trimmed\n}\ntry { validateTitle('   '); } catch (e) { console.log(e.message); }\n",
+          "expectedOutput": "Required",
+          "hint": "`if (!t.trim()) throw new Error('Required');`",
+          "solutionCode": "function validateTitle(t) {\n  if (!t.trim()) throw new Error('Required');\n  return t.trim();\n}\ntry { validateTitle('   '); } catch (e) { console.log(e.message); }",
+          "solutionExplanation": "Boundary validation blocks whitespace-only garbage records.",
+          "points": 10
+        }
+      ],
+      "miniChallenge": {
+        "title": "Full Mini Board Summary",
+        "description": "Compute counts by status (`todo`, `done`) from 3 tasks: `'Todo: 2 | Done: 1'`.",
+        "requirements": ["Use pure `filter()` or `reduce()`"],
+        "mode": "js",
+        "starterCode": "const board = [{ s: 'todo' }, { s: 'done' }, { s: 'todo' }];\n// count statuses\n",
+        "expectedOutput": "Todo: 2 | Done: 1",
+        "solutionCode": "const board = [{ s: 'todo' }, { s: 'done' }, { s: 'todo' }];\nconst todo = board.filter((x) => x.s === 'todo').length;\nconst done = board.filter((x) => x.s === 'done').length;\nconsole.log(`Todo: ${todo} | Done: ${done}`);"
+      },
+      "whatCanYouBuildNow": "Complete, tested, secure, layered JavaScript applications from scratch! Congratulations on completing **M01–M20**!",
+      "nextLessonConnection": "Open **Projects Hub** and build **Live Project #16 (Debounced Search)** & **Live Project #19 (Task Dashboard)**!",
+      "quizzes": [
+        {
+          "id": "m20-cp-q1",
+          "question": "3-layer frontend architecture mein pure business logic kahan honi chahiye?",
+          "options": ["Domain / Core layer", "Inline HTML onclick", "CSS file", "Random globals"],
+          "correctIndex": 0,
+          "explanation": "Pure domain layer DOM/network se free hoti hai aur instant unit-testable hoti hai."
+        },
+        {
+          "id": "m20-cp-q2",
+          "question": "One-way data flow ka sahi cycle kaunsa hai?",
+          "options": ["Storage → CSS → Event", "UI Event → Pure State Update → Persist → Safe Render", "DOM → DB → HTML", "Alert → Reload"],
+          "correctIndex": 1,
+          "explanation": "Predictable unidirectional flow bugs ko trace karna easy banata hai."
+        },
+        {
+          "id": "m20-cp-q3",
+          "question": "Dynamic task lists render karne ka sabse safe tareeka kaunsa hai?",
+          "options": ["innerHTML += in loop", "eval()", "createElement + textContent + DocumentFragment", "document.write()"],
+          "correctIndex": 2,
+          "explanation": "XSS-safe rendering + single batched DOM commit."
+        }
+      ]
+    }
+  ]
+}

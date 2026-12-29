@@ -1,0 +1,34 @@
+.live-border {
+  border-color: rgba(45, 212, 191, 0.38);
+}
+
+.active-proj-card {
+  border-color: var(--jsa-primary-border);
+}
+
+.feat-chip {
+  background: var(--jsa-surface-alt);
+  color: var(--jsa-text-secondary);
+  border: 1px solid var(--jsa-border);
+  border-radius: 999px;
+  padding: 0.2rem 0.6rem;
+  font-weight: 600;
+}
+
+.status-live {
+  background: var(--jsa-teal-soft);
+  color: var(--jsa-teal);
+  border: 1px solid rgba(45, 212, 191, 0.32);
+  font-size: 0.69rem;
+}
+
+.status-plan {
+  background: var(--jsa-surface-alt);
+  color: var(--jsa-text-muted);
+  border: 1px solid var(--jsa-border-strong);
+  font-size: 0.69rem;
+}
+
+.tiny {
+  font-size: 0.74rem;
+}

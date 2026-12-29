@@ -1,17 +1,64 @@
 <div class="container-fluid px-2 px-lg-3 py-3">
+  <!-- Mobile/Tablet Offcanvas Curriculum Drawer (< 992px) -->
+  <div class="offcanvas offcanvas-start d-lg-none"
+       tabindex="-1"
+       id="csaCurriculumDrawer"
+       aria-labelledby="csaCurriculumDrawerLabel"
+       style="width: min(320px, 88vw); background: var(--csa-surface-subtle);">
+    <div class="offcanvas-header py-2 px-3 border-bottom" style="border-color: var(--csa-border) !important;">
+      <h2 class="offcanvas-title h6 fw-bold mb-0" id="csaCurriculumDrawerLabel">C# Curriculum</h2>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close curriculum menu"></button>
+    </div>
+    <div class="offcanvas-body p-2">
+      <app-academy-sidebar (collapseRequested)="closeMobileDrawer()" />
+    </div>
+  </div>
+
   <div class="row g-3">
-    <!-- LEFT SIDEBAR: Hierarchical W3Schools-style C# Navigation -->
+    <!-- LEFT SIDEBAR: Desktop Sticky Hierarchical C# Navigation (>= 992px) -->
     @if (!sidebarCollapsed()) {
-      <aside class="col-lg-3 col-xl-2 csa-sidebar-col"
+      <aside class="d-none d-lg-block col-lg-3 col-xl-2 csa-sidebar-col"
              style="position: sticky; top: calc(var(--csa-navbar-height) + 12px); height: calc(100vh - var(--csa-navbar-height) - 24px);">
         <app-academy-sidebar (collapseRequested)="sidebarCollapsed.set(true)" />
       </aside>
     }
 
     <!-- MAIN LESSON CONTENT -->
-    <section [class]="sidebarCollapsed() ? 'col-lg-9 col-xl-10' : 'col-lg-9 col-xl-7'">
+    <section [class]="sidebarCollapsed() ? 'col-12 col-lg-12 col-xl-9' : 'col-12 col-lg-9 col-xl-7'">
+      <!-- Mobile/Tablet Compact Toolbar (< 1200px) -->
+      <div class="d-flex flex-wrap align-items-center gap-2 mb-2 d-xl-none">
+        <button type="button"
+                class="btn btn-sm csa-btn-brand d-lg-none"
+                data-bs-toggle="offcanvas"
+                data-bs-target="#csaCurriculumDrawer"
+                aria-controls="csaCurriculumDrawer">
+          <i class="bi bi-list-nested me-1"></i> Curriculum
+        </button>
+        @if (lesson(); as l) {
+          <div class="dropdown">
+            <button type="button"
+                    class="btn btn-sm btn-outline-secondary dropdown-toggle"
+                    data-bs-toggle="dropdown"
+                    aria-expanded="false">
+              <i class="bi bi-list-ul me-1"></i> On This Page
+            </button>
+            <ul class="dropdown-menu shadow-sm" style="max-height: 60vh; overflow-y: auto;">
+              @for (item of tocItems(); track item.id) {
+                <li>
+                  <a class="dropdown-item small"
+                     [class.active]="activeSection() === item.id"
+                     [routerLink]="['/tutorials', l.slug]"
+                     [fragment]="item.id"
+                     (click)="scrollToSection(item.id, $event)">{{ item.label }}</a>
+                </li>
+              }
+            </ul>
+          </div>
+        }
+      </div>
+
       @if (sidebarCollapsed()) {
-        <button type="button" class="btn btn-sm btn-outline-secondary mb-2" (click)="sidebarCollapsed.set(false)">
+        <button type="button" class="btn btn-sm btn-outline-secondary mb-2 d-none d-lg-inline-flex align-items-center" (click)="sidebarCollapsed.set(false)">
           <i class="bi bi-layout-sidebar me-1"></i> Show Topics
         </button>
       }

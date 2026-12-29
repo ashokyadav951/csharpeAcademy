@@ -1,0 +1,531 @@
+{
+  "moduleCode": "M18",
+  "slug": "interview-mastery-polyfills",
+  "title": "Interview Mastery & Polyfills",
+  "track": "professional",
+  "confidenceMilestone": {
+    "title": "Senior JS Interview Problem Solving & Polyfills Mastered",
+    "understands": [
+      "Solving classic output-prediction puzzles (closures, `this`, coercion, Event Loop)",
+      "Debugging tricky production snippets (shallow copy, `forEach async`, floating point, mutation)",
+      "Writing spec-aware custom polyfills: `myMap`, `myFilter`, `myReduce`, `myBind`, and `myDebounce`",
+      "Framing clear architecture trade-off answers with concrete examples"
+    ],
+    "canBuild": "From-scratch utility polyfills and confident technical interview walkthroughs.",
+    "reusedConcepts": ["Arrays (M07)", "Closures (M08)", "this/bind (M09)", "Debounce (M16)"],
+    "nextChallenge": "Master modern npm, package.json, Vite & env secrets in M19!"
+  },
+  "lessons": [
+    {
+      "slug": "output-prediction-drills",
+      "moduleCode": "M18",
+      "moduleTitle": "Interview Mastery & Polyfills",
+      "orderIndex": 1,
+      "title": "Output-Prediction Interview Drills",
+      "summary": "Real technical interview classics: `var` vs `let` loop closure, `typeof null`, coercion quirks aur `this` binding!",
+      "durationMinutes": 12,
+      "difficulty": "Advanced",
+      "runtimeBadge": "ECMAScript",
+      "executionMode": "js",
+      "prerequisites": ["Closures (M08)", "this (M09)", "Event Loop (M14)"],
+      "diagramId": "closure-bubble",
+      "learningObjectives": [
+        "Explain the exact JS spec reason behind each output (no rote memorization!).",
+        "Trace `var` vs `let` inside loop timers cleanly.",
+        "Spot subtle `==` coercion and reference-equality traps."
+      ],
+      "realWorldProblem": "Interviews test deep fundamentals with 6-line snippets where rushing gives the wrong answer.",
+      "whatIsIt": "Curated diagnostic drills testing **scope, reference equality, coercion, hoisting, and `this`**.",
+      "whyWeNeedIt": "Sharpens mental execution so you spot real bugs while reading PRs — before code even runs!",
+      "realWorldUse": "Code reviews, technical interviews, and fast production debugging.",
+      "dailyLifeAnalogy": "Driving mock test on tricky intersections so real traffic feels effortless!",
+      "howItWorksInternally": "Always read in 3 passes: 1) Creation phase declarations, 2) Exact types/references, 3) Sync → Micro → Macro timing.",
+      "syntax": "// Always verify:\n// 1. Reference vs primitive equality\n// 2. Scope of var vs let\n// 3. Call-site `this`",
+      "basicExample": {
+        "title": "Reference Equality & Coercion Classics",
+        "description": "Dekho chaaron classic tricky expressions ka exact verified output!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "console.log('typeof null:', typeof null);\nconsole.log('[] === []:', [] === []);\nconsole.log('0.1 + 0.2 === 0.3:', 0.1 + 0.2 === 0.3);\nconsole.log('\"5\" - 2:', '5' - 2);\nconsole.log('\"5\" + 2:', '5' + 2);",
+        "expectedOutput": "typeof null: object\n[] === []: false\n0.1 + 0.2 === 0.3: false\n\"5\" - 2: 3\n\"5\" + 2: 52"
+      },
+      "realWorldExample": {
+        "title": "Classic var vs let Loop Timer Drill",
+        "description": "Same loop mein `var` shared binding deta hai (`3,3,3`), `let` har iteration ka fresh binding (`0,1,2`)!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "const v = [];\nconst l = [];\nfor (var i = 0; i < 3; i++) setTimeout(() => v.push(i), 0);\nfor (let j = 0; j < 3; j++) setTimeout(() => l.push(j), 0);\n\nsetTimeout(() => {\n  console.log('var:', v.join(','));\n  console.log('let:', l.join(','));\n}, 20);",
+        "expectedOutput": "var: 3,3,3\nlet: 0,1,2"
+      },
+      "stepByStepExecution": [
+        "`var i` single function-scoped slot holds `3` when timers run.",
+        "`let j` creates 3 distinct block-scoped slots (`0`, `1`, `2`)."
+      ],
+      "expectedOutput": "var: 3,3,3\nlet: 0,1,2",
+      "commonMistakes": [
+        {
+          "title": "Arrays ko `===` se compare karna",
+          "explanation": "Two separate array objects have different Heap addresses (`[] === []` is `false`).",
+          "wrongCode": "if (a === []) console.log('empty');",
+          "fixedCode": "if (a.length === 0) console.log('empty');"
+        }
+      ],
+      "bestPractices": [
+        "Explain *why* out loud during interviews — walk through memory & scope explicitly."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "`typeof null` `'object'` kyun return karta hai?",
+          "answer": "JS 1995 ke original implementation ka historical bug — backward compatibility ki wajah se kabhi change nahi hua.",
+          "difficulty": "Beginner"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m18-op-ex1",
+          "title": "Check Empty Array Safely",
+          "difficulty": "Beginner",
+          "prompt": "`isEmpty([])` true aur `isEmpty([1])` false print karo:\n`true | false`",
+          "mode": "js",
+          "starterCode": "const isEmpty = (a) => a === []; // BUG!\nconsole.log(`${isEmpty([])} | ${isEmpty([1])}`);\n",
+          "expectedOutput": "true | false",
+          "hint": "`Array.isArray(a) && a.length === 0`",
+          "solutionCode": "const isEmpty = (a) => Array.isArray(a) && a.length === 0;\nconsole.log(`${isEmpty([])} | ${isEmpty([1])}`);",
+          "solutionExplanation": "Array content length compare karo, Heap reference nahi.",
+          "points": 10
+        },
+        {
+          "id": "m18-op-ex2",
+          "title": "Compare Floating Point Safely",
+          "difficulty": "Intermediate",
+          "prompt": "`0.1 + 0.2` ko `0.3` se `Number.EPSILON` tolerance se compare karke `true` print karo.",
+          "mode": "js",
+          "starterCode": "console.log(0.1 + 0.2 === 0.3); // BUG!\n",
+          "expectedOutput": "true",
+          "hint": "`Math.abs(0.1 + 0.2 - 0.3) < Number.EPSILON`",
+          "solutionCode": "console.log(Math.abs(0.1 + 0.2 - 0.3) < Number.EPSILON);",
+          "solutionExplanation": "IEEE-754 binary floats need epsilon tolerance for equality checks.",
+          "points": 15
+        }
+      ],
+      "miniChallenge": {
+        "title": "Fix Coercion Bug",
+        "description": "`add('10', '5')` ko numeric `15` print karwao (not `'105'`).",
+        "requirements": ["Use explicit `Number()`"],
+        "mode": "js",
+        "starterCode": "const add = (a, b) => a + b;\nconsole.log(add('10', '5'));\n",
+        "expectedOutput": "15",
+        "solutionCode": "const add = (a, b) => Number(a) + Number(b);\nconsole.log(add('10', '5'));"
+      },
+      "whatCanYouBuildNow": "Sharp code-review radar for JS edge cases and confident interview traces.",
+      "nextLessonConnection": "Ab real PR bugs dhoondhte hain: **Bug Hunts & Nested Data Drills**!",
+      "quizzes": [
+        {
+          "id": "m18-op-q1",
+          "question": "`'5' + 2` aur `'5' - 2` ke results kya hain?",
+          "options": ["'52' aur 3", "7 aur 3", "'52' aur '3'", "NaN aur 3"],
+          "correctIndex": 0,
+          "explanation": "`+` string milte hi concatenate karta hai; `-` dono ko number mein coerce karta hai."
+        },
+        {
+          "id": "m18-op-q2",
+          "question": "`{} === {}` kya return karta hai?",
+          "options": ["true", "false", "undefined", "TypeError"],
+          "correctIndex": 1,
+          "explanation": "Har object literal alag Heap reference banata hai."
+        },
+        {
+          "id": "m18-op-q3",
+          "question": "Float math `0.1 + 0.2 === 0.3` `false` kyun hota hai?",
+          "options": ["JS bug", "Strict mode", "IEEE-754 binary floating-point rounding", "Missing semicolon"],
+          "correctIndex": 2,
+          "explanation": "Binary representation mein `0.1` aur `0.2` exact terminate nahi hote."
+        }
+      ]
+    },
+    {
+      "slug": "bug-hunts-and-nested-data-drills",
+      "moduleCode": "M18",
+      "moduleTitle": "Interview Mastery & Polyfills",
+      "orderIndex": 2,
+      "title": "Bug Hunts & Nested Data Transformation Drills",
+      "summary": "Real-world API JSON ko group, flatten, aggregate karo — aur shallow-copy mutation bugs pakdo!",
+      "durationMinutes": 13,
+      "difficulty": "Advanced",
+      "runtimeBadge": "ECMAScript",
+      "executionMode": "js",
+      "prerequisites": ["Arrays & Objects (M07)", "structuredClone (M07)"],
+      "diagramId": "array-pipeline",
+      "learningObjectives": [
+        "Flatten nested objects/arrays cleanly with `flatMap()` and `reduce()`.",
+        "Group records dynamically by key using `reduce()` (or `Object.groupBy`).",
+        "Eliminate nested shallow-copy mutation bugs using `structuredClone()`."
+      ],
+      "realWorldProblem": "Backend APIs nested structures bhejti hain (orders → items → tags) — interviews frequently ask you to group totals or find a sneaky mutation bug!",
+      "whatIsIt": "Practical data-wrangling drills mirroring real dashboards, reports, and bug-fix PRs.",
+      "whyWeNeedIt": "80% of real frontend/Node business logic is safely transforming JSON shapes.",
+      "realWorldUse": "Department salary rollups, invoice summaries, unique tag clouds, and state cloning.",
+      "dailyLifeAnalogy": "Warehouse sorting: ek mixed container (API JSON) se category-wise neat shelves (grouped totals) banana!",
+      "howItWorksInternally": "Using `{ ...obj }` copies **only level 1**. Nested arrays/objects still point to the exact same Heap address until deep-cloned via `structuredClone(obj)`!",
+      "syntax": "const totals = orders.reduce((acc, o) => {\n  acc[o.dept] = (acc[o.dept] ?? 0) + o.amount;\n  return acc;\n}, {});",
+      "basicExample": {
+        "title": "Group Department Salary Totals",
+        "description": "Single `reduce()` pass mein dynamic department totals calculate karo!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "const staff = [\n  { name: 'Asha', dept: 'Eng', sal: 80 },\n  { name: 'Dev', dept: 'QA', sal: 50 },\n  { name: 'Riya', dept: 'Eng', sal: 90 }\n];\n\nconst byDept = staff.reduce((acc, p) => {\n  acc[p.dept] = (acc[p.dept] ?? 0) + p.sal;\n  return acc;\n}, {});\n\nconsole.log('Eng:', byDept.Eng, '| QA:', byDept.QA);",
+        "expectedOutput": "Eng: 170 | QA: 50"
+      },
+      "realWorldExample": {
+        "title": "Catch & Fix Nested Shallow-Copy Mutation",
+        "description": "`structuredClone` nested `profile.tags` array ko completely independent rakhta hai!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "const orig = { user: 'Aman', profile: { tags: ['js'] } };\nconst deep = structuredClone(orig);\ndeep.profile.tags.push('ts');\n\nconsole.log('orig tags:', orig.profile.tags.join(','));\nconsole.log('deep tags:', deep.profile.tags.join(','));",
+        "expectedOutput": "orig tags: js\ndeep tags: js,ts"
+      },
+      "stepByStepExecution": [
+        "`structuredClone(orig)` creates independent nested `profile` and `tags` array.",
+        "Mutating `deep.profile.tags` leaves `orig.profile.tags` untouched (`'js'`)."
+      ],
+      "expectedOutput": "orig tags: js\ndeep tags: js,ts",
+      "commonMistakes": [
+        {
+          "title": "`{ ...orig }` ko deep clone samajhna",
+          "explanation": "Spread operator nested objects/arrays share karta hai — `structuredClone` use karo!",
+          "wrongCode": "const copy = { ...orig }; copy.profile.tags.push('x');",
+          "fixedCode": "const copy = structuredClone(orig);"
+        }
+      ],
+      "bestPractices": [
+        "Prefer `flatMap()` when mapping and flattening one level together.",
+        "Use `structuredClone()` for deep copies of plain data."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "`structuredClone()` `JSON.parse(JSON.stringify())` se kyun better hai?",
+          "answer": "`Date`, `Map`, `Set`, `RegExp`, aur circular references ko preserve karta hai (`JSON` stringify unhe tod/drop deta hai).",
+          "difficulty": "Intermediate"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m18-bh-ex1",
+          "title": "Flatten & Dedupe Tags",
+          "difficulty": "Intermediate",
+          "prompt": "All posts ke unique tags sorted print karo:\n`css,dom,js`",
+          "mode": "js",
+          "starterCode": "const posts = [{ tags: ['js', 'css'] }, { tags: ['dom', 'js'] }];\n// flatMap + Set + sort\n",
+          "expectedOutput": "css,dom,js",
+          "hint": "`[...new Set(posts.flatMap(p => p.tags))].sort().join(',')`",
+          "solutionCode": "const posts = [{ tags: ['js', 'css'] }, { tags: ['dom', 'js'] }];\nconsole.log([...new Set(posts.flatMap((p) => p.tags))].sort().join(','));",
+          "solutionExplanation": "`flatMap` ek pass mein collect & flatten karta hai; `Set` duplicates hata deta hai.",
+          "points": 15
+        },
+        {
+          "id": "m18-bh-ex2",
+          "title": "Fix Nested Clone Bug",
+          "difficulty": "Beginner",
+          "prompt": "`orig.meta.score` `10` hi rahe jab `copy.meta.score = 99` ho. Print:\n`10 | 99`",
+          "mode": "js",
+          "starterCode": "const orig = { meta: { score: 10 } };\nconst copy = { ...orig }; // BUG!\ncopy.meta.score = 99;\nconsole.log(`${orig.meta.score} | ${copy.meta.score}`);\n",
+          "expectedOutput": "10 | 99",
+          "hint": "`const copy = structuredClone(orig);`",
+          "solutionCode": "const orig = { meta: { score: 10 } };\nconst copy = structuredClone(orig);\ncopy.meta.score = 99;\nconsole.log(`${orig.meta.score} | ${copy.meta.score}`);",
+          "solutionExplanation": "Deep clone nested reference share nahi karta.",
+          "points": 10
+        }
+      ],
+      "miniChallenge": {
+        "title": "Count Frequency Map",
+        "description": "`['a', 'b', 'a', 'c', 'a']` mein `'a'` count print karo: `a: 3`.",
+        "requirements": ["Use `reduce()`"],
+        "mode": "js",
+        "starterCode": "const arr = ['a', 'b', 'a', 'c', 'a'];\n// build frequency object\n",
+        "expectedOutput": "a: 3",
+        "solutionCode": "const arr = ['a', 'b', 'a', 'c', 'a'];\nconst freq = arr.reduce((m, x) => { m[x] = (m[x] ?? 0) + 1; return m; }, {});\nconsole.log('a:', freq.a);"
+      },
+      "whatCanYouBuildNow": "Clean aggregation pipelines and leak/mutation-free nested state handlers.",
+      "nextLessonConnection": "Ab sabse famous senior interview round: **Custom Polyfills (`myMap`, `myFilter`, `myReduce`, `myBind`)**!",
+      "quizzes": [
+        {
+          "id": "m18-bh-q1",
+          "question": "`{ ...obj }` kitne levels tak copy karta hai?",
+          "options": ["Sirf 1 level (shallow copy)", "2 levels", "All levels (deep)", "0 levels"],
+          "correctIndex": 0,
+          "explanation": "Nested objects/arrays ka reference copy hota hai, value clone nahi."
+        },
+        {
+          "id": "m18-bh-q2",
+          "question": "Map + single-level flatten ek saath kaunsa method karta hai?",
+          "options": ["forEach()", "flatMap()", "join()", "find()"],
+          "correctIndex": 1,
+          "explanation": "`flatMap()` map karke automatically 1 level flatten karta hai."
+        },
+        {
+          "id": "m18-bh-q3",
+          "question": "Modern built-in deep clone API jo `Date`/`Map`/`Set` support karta hai?",
+          "options": ["Object.assign", "JSON.stringify", "structuredClone", "Array.from"],
+          "correctIndex": 2,
+          "explanation": "`structuredClone()` standard built-in deep clone algorithm hai."
+        }
+      ]
+    },
+    {
+      "slug": "custom-polyfills-map-bind-debounce",
+      "moduleCode": "M18",
+      "moduleTitle": "Interview Mastery & Polyfills",
+      "orderIndex": 3,
+      "title": "Custom Polyfills: myMap, myReduce, myBind & myDebounce",
+      "summary": "Core JS APIs ko khud scratch se likho — contract, `this` binding, edge cases aur clean prototype-free implementation!",
+      "durationMinutes": 15,
+      "difficulty": "Advanced",
+      "runtimeBadge": "ECMAScript",
+      "executionMode": "js",
+      "prerequisites": ["Arrays (M07)", "call/apply/bind (M09)", "Debounce (M16)"],
+      "diagramId": "polyfill-pattern",
+      "learningObjectives": [
+        "Implement `myMap`, `myFilter`, and `myReduce` passing `(item, index, arr)`.",
+        "Implement `myBind(ctx, ...presetArgs)` supporting partial arguments.",
+        "Implement `myDebounce(fn, delay)` preserving `this` and args."
+      ],
+      "realWorldProblem": "Top frontend interviews ask you to write `myMap`, `myBind`, or `myDebounce` live to verify you genuinely understand JS internals!",
+      "whatIsIt": "A **Polyfill** implements a standard JavaScript feature using simpler core primitives while honoring its exact contract and edge cases.",
+      "whyWeNeedIt": "Writing polyfills cements deep mastery of `this`, closures, callbacks, and higher-order functions.",
+      "realWorldUse": "Supporting older browsers, authoring utility libraries, and acing senior frontend coding rounds.",
+      "dailyLifeAnalogy": "Car mechanic jo sirf drive nahi karta, engine khol kar **gearbox samajhta** hai — polyfill likhna wahi level ki clarity deta hai!",
+      "howItWorksInternally": "Check the 3 contract pillars: 1) Argument order `(val, idx, arr)`, 2) `this` binding via `.apply()` / `.call()`, 3) Empty/sparse/missing-initialValue edge cases.",
+      "syntax": "function myMap(arr, cb) {\n  const out = [];\n  for (let i = 0; i < arr.length; i++) out.push(cb(arr[i], i, arr));\n  return out;\n}",
+      "basicExample": {
+        "title": "myMap, myFilter & myReduce From Scratch",
+        "description": "Notice karo native Array methods ki tarah exact `(el, idx, arr)` pass hota hai!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "function myMap(arr, cb) {\n  const out = [];\n  for (let i = 0; i < arr.length; i++) out.push(cb(arr[i], i, arr));\n  return out;\n}\nfunction myReduce(arr, cb, init) {\n  let hasInit = arguments.length >= 3;\n  let acc = hasInit ? init : arr[0];\n  for (let i = hasInit ? 0 : 1; i < arr.length; i++) acc = cb(acc, arr[i], i, arr);\n  return acc;\n}\n\nconsole.log('myMap:', myMap([1, 2, 3], (x) => x * 10).join(','));\nconsole.log('myReduce:', myReduce([1, 2, 3, 4], (a, b) => a + b, 0));",
+        "expectedOutput": "myMap: 10,20,30\nmyReduce: 10"
+      },
+      "realWorldExample": {
+        "title": "myBind Supporting Preset & Runtime Arguments",
+        "description": "Partial application ke saath `this` context cleanly bind karo!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "function myBind(fn, ctx, ...presetArgs) {\n  return function (...callArgs) {\n    return fn.apply(ctx, [...presetArgs, ...callArgs]);\n  };\n}\n\nfunction greet(prefix, punct) {\n  return `${prefix} ${this.name}${punct}`;\n}\nconst bound = myBind(greet, { name: 'Riya' }, 'Hello');\nconsole.log(bound('!'));",
+        "expectedOutput": "Hello Riya!"
+      },
+      "stepByStepExecution": [
+        "`myBind` saves `fn`, `ctx`, and `['Hello']` in closure.",
+        "Calling `bound('!')` merges preset + call args → `['Hello', '!']`.",
+        "`fn.apply(ctx, args)` executes with `this = { name: 'Riya' }`."
+      ],
+      "expectedOutput": "Hello Riya!",
+      "commonMistakes": [
+        {
+          "title": "`myReduce` mein `if (init)` falsy check bug (`init = 0` fail!)",
+          "explanation": "`0` falsy hai! Always check `arguments.length >= 3` or explicit `hasInit` flag.",
+          "wrongCode": "let acc = init ? init : arr[0]; // breaks on init=0!",
+          "fixedCode": "const hasInit = arguments.length >= 3;"
+        }
+      ],
+      "bestPractices": [
+        "Guard built-in prototype additions with `if (!Array.prototype.myFn)` (and prefer standalone helpers in app code!)."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "`myBind` mein preset arguments aur call-time arguments kaise merge karte hain?",
+          "answer": "Rest parameters (`...presetArgs` aur `...callArgs`) ko `[...presetArgs, ...callArgs]` karke `fn.apply(ctx, ...)` se pass karte hain.",
+          "difficulty": "Intermediate"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m18-pl-ex1",
+          "title": "Write myFilter Helper",
+          "difficulty": "Intermediate",
+          "prompt": "`myFilter([1,2,3,4], n => n > 2)` se `'3,4'` print karo.",
+          "mode": "js",
+          "starterCode": "function myFilter(arr, cb) {\n  // implement\n}\nconsole.log(myFilter([1, 2, 3, 4], (n) => n > 2).join(','));\n",
+          "expectedOutput": "3,4",
+          "hint": "`if (cb(arr[i], i, arr)) out.push(arr[i]);`",
+          "solutionCode": "function myFilter(arr, cb) {\n  const out = [];\n  for (let i = 0; i < arr.length; i++) if (cb(arr[i], i, arr)) out.push(arr[i]);\n  return out;\n}\nconsole.log(myFilter([1, 2, 3, 4], (n) => n > 2).join(','));",
+          "solutionExplanation": "Returns new array keeping only elements where `cb` is truthy.",
+          "points": 15
+        },
+        {
+          "id": "m18-pl-ex2",
+          "title": "Write myOnce Wrapper",
+          "difficulty": "Intermediate",
+          "prompt": "`once(fn)` sirf pehli baar execute ho aur uska cached result return kare. Print:\n`init | init`",
+          "mode": "js",
+          "starterCode": "function once(fn) {\n  let done = false, res;\n  return (...args) => {\n    // implement\n  };\n}\nconst init = once(() => 'init');\nconsole.log(`${init()} | ${init()}`);\n",
+          "expectedOutput": "init | init",
+          "hint": "`if (!done) { done = true; res = fn(...args); } return res;`",
+          "solutionCode": "function once(fn) {\n  let done = false, res;\n  return (...args) => {\n    if (!done) { done = true; res = fn(...args); }\n    return res;\n  };\n}\nconst init = once(() => 'init');\nconsole.log(`${init()} | ${init()}`);",
+          "solutionExplanation": "Closure tracks `done` flag and caches initial return value.",
+          "points": 20
+        }
+      ],
+      "miniChallenge": {
+        "title": "Custom myEvery Check",
+        "description": "`myEvery([2, 4, 6], n => n % 2 === 0)` se `true` aur `[2, 3]` se `false` print karo: `true | false`.",
+        "requirements": ["Short-circuit immediately on first `false`"],
+        "mode": "js",
+        "starterCode": "function myEvery(arr, cb) {\n  // return false immediately on failure\n}\nconsole.log(`${myEvery([2, 4, 6], n => n % 2 === 0)} | ${myEvery([2, 3], n => n % 2 === 0)}`);\n",
+        "expectedOutput": "true | false",
+        "solutionCode": "function myEvery(arr, cb) {\n  for (let i = 0; i < arr.length; i++) if (!cb(arr[i], i, arr)) return false;\n  return true;\n}\nconsole.log(`${myEvery([2, 4, 6], n => n % 2 === 0)} | ${myEvery([2, 3], n => n % 2 === 0)}`);"
+      },
+      "whatCanYouBuildNow": "Spec-accurate custom utilities (`myMap`, `myFilter`, `myReduce`, `myBind`, `once`).",
+      "nextLessonConnection": "Ab final interview layer: **Architecture & Trade-Off Q&A**!",
+      "quizzes": [
+        {
+          "id": "m18-pl-q1",
+          "question": "`myReduce` mein `if (init)` check kyun buggy hota hai?",
+          "options": ["Always true", "Always throws", "Falsy initial values jaise `0`, `''`, `false` ignore ho jate hain", "Slow hota hai"],
+          "correctIndex": 2,
+          "explanation": "`arguments.length >= 3` check karna safe hai kyunki `0` aur `''` valid initial values hain."
+        },
+        {
+          "id": "m18-pl-q2",
+          "question": "`myBind` returned function ke andar original function ko kis method se call karte hain?",
+          "options": ["fn.call()", "fn.bind()", "new fn()", "fn.apply(ctx, combinedArgs)"],
+          "correctIndex": 3,
+          "explanation": "`apply()` combined arguments array ko exact `ctx` ke saath invoke karta hai."
+        },
+        {
+          "id": "m18-pl-q3",
+          "question": "Native feature available ho to polyfill lagane se pehle kya check karte hain?",
+          "options": ["Feature detection (`if (!Array.prototype.fn)`)", "Browser name regex", "Window width", "Nothing"],
+          "correctIndex": 0,
+          "explanation": "Feature detection native optimized engine methods ko overwrite hone se bachata hai."
+        }
+      ]
+    },
+    {
+      "slug": "architecture-tradeoff-qa",
+      "moduleCode": "M18",
+      "moduleTitle": "Interview Mastery & Polyfills",
+      "orderIndex": 4,
+      "title": "Architecture & Senior Trade-Off Q&A",
+      "summary": "High-impact system design questions structured clearly: Problem → Options → Trade-off → Final Choice!",
+      "durationMinutes": 11,
+      "difficulty": "Advanced",
+      "runtimeBadge": "ECMAScript",
+      "executionMode": "js",
+      "prerequisites": ["Clean Architecture (M17)", "Performance (M16)"],
+      "diagramId": "security-layers",
+      "learningObjectives": [
+        "Compare `localStorage` vs `HttpOnly Cookies` vs `IndexedDB` clearly.",
+        "Compare `Debounce` vs `Throttle` vs `AbortController` in search UX.",
+        "Explain client-side pagination vs server-side pagination trade-offs."
+      ],
+      "realWorldProblem": "Senior interviews rarely have a single 'right' answer — they evaluate how clearly you weigh trade-offs!",
+      "whatIsIt": "Structured framework for answering frontend architecture questions concisely with measurable reasons.",
+      "whyWeNeedIt": "Helps you make pragmatic engineering decisions instead of blindly following hype.",
+      "realWorldUse": "Tech design reviews, PR discussions, and senior/lead engineering interviews.",
+      "dailyLifeAnalogy": "Architect deciding concrete vs steel — choice depends on height, cost, soil, and load (never 'always steel'!).",
+      "howItWorksInternally": "Strong answer template: **Context → 2 Options → Key Trade-off → Recommendation + Edge Case**.",
+      "syntax": "// Pagination Rule of Thumb:\n// < 500 small static rows -> client-side filter/page\n// 10,000+ rows -> server-side pagination + debounce + AbortController",
+      "basicExample": {
+        "title": "Pure Client-Side Pagination Helper",
+        "description": "Small datasets ke liye zero-network instant pagination math!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "function paginate(items, page, size) {\n  const totalPages = Math.max(1, Math.ceil(items.length / size));\n  const safePage = Math.min(Math.max(1, page), totalPages);\n  const start = (safePage - 1) * size;\n  return {\n    page: safePage,\n    totalPages,\n    items: items.slice(start, start + size)\n  };\n}\n\nconst res = paginate(['A', 'B', 'C', 'D', 'E'], 2, 2);\nconsole.log(`Page ${res.page}/${res.totalPages}: ${res.items.join(', ')}`);",
+        "expectedOutput": "Page 2/3: C, D"
+      },
+      "realWorldExample": {
+        "title": "Decision Matrix Helper (Storage Selector)",
+        "description": "Use case ke mutabik exact browser storage choice return karo!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "function pickStorage({ isSecret, largeBinary, tabOnly }) {\n  if (isSecret) return 'HttpOnly Secure Cookie';\n  if (largeBinary) return 'IndexedDB';\n  if (tabOnly) return 'sessionStorage';\n  return 'localStorage';\n}\n\nconsole.log(pickStorage({ isSecret: true }));\nconsole.log(pickStorage({ largeBinary: true }));\nconsole.log(pickStorage({ tabOnly: false }));",
+        "expectedOutput": "HttpOnly Secure Cookie\nIndexedDB\nlocalStorage"
+      },
+      "stepByStepExecution": [
+        "Secret tokens always route to `HttpOnly Secure Cookie`.",
+        "Large structured/offline binary data routes to `IndexedDB`.",
+        "Simple UI prefs default to `localStorage`."
+      ],
+      "expectedOutput": "HttpOnly Secure Cookie\nIndexedDB\nlocalStorage",
+      "commonMistakes": [
+        {
+          "title": "Giving absolute 'X is always better than Y' answers",
+          "explanation": "Every engineering tool trades off simplicity, memory, security, and latency.",
+          "wrongCode": "// 'Always use microservices / always use localStorage'",
+          "fixedCode": "// 'Depends on data sensitivity, size, and persistence lifetime.'"
+        }
+      ],
+      "bestPractices": [
+        "Always mention security, performance, and maintainability trade-offs explicitly."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "Search autocomplete ko bulletproof kaise banayein?",
+          "answer": "Combine **Debounce** (300ms, reduce requests) + **`AbortController`** (cancel stale calls) + **min-length check** (`q.length >= 2`) + **caching**.",
+          "difficulty": "Advanced"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m18-qa-ex1",
+          "title": "Calculate Total Pages",
+          "difficulty": "Beginner",
+          "prompt": "`23` items with page size `10` → total pages `3` print karo.",
+          "mode": "js",
+          "starterCode": "const pages = (total, size) => 0;\nconsole.log(pages(23, 10));\n",
+          "expectedOutput": "3",
+          "hint": "`Math.ceil(total / size)`",
+          "solutionCode": "const pages = (total, size) => Math.ceil(total / size);\nconsole.log(pages(23, 10));",
+          "solutionExplanation": "`Math.ceil(2.3)` rounds up to `3` pages so remaining 3 items show.",
+          "points": 10
+        },
+        {
+          "id": "m18-qa-ex2",
+          "title": "Choose Search Resilience Pair",
+          "difficulty": "Beginner",
+          "prompt": "Stale search race conditions rokne ke liye best combo print karo:\n`Debounce + AbortController`",
+          "mode": "js",
+          "starterCode": "// Print combo\n",
+          "expectedOutput": "Debounce + AbortController",
+          "hint": "Request spam rokna + outdated responses cancel karna.",
+          "solutionCode": "console.log('Debounce + AbortController');",
+          "solutionExplanation": "Debounce cuts request count while `AbortController` cancels in-flight stale calls.",
+          "points": 10
+        }
+      ],
+      "miniChallenge": {
+        "title": "Clamp Page Number",
+        "description": "`clampPage(99, 5)` returns `5`, `clampPage(0, 5)` returns `1`. Print `5 | 1`.",
+        "requirements": ["Use `Math.min`/`Math.max`"],
+        "mode": "js",
+        "starterCode": "const clampPage = (p, max) => p;\nconsole.log(`${clampPage(99, 5)} | ${clampPage(0, 5)}`);\n",
+        "expectedOutput": "5 | 1",
+        "solutionCode": "const clampPage = (p, max) => Math.min(Math.max(1, p), max);\nconsole.log(`${clampPage(99, 5)} | ${clampPage(0, 5)}`);"
+      },
+      "whatCanYouBuildNow": "Clear, trade-off-driven architecture proposals and resilient frontend data helpers.",
+      "nextLessonConnection": "Ab M19 mein professional workflow dekhte hain: **npm, package.json, Vite & Environment Secrets**!",
+      "quizzes": [
+        {
+          "id": "m18-qa-q1",
+          "question": "100MB offline structured data store karne ke liye browser mein kaunsa option best hai?",
+          "options": ["localStorage", "IndexedDB", "document.cookie", "sessionStorage"],
+          "correctIndex": 1,
+          "explanation": "Web Storage ~5MB limited hota hai; `IndexedDB` large structured/binary storage support karta hai."
+        },
+        {
+          "id": "m18-qa-q2",
+          "question": "100,000 database rows ke table ke liye kaunsi pagination use karni chahiye?",
+          "options": ["Client-side only", "No pagination", "Server-side pagination", "Hidden DOM rows"],
+          "correctIndex": 2,
+          "explanation": "Poora 100k dataset browser bhejne se network aur RAM dono overwhelm ho jate hain."
+        },
+        {
+          "id": "m18-qa-q3",
+          "question": "Debounce aur AbortController saath use karne se kya solve hota hai?",
+          "options": ["CSS layout", "DB indexing", "Password hashing", "API spam + out-of-order stale response races"],
+          "correctIndex": 3,
+          "explanation": "Dono milkar fast, accurate aur resource-friendly search UX dete hain."
+        }
+      ]
+    }
+  ]
+}

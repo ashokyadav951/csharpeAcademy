@@ -1,0 +1,208 @@
+{
+  "moduleCode": "M05",
+  "slug": "functions-scope-hoisting",
+  "title": "Functions, Scope & Hoisting",
+  "track": "beginner",
+  "lessons": [
+    {
+      "slug": "function-declaration-expression-arrow",
+      "moduleCode": "M05",
+      "moduleTitle": "Functions, Scope & Hoisting",
+      "orderIndex": 1,
+      "title": "Functions: Declaration, Expression & Arrow (ES6)",
+      "summary": "ZIP 12_function.js: Teen tareeke function likhne ke aur modern arrow functions ka clean implicit return.",
+      "durationMinutes": 11,
+      "difficulty": "Beginner",
+      "runtimeBadge": "ECMAScript",
+      "executionMode": "js",
+      "prerequisites": ["M04: Loops"],
+      "whatIsIt": "Function reusable logic ka **named machine** hota hai. JS mein 3 styles:\n1. **Function Declaration:** `function add(a, b) { return a + b; }` (hoisted!)\n2. **Function Expression:** `const add = function(a, b) { return a + b; };`\n3. **Arrow Function (ES6):** `const add = (a, b) => a + b;` (short + lexical `this`!)",
+      "whyWeNeedIt": "Same GST calculation 10 jagah copy karne ke bajay ek function banao aur har jagah call karo (**DRY — Don't Repeat Yourself**).",
+      "realWorldUse": "Array callbacks (`prices.map(p => p * 1.18)`), event handlers, helper calculators.",
+      "dailyLifeAnalogy": "Mixer grinder — ingredients (parameters) daalo, button dabao (call), juice (return value) lo!",
+      "howItWorksInternally": "Arrow functions ka apna `this` binding nahi hota (outer scope se inherit karte hain), aur single expression body automatically value return karti hai.",
+      "syntax": "function greet(name) { return `Hi ${name}`; }\nconst greet2 = function(name) { return `Hi ${name}`; };\nconst greet3 = name => `Hi ${name}`;",
+      "basicExample": {
+        "title": "3 Function Styles Compared",
+        "description": "Teeno styles se greeting print karo!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "function declGreet(name) {\n  return `Declaration: Hello, ${name}!`;\n}\nconst exprGreet = function(name) {\n  return `Expression: Hello, ${name}!`;\n};\nconst arrowGreet = name => `Arrow: Hello, ${name}!`;\n\nconsole.log(declGreet('Mohit'));\nconsole.log(exprGreet('Riya'));\nconsole.log(arrowGreet('Kabir'));",
+        "expectedOutput": "Declaration: Hello, Mohit!\nExpression: Hello, Riya!\nArrow: Hello, Kabir!"
+      },
+      "realWorldExample": {
+        "title": "Arrow Helper for Discount Calculation",
+        "description": "Concise pure function jo final price calculate kare.",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "const applyDiscount = (price, pct) => price - (price * pct) / 100;\nconsole.log('Phone:', applyDiscount(20000, 10));\nconsole.log('Headphones:', applyDiscount(2000, 25));",
+        "expectedOutput": "Phone: 18000\nHeadphones: 1500"
+      },
+      "stepByStepExecution": ["`applyDiscount(20000, 10)` → `20000 - 2000 = 18000`.", "`applyDiscount(2000, 25)` → `2000 - 500 = 1500`."],
+      "expectedOutput": "Phone: 18000\nHeadphones: 1500",
+      "commonMistakes": [{ "title": "Curly braces `{}` lagake `return` bhoolna", "explanation": "Arrow function mein `{}` lagane par implicit return band ho jata hai!", "wrongCode": "const double = x => { x * 2 }; // undefined!", "fixedCode": "const double = x => x * 2;" }],
+      "bestPractices": ["Simple callbacks ke liye arrow functions use karo.", "Top-level reusable helpers ko descriptive verb names do (`calculateTotal`, `formatDate`)."],
+      "interviewQuestions": [{ "question": "Arrow function aur regular function mein 2 key differences?", "answer": "1) Arrow function ka apna `this` nahi hota. 2) Arrow function `arguments` object nahi rakhta aur constructor (`new`) nahi ban sakta.", "difficulty": "Intermediate" }],
+      "exercises": [
+        { "id": "m05-l1-ex1", "title": "Square Arrow Function", "difficulty": "Beginner", "prompt": "`const square = n => ...;` banao aur `square(6)` print karo: `36`", "mode": "js", "starterCode": "const square = n => n;\nconsole.log(square(6));\n", "expectedOutput": "36", "hint": "`const square = n => n * n;`", "solutionCode": "const square = n => n * n;\nconsole.log(square(6));", "points": 10 },
+        { "id": "m05-l1-ex2", "title": "Fix Missing Return", "difficulty": "Beginner", "prompt": "`add(4, 9)` ko `13` return karwao.", "mode": "js", "starterCode": "const add = (a, b) => { a + b; };\nconsole.log(add(4, 9));\n", "expectedOutput": "13", "hint": "`return a + b;` ya `{}` hata do.", "solutionCode": "const add = (a, b) => a + b;\nconsole.log(add(4, 9));", "points": 10 }
+      ],
+      "miniChallenge": { "title": "BMI Category Helper", "description": "Pure arrow function `getStatus(age)` jo `'Adult'`/`'Minor'` return kare.", "requirements": ["Print `16: Minor`", "Print `22: Adult`"], "mode": "js", "starterCode": "const getStatus = age => '';\n", "expectedOutput": "16: Minor\n22: Adult", "solutionCode": "const getStatus = age => (age >= 18 ? 'Adult' : 'Minor');\nconsole.log('16:', getStatus(16));\nconsole.log('22:', getStatus(22));" },
+      "quizzes": [
+        { "id": "m05-l1-q1", "question": "`const fn = x => { x * 2 }; fn(5)` kya return karta hai?", "options": ["10", "undefined", "5", "Error"], "correctIndex": 1, "explanation": "Curly braces ke saath explicit `return` likhna zaroori hai." },
+        { "id": "m05-l1-q2", "question": "Kaunsa function style call hone se pehle hoisted hota hai?", "options": ["Arrow function", "Function expression", "Function declaration", "Koi nahi"], "correctIndex": 2, "explanation": "Sirf function declarations poori body ke saath hoist hoti hain." },
+        { "id": "m05-l1-q3", "question": "Arrow function ka `this` kahan se aata hai?", "options": ["window always", "Outer lexical scope se", "Caller object", "null"], "correctIndex": 1, "explanation": "Arrow functions lexical `this` inherit karte hain." }
+      ]
+    },
+    {
+      "slug": "parameters-default-and-rest",
+      "moduleCode": "M05",
+      "moduleTitle": "Functions, Scope & Hoisting",
+      "orderIndex": 2,
+      "title": "Default Parameters & Rest Parameters (...args)",
+      "summary": "NEW modern ES6 lesson: Optional arguments ko crash-proof default values do aur unlimited args ko array mein collect karo.",
+      "durationMinutes": 9,
+      "difficulty": "Beginner",
+      "runtimeBadge": "ECMAScript",
+      "executionMode": "js",
+      "prerequisites": ["Functions"],
+      "whatIsIt": "- **Default Parameters:** `function greet(name = 'Guest')` — jab argument missing ya `undefined` ho.\n- **Rest Parameters (`...nums`):** Baaki sabhi extra arguments ko ek real **Array** mein bundle karta hai.",
+      "whyWeNeedIt": "Bina default params ke missing argument `undefined` dekar `NaN` ya broken greetings banata hai. Rest params `sum(1, 2, 3, 4)` jaise flexible functions banate hain.",
+      "realWorldUse": "Pagination helper `fetchUsers(page = 1, limit = 10)` aur cart sum `addPrices(...prices)`.",
+      "dailyLifeAnalogy": "Default = coffee shop mein agar size na batao to **'Medium'** serve karna. Rest = shopping bag jo jitne items do sab ikattha kar le!",
+      "howItWorksInternally": "Default param **sirf `undefined`** par trigger hota hai (`null` par nahi!). Rest parameter hamesha parameter list ke **end** mein aata hai.",
+      "syntax": "function greet(name = 'Guest') { return `Hi ${name}`; }\nfunction sum(...nums) { return nums.reduce((a, b) => a + b, 0); }",
+      "basicExample": {
+        "title": "Default & Rest Parameters Demo",
+        "description": "Missing arg default leta hai; rest unlimited args sum karta hai.",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "function greet(name = 'Guest') {\n  return `Welcome, ${name}!`;\n}\nconsole.log(greet());\nconsole.log(greet('Neha'));\n\nfunction sumAll(...nums) {\n  return nums.reduce((a, b) => a + b, 0);\n}\nconsole.log('Sum 3:', sumAll(10, 20, 30));\nconsole.log('Sum 5:', sumAll(1, 2, 3, 4, 5));",
+        "expectedOutput": "Welcome, Guest!\nWelcome, Neha!\nSum 3: 60\nSum 5: 15"
+      },
+      "realWorldExample": {
+        "title": "Flexible Invoice Adder",
+        "description": "Customer label + kitne bhi item prices pass karo.",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "function createBill(customer = 'Walk-in', ...prices) {\n  const total = prices.reduce((a, b) => a + b, 0);\n  console.log(`${customer}: Rs.${total}`);\n}\ncreateBill('Aman', 200, 350, 150);\ncreateBill(undefined, 100, 50);",
+        "expectedOutput": "Aman: Rs.700\nWalk-in: Rs.150"
+      },
+      "stepByStepExecution": ["First call: `customer = 'Aman'`, `prices = [200, 350, 150]` → `700`.", "Second call: `undefined` triggers default `'Walk-in'`, `prices = [100, 50]` → `150`."],
+      "expectedOutput": "Aman: Rs.700\nWalk-in: Rs.150",
+      "commonMistakes": [{ "title": "Rest parameter ko beech mein rakhna", "explanation": "Rest parameter hamesha last parameter hona chahiye!", "wrongCode": "function f(...a, b) {} // SyntaxError!", "fixedCode": "function f(b, ...a) {}" }],
+      "bestPractices": ["Options objects ya default params use karke clean APIs banao.", "Arrow functions mein `arguments` ke bajay rest `...args` use karo."],
+      "interviewQuestions": [{ "question": "`function f(a = 5){}` mein `f(null)` pass karein to `a` kya hoga?", "answer": "`null` — default param sirf `undefined` par apply hota hai!", "difficulty": "Intermediate" }],
+      "exercises": [
+        { "id": "m05-l2-ex1", "title": "Default Tax Rate", "difficulty": "Beginner", "prompt": "`calcTax(amount, rate = 10)` banao aur `calcTax(200)` print karo: `20`", "mode": "js", "starterCode": "function calcTax(amount, rate) {\n  return (amount * rate) / 100;\n}\nconsole.log(calcTax(200));\n", "expectedOutput": "20", "hint": "`rate = 10`", "solutionCode": "function calcTax(amount, rate = 10) {\n  return (amount * rate) / 100;\n}\nconsole.log(calcTax(200));", "points": 10 },
+        { "id": "m05-l2-ex2", "title": "Count Passed Arguments", "difficulty": "Beginner", "prompt": "`countArgs(...items)` banao aur `countArgs('a', 'b', 'c')` print karo: `3`", "mode": "js", "starterCode": "function countArgs(...items) {\n}\nconsole.log(countArgs('a', 'b', 'c'));\n", "expectedOutput": "3", "hint": "`return items.length;`", "solutionCode": "function countArgs(...items) {\n  return items.length;\n}\nconsole.log(countArgs('a', 'b', 'c'));", "points": 10 }
+      ],
+      "miniChallenge": { "title": "Max Finder", "description": "`findMax(...nums)` using `Math.max(...nums)`.", "requirements": ["Print `Max: 42` for `(10, 42, 7, 19)`"], "mode": "js", "starterCode": "// Write findMax\n", "expectedOutput": "Max: 42", "solutionCode": "const findMax = (...nums) => Math.max(...nums);\nconsole.log('Max:', findMax(10, 42, 7, 19));" },
+      "quizzes": [
+        { "id": "m05-l2-q1", "question": "Rest parameter kis type ka hota hai?", "options": ["Object", "Real Array", "String", "Set"], "correctIndex": 1, "explanation": "Rest `...args` real Array hota hai (supports `.map()`, `.reduce()`, etc.)." },
+        { "id": "m05-l2-q2", "question": "Default param kis input par trigger hota hai?", "options": ["null", "0", "undefined", "''"], "correctIndex": 2, "explanation": "Sirf missing ya explicit `undefined` par." },
+        { "id": "m05-l2-q3", "question": "Rest parameter list mein kahan aana chahiye?", "options": ["Start mein", "Middle mein", "Sirf end (last) mein", "Kahin bhi"], "correctIndex": 2, "explanation": "Rest parameter must be the last parameter." }
+      ]
+    },
+    {
+      "slug": "scope-chain-global-local-block",
+      "moduleCode": "M05",
+      "moduleTitle": "Functions, Scope & Hoisting",
+      "orderIndex": 3,
+      "title": "Scope & Scope Chain (Global, Function, Block)",
+      "summary": "ZIP 13_ScopeHoist.js: Variable lookup kaise bahar ki taraf walk karta hai aur shadowing kya hoti hai.",
+      "durationMinutes": 10,
+      "difficulty": "Beginner",
+      "runtimeBadge": "ECMAScript",
+      "executionMode": "js",
+      "prerequisites": ["Functions & Parameters"],
+      "whatIsIt": "**Scope** decide karta hai ki kaunsa variable code ke kis hisse mein visible hai:\n- **Global Scope:** Poore program mein accessible.\n- **Function Scope:** Sirf function ke andar.\n- **Block Scope (`{}`):** `let`/`const` sirf `{}` ke andar.",
+      "whyWeNeedIt": "Global variables har jagah se overwrite ho sakte hain. Tight scoping code ko predictable aur bug-free banata hai.",
+      "realWorldUse": "Har component/module apna local state rakhta hai taaki ek feature doosre ke variable names se clash na kare.",
+      "dailyLifeAnalogy": "Chhote kamre mein pen dhoondo → nahi mila to ghar (parent room) mein → nahi mila to market (global)!",
+      "howItWorksInternally": "JS **Lexical Scope Chain** use karta hai: variable lookup innermost scope se bahar parent scopes tak chalta hai (andar se bahar — kabhi bahar se andar nahi!).",
+      "syntax": "const globalVal = 'G';\nfunction test() {\n  const localVal = 'L';\n  if (true) { const blockVal = 'B'; }\n}",
+      "basicExample": {
+        "title": "Scope Chain Lookup Demo",
+        "description": "Inner function outer aur global variables read kar sakta hai — par ulta possible nahi!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "const app = 'Academy';\nfunction outer() {\n  const moduleName = 'M05';\n  function inner() {\n    const lesson = 'Scope Chain';\n    console.log(app, '->', moduleName, '->', lesson);\n  }\n  inner();\n}\nouter();",
+        "expectedOutput": "Academy -> M05 -> Scope Chain"
+      },
+      "realWorldExample": {
+        "title": "Variable Shadowing",
+        "description": "Inner variable same naam ka outer variable shadow karta hai bina usse badle.",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "const mode = 'global';\nfunction check() {\n  const mode = 'local';\n  console.log('Inside:', mode);\n}\ncheck();\nconsole.log('Outside:', mode);",
+        "expectedOutput": "Inside: local\nOutside: global"
+      },
+      "stepByStepExecution": ["`check()` apna local `mode` create karta hai (`'local'`).", "Function ke bahar global `mode` safe `'global'` rehta hai."],
+      "expectedOutput": "Inside: local\nOutside: global",
+      "commonMistakes": [{ "title": "Bina `let`/`const` ke variable assign karna", "explanation": "Non-strict mode mein accidental global variable leak ho jata hai!", "wrongCode": "function f() { count = 5; } // leaks globally!", "fixedCode": "function f() { let count = 5; }" }],
+      "bestPractices": ["Variables ko hamesha smallest possible scope mein declare karo."],
+      "interviewQuestions": [{ "question": "Scope chain kis direction mein search karti hai?", "answer": "Innermost scope se outward parent scopes (Global tak).", "difficulty": "Beginner" }],
+      "exercises": [
+        { "id": "m05-l3-ex1", "title": "Block Scope Isolation", "difficulty": "Beginner", "prompt": "Outer `let x = 1;`, block ke andar `let x = 2;`. Dono print karo:\n`Inside: 2`\n`Outside: 1`", "mode": "js", "starterCode": "let x = 1;\nif (true) {\n  let x = 2;\n  console.log('Inside:', x);\n}\n", "expectedOutput": "Inside: 2\nOutside: 1", "hint": "Block ke baad `console.log('Outside:', x);`", "solutionCode": "let x = 1;\nif (true) {\n  let x = 2;\n  console.log('Inside:', x);\n}\nconsole.log('Outside:', x);", "points": 10 },
+        { "id": "m05-l3-ex2", "title": "Read Outer Variable", "difficulty": "Beginner", "prompt": "Function ke andar se `const lang = 'JS';` print karo:\n`Lang: JS`", "mode": "js", "starterCode": "const lang = 'JS';\nfunction show() {}\nshow();\n", "expectedOutput": "Lang: JS", "hint": "`console.log('Lang:', lang);`", "solutionCode": "const lang = 'JS';\nfunction show() { console.log('Lang:', lang); }\nshow();", "points": 10 }
+      ],
+      "miniChallenge": { "title": "Shadow Safety Test", "description": "Global `role = 'guest'` ko function mein shadow karke `'admin'` print karo, bahar `'guest'`.", "requirements": ["Print `Inner: admin`", "Print `Outer: guest`"], "mode": "js", "starterCode": "const role = 'guest';\n", "expectedOutput": "Inner: admin\nOuter: guest", "solutionCode": "const role = 'guest';\nfunction elev() { const role = 'admin'; console.log('Inner:', role); }\nelev();\nconsole.log('Outer:', role);" },
+      "quizzes": [
+        { "id": "m05-l3-q1", "question": "Outer function inner variable access kar sakta hai kya?", "options": ["Haan", "Nahi", "Sirf var", "Kabhi kabhi"], "correctIndex": 1, "explanation": "Scope lookup sirf inner → outer chalti hai." },
+        { "id": "m05-l3-q2", "question": "Local scope mein same naam ka variable banane ko kya kehte hain?", "options": ["Cloning", "Shadowing", "Hoisting", "Currying"], "correctIndex": 1, "explanation": "Variable shadowing kehte hain." },
+        { "id": "m05-l3-q3", "question": "`let` aur `const` kis scope ko respect karte hain?", "options": ["Sirf global", "Sirf function", "Block scope ({})", "File only"], "correctIndex": 2, "explanation": "Block-scoped hote hain." }
+      ]
+    },
+    {
+      "slug": "hoisting-and-temporal-dead-zone",
+      "moduleCode": "M05",
+      "moduleTitle": "Functions, Scope & Hoisting",
+      "orderIndex": 4,
+      "title": "Hoisting & Temporal Dead Zone (TDZ)",
+      "summary": "ZIP 13_ScopeHoist.js (CRITICAL error comment fixed!): ReferenceError (TDZ) vs undefined (var) vs full function hoisting.",
+      "durationMinutes": 11,
+      "difficulty": "Intermediate",
+      "runtimeBadge": "ECMAScript",
+      "executionMode": "js",
+      "prerequisites": ["Scope & Scope Chain"],
+      "whatIsIt": "**Hoisting** ka matlab code physically upar move hona nahi hai — balki **Creation Phase** mein JS Engine pehle saari declarations memory mein register kar leta hai:\n- `var` → initialized with **`undefined`**\n- `let` / `const` → hoisted par **uninitialized (Temporal Dead Zone)** → **`ReferenceError`**!\n- `function fn() {}` → poori body ke saath ready!",
+      "whyWeNeedIt": "Yeh har JavaScript interview ka Top-3 question hai aur real `Cannot access before initialization` crashes ko turant samjhata hai.",
+      "realWorldUse": "Predictable module ordering: functions aur constants ko hamesha use karne se pehle define karo.",
+      "dailyLifeAnalogy": "Shaadi ka guest list registration (Creation Phase) — naam list mein aa gaya, par gift (value) jab guest aayega tab milega!",
+      "howItWorksInternally": "Execution Context 2 phases mein chalta hai: 1) **Memory Creation Phase**, 2) **Code Execution Phase**.",
+      "syntax": "console.log(v); // undefined\nvar v = 5;\n\n// console.log(l); // ReferenceError (TDZ)!\nlet l = 10;",
+      "basicExample": {
+        "title": "Hoisting & TDZ Safely Demonstrated",
+        "description": "Original ZIP `13_ScopeHoist.js` ka wrong `TypeError` comment fixed — actual error **`ReferenceError`** hai!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "console.log('var before decl:', x);\nvar x = 10;\nconsole.log('var after decl:', x);\n\nconsole.log('fn decl:', greet());\nfunction greet() { return 'Hoisted!'; }\n\ntry {\n  console.log(tdzVar);\n} catch (e) {\n  console.log('TDZ error type:', e.name);\n}\nconst tdzVar = () => 'Arrow';",
+        "expectedOutput": "var before decl: undefined\nvar after decl: 10\nfn decl: Hoisted!\nTDZ error type: ReferenceError"
+      },
+      "realWorldExample": {
+        "title": "Safe Declaration Order Pattern",
+        "description": "Constants aur arrow helpers ko top par rakho taaki TDZ bugs kabhi na aayein.",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "const formatPrice = amt => 'Rs.' + amt.toFixed(2);\nconst price = 499;\nconsole.log(formatPrice(price));",
+        "expectedOutput": "Rs.499.00"
+      },
+      "stepByStepExecution": ["`formatPrice` aur `price` properly initialized before call.", "No TDZ error, clean output `'Rs.499.00'`."],
+      "expectedOutput": "Rs.499.00",
+      "commonMistakes": [{ "title": "`const greet = () => {}` ko `TypeError` bolna", "explanation": "Original ZIP `13_ScopeHoist.js` line 541 comment galat tha! `var greet = () => {}` gives `TypeError`, whereas `const`/`let` gives **`ReferenceError`** (TDZ).", "wrongCode": "// const greet = () => {} -> TypeError (WRONG!)", "fixedCode": "// const greet = () => {} -> ReferenceError (TDZ)\n// var greet = () => {}   -> TypeError (undefined is not a function)" }],
+      "bestPractices": ["Hamesha `let`/`const` declare karne ke **baad** hi unhe access karo."],
+      "interviewQuestions": [{ "question": "`Temporal Dead Zone (TDZ)` kya hota hai?", "answer": "Block start se lekar `let`/`const` declaration line tak ka zone jahan variable access karne par `ReferenceError` milta hai.", "difficulty": "Intermediate" }],
+      "exercises": [
+        { "id": "m05-l4-ex1", "title": "Fix TDZ Order", "difficulty": "Beginner", "prompt": "Declaration upar move karke `'Ready'` print karo.", "mode": "js", "starterCode": "console.log(statusMsg);\nconst statusMsg = 'Ready';\n", "expectedOutput": "Ready", "hint": "`const statusMsg = 'Ready';` ko pehle rakho.", "solutionCode": "const statusMsg = 'Ready';\nconsole.log(statusMsg);", "points": 10 },
+        { "id": "m05-l4-ex2", "title": "Predict var Hoisting", "difficulty": "Beginner", "prompt": "`var` hoisting ka value before assignment print karo:\n`Before: undefined`", "mode": "js", "starterCode": "console.log('Before:', a);\nvar a = 99;\n", "expectedOutput": "Before: undefined", "hint": "Line already outputs `undefined` — keep it clean!", "solutionCode": "console.log('Before:', a);\nvar a = 99;", "points": 10 }
+      ],
+      "miniChallenge": { "title": "Catch ReferenceError vs TypeError", "description": "Try/catch mein `let` TDZ error name print karo.", "requirements": ["Print `Caught: ReferenceError`"], "mode": "js", "starterCode": "try {\n  console.log(val);\n} catch (e) {\n  // log name\n}\nlet val = 5;\n", "expectedOutput": "Caught: ReferenceError", "solutionCode": "try {\n  console.log(val);\n} catch (e) {\n  console.log('Caught:', e.name);\n}\nlet val = 5;" },
+      "quizzes": [
+        { "id": "m05-l4-q1", "question": "`console.log(a); const a = () => {};` kaunsa error deta hai?", "options": ["TypeError", "ReferenceError", "SyntaxError", "undefined"], "correctIndex": 1, "explanation": "`const` TDZ mein hota hai → `ReferenceError`." },
+        { "id": "m05-l4-q2", "question": "`console.log(b); var b = 5;` kya print karta hai?", "options": ["5", "ReferenceError", "undefined", "null"], "correctIndex": 2, "explanation": "`var` Creation Phase mein `undefined` initialize hota hai." },
+        { "id": "m05-l4-q3", "question": "Hoisting kis phase mein hoti hai?", "options": ["Execution Phase", "Memory Creation Phase", "Garbage Collection", "Network Fetch"], "correctIndex": 1, "explanation": "Code run hone se pehle Creation Phase mein memory allocate hoti hai." }
+      ]
+    }
+  ]
+}

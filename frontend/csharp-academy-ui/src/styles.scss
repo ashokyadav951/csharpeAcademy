@@ -38,7 +38,7 @@ body {
   margin: 0;
   padding-top: var(--csa-navbar-height);
   line-height: 1.65;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 .csa-app-shell {
@@ -129,3 +129,335 @@ code, pre, .font-mono {
     height: auto !important;
   }
 }
+
+/* =========================================================================
+   Unified JavaScript Track Design Tokens (mapped cleanly to --csa-* theme)
+   ========================================================================= */
+:root,
+[data-bs-theme="light"] {
+  --jsa-bg: var(--csa-surface-subtle);
+  --jsa-surface: var(--csa-surface);
+  --jsa-surface-alt: #f1f5f9;
+  --jsa-surface-hover: #e2e8f0;
+  --jsa-text: var(--csa-text);
+  --jsa-text-secondary: #334155;
+  --jsa-text-muted: var(--csa-text-muted);
+  --jsa-border: var(--csa-border);
+  --jsa-border-strong: #cbd5e1;
+
+  --jsa-primary: var(--csa-brand);
+  --jsa-primary-hover: var(--csa-brand-hover);
+  --jsa-primary-soft: var(--csa-brand-soft);
+  --jsa-primary-border: rgba(81, 43, 212, 0.28);
+
+  --jsa-js-gold: #f7df1e;
+  --jsa-js-ink: #111827;
+
+  --jsa-teal: #0f766e;
+  --jsa-teal-soft: #f0fdfa;
+  --jsa-danger: #dc2626;
+  --jsa-danger-soft: #fef2f2;
+  --jsa-warning: #b45309;
+  --jsa-warning-soft: #fffbeb;
+
+  --jsa-code-bg: var(--csa-code-bg);
+  --jsa-code-text: var(--csa-code-text);
+  --jsa-nav-h: var(--csa-navbar-height);
+  --jsa-radius: 12px;
+  --jsa-radius-sm: 8px;
+  --jsa-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --jsa-shadow-md: 0 8px 24px rgba(15, 23, 42, 0.06);
+}
+
+[data-bs-theme="dark"] {
+  --jsa-bg: #080d1a;
+  --jsa-surface: #0f172a;
+  --jsa-surface-alt: #162033;
+  --jsa-surface-hover: #1e2c44;
+  --jsa-text: #f1f5f9;
+  --jsa-text-secondary: #cbd5e1;
+  --jsa-text-muted: #94a3b8;
+  --jsa-border: #1e293b;
+  --jsa-border-strong: #334155;
+  --jsa-primary: #818cf8;
+  --jsa-primary-hover: #a5b4fc;
+  --jsa-primary-soft: rgba(129, 140, 248, 0.14);
+  --jsa-primary-border: rgba(129, 140, 248, 0.34);
+  --jsa-teal: #2dd4bf;
+  --jsa-teal-soft: rgba(45, 212, 191, 0.13);
+  --jsa-danger: #f87171;
+  --jsa-danger-soft: rgba(248, 113, 113, 0.14);
+  --jsa-warning: #fbbf24;
+  --jsa-warning-soft: rgba(251, 191, 36, 0.13);
+  --jsa-code-bg: #090e1a;
+  --jsa-code-text: #e2e8f0;
+  --jsa-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.03);
+  --jsa-shadow-md: 0 14px 36px rgba(0, 0, 0, 0.45);
+}
+
+.jsa-card {
+  background: var(--jsa-surface);
+  border: 1px solid var(--jsa-border);
+  border-radius: 14px;
+  box-shadow: var(--jsa-shadow-sm);
+}
+
+.jsa-card-hover {
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+.jsa-card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--jsa-shadow-md);
+  border-color: var(--jsa-primary-border);
+}
+
+.jsa-btn-primary {
+  background: var(--jsa-primary);
+  color: #fff;
+  border: 1px solid var(--jsa-primary);
+  font-weight: 600;
+  border-radius: 10px;
+  transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+[data-bs-theme="dark"] .jsa-btn-primary {
+  color: #0b1120;
+}
+
+.jsa-btn-primary:hover,
+.jsa-btn-primary:focus-visible {
+  background: var(--jsa-primary-hover);
+  border-color: var(--jsa-primary-hover);
+  color: #fff;
+  box-shadow: 0 0 0 3px var(--jsa-primary-soft);
+}
+
+[data-bs-theme="dark"] .jsa-btn-primary:hover,
+[data-bs-theme="dark"] .jsa-btn-primary:focus-visible {
+  color: #0b1120;
+}
+
+.jsa-btn-soft {
+  background: var(--jsa-surface);
+  color: var(--jsa-text);
+  border: 1px solid var(--jsa-border-strong);
+  font-weight: 600;
+  border-radius: 10px;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.jsa-btn-soft:hover,
+.jsa-btn-soft:focus-visible {
+  background: var(--jsa-surface-alt);
+  border-color: var(--jsa-primary-border);
+  color: var(--jsa-text);
+}
+
+/* Consistent accessible focus ring */
+.jsa-shell :is(a, button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--jsa-primary);
+  outline-offset: 2px;
+}
+
+/* Shared Dark-Safe Badges & Chips */
+.jsa-num-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.22rem 0.6rem;
+  border-radius: 8px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: var(--jsa-surface-alt);
+  color: var(--jsa-text-secondary);
+  border: 1px solid var(--jsa-border-strong);
+  letter-spacing: 0.01em;
+}
+
+.jsa-diff-beginner {
+  background: var(--jsa-teal-soft);
+  color: var(--jsa-teal);
+  border: 1px solid rgba(45, 212, 191, 0.28);
+}
+
+.jsa-diff-intermediate {
+  background: var(--jsa-warning-soft);
+  color: var(--jsa-warning);
+  border: 1px solid rgba(251, 191, 36, 0.28);
+}
+
+.jsa-diff-advanced {
+  background: var(--jsa-danger-soft);
+  color: var(--jsa-danger);
+  border: 1px solid rgba(248, 113, 113, 0.28);
+}
+
+.jsa-badge-runtime {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.58rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.jsa-badge-ecmascript {
+  background: var(--jsa-primary-soft);
+  color: var(--jsa-primary);
+  border: 1px solid var(--jsa-primary-border);
+}
+
+.jsa-badge-webapi {
+  background: var(--jsa-teal-soft);
+  color: var(--jsa-teal);
+  border: 1px solid rgba(45, 212, 191, 0.3);
+}
+
+.jsa-badge-node {
+  background: var(--jsa-warning-soft);
+  color: var(--jsa-warning);
+  border: 1px solid rgba(251, 191, 36, 0.3);
+}
+
+/* Shared Filter Bar + Clean Single-Arrow Select */
+.jsa-filter-bar {
+  background: var(--jsa-surface);
+  border: 1px solid var(--jsa-border);
+  border-radius: 12px;
+  padding: 0.65rem;
+}
+
+.jsa-select {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  padding-right: 2.25rem;
+  height: 36px;
+  min-height: 36px;
+  line-height: 1.4;
+  white-space: nowrap;
+  background-color: var(--jsa-surface-alt);
+  color: var(--jsa-text);
+  border-color: var(--jsa-border-strong);
+  background-repeat: no-repeat;
+  background-position: right 0.7rem center;
+  background-size: 14px 10px;
+}
+
+.jsa-select::picker-icon {
+  display: none;
+}
+
+.jsa-input {
+  height: 36px;
+  min-height: 36px;
+  background-color: var(--jsa-surface-alt);
+  color: var(--jsa-text);
+  border-color: var(--jsa-border-strong);
+}
+
+.jsa-input::placeholder {
+  color: var(--jsa-text-muted);
+}
+
+/* Shared Scrollable Picker Lists (Exercises / Quizzes) */
+.jsa-list-pane {
+  max-height: calc(100vh - 200px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.jsa-list-item {
+  width: 100%;
+  text-align: left;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  padding: 0.62rem 0.78rem;
+  background: transparent;
+  color: var(--jsa-text);
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.jsa-list-item:hover {
+  background: var(--jsa-surface-alt);
+  border-color: var(--jsa-border);
+}
+
+.jsa-list-item.active {
+  background: var(--jsa-primary-soft);
+  border-color: var(--jsa-primary-border);
+  color: var(--jsa-primary);
+}
+
+/* Shared Progress Bar */
+.jsa-progress {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--jsa-surface-alt);
+  overflow: hidden;
+}
+
+.jsa-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--jsa-primary) 0%, var(--jsa-teal) 100%);
+  transition: width 0.25s ease;
+}
+
+/* Refined Code Blocks */
+.jsa-md-pre {
+  background: var(--jsa-code-bg);
+  color: var(--jsa-code-text);
+  padding: 0.95rem 1.15rem;
+  border-radius: 10px;
+  overflow-x: auto;
+  font-size: 0.85rem;
+  line-height: 1.65;
+  margin: 0.65rem 0;
+  border: 1px solid var(--jsa-border-strong);
+}
+
+.jsa-inline-code {
+  background: var(--jsa-primary-soft);
+  color: var(--jsa-primary);
+  padding: 0.12rem 0.38rem;
+  border-radius: 5px;
+  font-size: 0.87em;
+  font-weight: 500;
+}
+
+.jsa-md-list {
+  padding-left: 1.25rem;
+  margin: 0.5rem 0 0.75rem;
+}
+
+.jsa-md-table {
+  --bs-table-bg: var(--jsa-surface);
+  --bs-table-color: var(--jsa-text);
+  --bs-table-border-color: var(--jsa-border);
+  font-size: 0.9rem;
+}
+
+.jsa-md-table th {
+  background: var(--jsa-surface-alt);
+  color: var(--jsa-text);
+  font-weight: 700;
+}
+
+.jsa-shell-bg {
+  background:
+    radial-gradient(ellipse 80% 40% at 50% -10%, var(--jsa-primary-soft), transparent 65%),
+    var(--jsa-bg);
+  min-height: calc(100vh - var(--csa-navbar-height));
+}
+
+.tabular-nums { font-variant-numeric: tabular-nums; }
+.text-jsa-muted { color: var(--jsa-text-muted) !important; }
+.text-jsa-primary { color: var(--jsa-primary) !important; }
+.border-jsa { border-color: var(--jsa-border) !important; }
+.jsa-badge-gold { background: var(--jsa-js-gold); color: var(--jsa-js-ink); }

@@ -1,6 +1,8 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AcademyApiService } from '../../core/Services/academy-api.service';
+import { JsCurriculumService } from '../../features/javascript/services/js-curriculum.service';
+import { JsProgressService } from '../../features/javascript/services/js-progress.service';
 
 @Component({
   selector: 'app-dashboard',
@@ -34,6 +36,8 @@ import { AcademyApiService } from '../../core/Services/academy-api.service';
 })
 export class DashboardComponent implements OnInit {
   private readonly api = inject(AcademyApiService);
+  readonly jsCurriculum = inject(JsCurriculumService);
+  readonly jsProgress = inject(JsProgressService);
 
   readonly modules = this.api.modules;
   readonly progress = this.api.overallProgress;
@@ -47,6 +51,7 @@ export class DashboardComponent implements OnInit {
   );
 
   ngOnInit(): void {
+    this.jsCurriculum.ensureCatalog().catch(() => {});
     this.api.getModules().subscribe({
       next: () => {
         this.loading.set(false);

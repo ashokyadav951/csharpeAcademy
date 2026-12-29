@@ -1,0 +1,12 @@
+.check-row {
+  background: var(--jsa-surface-alt);
+  border: 1px solid var(--jsa-border);
+}
+
+.check-row:hover {
+  border-color: var(--jsa-primary-border);
+}
+
+.min-w-0 {
+  min-width: 0;
+}

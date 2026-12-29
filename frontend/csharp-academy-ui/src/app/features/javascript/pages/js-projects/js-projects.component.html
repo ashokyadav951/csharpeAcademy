@@ -1,0 +1,109 @@
+<div class="jsa-shell jsa-shell-bg">
+  <div class="container-xl py-4 py-lg-5">
+    <!-- Header + Filters -->
+    <div class="jsa-card p-4 mb-4 d-flex flex-wrap justify-content-between align-items-end gap-3">
+      <div>
+        <div class="tiny fw-bold text-uppercase text-jsa-primary mb-1">Build Real Portfolio Apps</div>
+        <h1 class="h2 fw-bold mb-1">{{ curriculum.projects().length }} Progressive Practical Projects</h1>
+        <p class="small text-jsa-muted mb-0">
+          {{ readyCount() }} Live Sandbox projects ready now • {{ curriculum.projects().length - readyCount() }} planned specs scheduled.
+        </p>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <div class="btn-group btn-group-sm" role="group" aria-label="Filter projects by status">
+          <button type="button" class="btn" [class.jsa-btn-primary]="statusFilter() === 'all'" [class.jsa-btn-soft]="statusFilter() !== 'all'" (click)="statusFilter.set('all')">All ({{ curriculum.projects().length }})</button>
+          <button type="button" class="btn" [class.jsa-btn-primary]="statusFilter() === 'ready'" [class.jsa-btn-soft]="statusFilter() !== 'ready'" (click)="statusFilter.set('ready')">Live ({{ readyCount() }})</button>
+          <button type="button" class="btn" [class.jsa-btn-primary]="statusFilter() === 'planned'" [class.jsa-btn-soft]="statusFilter() !== 'planned'" (click)="statusFilter.set('planned')">Planned</button>
+        </div>
+        <select class="form-select form-select-sm jsa-select" style="width: 140px;" aria-label="Filter by difficulty" [value]="levelFilter()" (change)="levelFilter.set($any($event.target).value)">
+          <option value="all">All Levels</option>
+          <option value="Beginner">Beginner</option>
+          <option value="Intermediate">Intermediate</option>
+          <option value="Advanced">Advanced</option>
+        </select>
+      </div>
+    </div>
+
+    @if (activeProject(); as proj) {
+      <div class="mb-4">
+        <div class="jsa-card p-4 mb-3 active-proj-card">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <span class="jsa-num-badge">Project #{{ proj.number }}</span>
+              <span class="badge rounded-pill" [class]="diffClass(proj.level)" style="font-size: 0.7rem;">{{ proj.level }}</span>
+              <span class="tiny text-jsa-muted">Requires: {{ proj.requiredModules.join(', ') }}</span>
+            </div>
+            <button type="button" class="btn btn-sm jsa-btn-soft" (click)="closeProject()">
+              <i class="bi bi-arrow-left me-1"></i>Back to All
+            </button>
+          </div>
+          <h2 class="h4 fw-bold mb-1">{{ proj.title }}</h2>
+          <p class="small text-jsa-muted mb-3">{{ proj.description }}</p>
+          <div class="d-flex flex-wrap gap-2">
+            @for (f of proj.features; track f) {
+              <span class="tiny d-inline-flex align-items-center gap-1 feat-chip"><i class="bi bi-check2 text-jsa-primary"></i>{{ f }}</span>
+            }
+          </div>
+        </div>
+
+        @if (proj.status === 'ready' && proj.starterJs) {
+          <app-js-playground-runner
+            [title]="proj.title + ' (Live Sandbox)'"
+            [initialCode]="proj.starterJs"
+            [initialHtml]="proj.starterHtml ?? ''"
+            [initialCss]="proj.starterCss ?? ''"
+            [mode]="'dom'"
+            [editorHeight]="'320px'"
+            [autoRun]="true"
+            [storageKey]="'project-' + proj.slug"
+          />
+        } @else {
+          <div class="jsa-card p-4 text-center text-jsa-muted small">
+            <i class="bi bi-hourglass-split fs-4 d-block mb-2 opacity-75"></i>
+            Yeh project full starter code aur guided walkthrough ke saath upcoming phase mein unlock hoga.
+          </div>
+        }
+      </div>
+    }
+
+    <div class="row g-3">
+      @for (proj of filteredProjects(); track proj.id) {
+        <div class="col-12 col-md-6 col-lg-4">
+          <div class="jsa-card jsa-card-hover p-4 h-100 d-flex flex-column" [class.live-border]="proj.status === 'ready'">
+            <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+              <div class="d-flex align-items-center gap-2">
+                <span class="jsa-num-badge">#{{ proj.number }}</span>
+                <span class="badge rounded-pill" [class]="diffClass(proj.level)" style="font-size: 0.68rem;">{{ proj.level }}</span>
+              </div>
+              <span class="badge rounded-pill" [class.status-live]="proj.status === 'ready'" [class.status-plan]="proj.status !== 'ready'">
+                @if (proj.status === 'ready') {
+                  <i class="bi bi-broadcast me-1"></i>Live Sandbox
+                } @else {
+                  Planned
+                }
+              </span>
+            </div>
+            <h3 class="h5 fw-bold mb-1">{{ proj.title }}</h3>
+            <div class="tiny text-jsa-muted mb-2">Topics: {{ proj.requiredModules.join(', ') }}</div>
+            <p class="small text-jsa-muted mb-3">{{ proj.description }}</p>
+            <ul class="list-unstyled small d-flex flex-column gap-1 mb-3 flex-grow-1">
+              @for (f of proj.features.slice(0, 4); track f) {
+                <li class="d-flex align-items-start gap-2 text-jsa-muted">
+                  <i class="bi bi-check2-circle flex-shrink-0 mt-1" style="color: var(--jsa-teal);"></i>
+                  <span>{{ f }}</span>
+                </li>
+              }
+            </ul>
+            <button type="button" class="btn btn-sm w-100 mt-auto" [class.jsa-btn-primary]="proj.status === 'ready'" [class.jsa-btn-soft]="proj.status !== 'ready'" (click)="openProject(proj)">
+              {{ proj.status === 'ready' ? 'Launch Live Sandbox' : 'View Spec' }}
+            </button>
+          </div>
+        </div>
+      } @empty {
+        <div class="col-12">
+          <div class="jsa-card p-5 text-center text-jsa-muted">No projects match your current filter.</div>
+        </div>
+      }
+    </div>
+  </div>
+</div>

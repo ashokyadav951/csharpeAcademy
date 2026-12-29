@@ -1,0 +1,105 @@
+<div class="jsa-shell jsa-shell-bg">
+  <div class="container-xl py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+    <div>
+      <h1 class="h2 fw-bold mb-1">Your Learning Progress</h1>
+      <p class="text-jsa-muted mb-0">Sabhi stats aapke browser ke <code>localStorage</code> mein safely saved hain — koi login required nahi.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <button type="button" class="btn btn-sm jsa-btn-soft" (click)="downloadBackup()">
+        <i class="bi bi-download me-1"></i>Export Backup
+      </button>
+      <label class="btn btn-sm jsa-btn-soft mb-0">
+        <i class="bi bi-upload me-1"></i>Import Backup
+        <input type="file" accept="application/json" class="d-none" (change)="onImportFile($event)" />
+      </label>
+      <button type="button" class="btn btn-sm btn-outline-danger" (click)="resetProgress()">Reset</button>
+    </div>
+  </div>
+
+  @if (statusMsg()) {
+    <div class="alert alert-info py-2 px-3 small mb-3">{{ statusMsg() }}</div>
+  }
+
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="jsa-card p-3">
+        <div class="small text-jsa-muted">Completion</div>
+        <div class="fs-2 fw-bold">{{ completionPct() }}%</div>
+        <div class="small text-jsa-muted">{{ progress.completedLessons().length }} / {{ curriculum.totalPublishedLessons() }} lessons</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="jsa-card p-3">
+        <div class="small text-jsa-muted">Exercises Passed</div>
+        <div class="fs-2 fw-bold">{{ progress.completedExercises().length }}</div>
+        <div class="small text-jsa-muted">of {{ curriculum.totalPublishedExercises() }} live</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="jsa-card p-3">
+        <div class="small text-jsa-muted">Avg Quiz Score</div>
+        <div class="fs-2 fw-bold">{{ progress.avgQuizScore() }}%</div>
+        <div class="small text-jsa-muted">{{ attemptRows().length }} quiz attempts</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="jsa-card p-3">
+        <div class="small text-jsa-muted">Sandbox Runs</div>
+        <div class="fs-2 fw-bold">{{ progress.totalRuns() }}</div>
+        <div class="small text-jsa-muted">Streak: {{ progress.streakDays() }} day(s)</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-12 col-lg-6">
+      <div class="jsa-card p-4 h-100">
+        <h2 class="h5 fw-bold mb-3">Lesson Checklist</h2>
+        <div class="d-flex flex-column gap-2">
+          @for (l of curriculum.publishedLessons(); track l.slug) {
+            <a [routerLink]="['/learn/javascript/tutorials', l.slug]" class="d-flex justify-content-between align-items-center p-2 rounded-3 check-row text-decoration-none text-reset">
+              <div class="d-flex align-items-center gap-2 min-w-0">
+                <i class="bi flex-shrink-0" [class.bi-check-circle-fill]="progress.isLessonCompleted(l.slug)" [class.text-success]="progress.isLessonCompleted(l.slug)" [class.bi-circle]="!progress.isLessonCompleted(l.slug)"></i>
+                <span class="small fw-semibold text-truncate">{{ l.moduleCode }} • {{ l.title }}</span>
+              </div>
+              <span class="small text-jsa-muted flex-shrink-0">{{ progress.isLessonCompleted(l.slug) ? 'Done' : 'Pending' }}</span>
+            </a>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-lg-6">
+      <div class="jsa-card p-4 h-100">
+        <h2 class="h5 fw-bold mb-3">Quiz History</h2>
+        @if (attemptRows().length === 0) {
+          <p class="small text-jsa-muted mb-2">Abhi tak koi quiz submit nahi hua hai.</p>
+          <a routerLink="/learn/javascript/quizzes" class="btn btn-sm jsa-btn-primary">Take Your First Quiz</a>
+        } @else {
+          <div class="table-responsive">
+            <table class="table table-sm jsa-md-table mb-0">
+              <thead>
+                <tr>
+                  <th>Lesson</th>
+                  <th>Score</th>
+                  <th>%</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of attemptRows(); track row.lessonSlug) {
+                  <tr>
+                    <td><a [routerLink]="['/learn/javascript/tutorials', row.lessonSlug]" class="text-decoration-none">{{ row.lessonSlug }}</a></td>
+                    <td>{{ row.score }} / {{ row.total }}</td>
+                    <td><span class="badge" [class.text-bg-success]="row.percentage >= 66" [class.text-bg-warning]="row.percentage < 66">{{ row.percentage }}%</span></td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+  </div>
+</div>

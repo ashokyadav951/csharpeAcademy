@@ -1,0 +1,533 @@
+{
+  "moduleCode": "M01",
+  "slug": "js-intro-environment",
+  "title": "JS Intro & Environment Setup",
+  "track": "beginner",
+  "lessons": [
+    {
+      "slug": "what-is-javascript",
+      "moduleCode": "M01",
+      "moduleTitle": "JS Intro & Environment Setup",
+      "orderIndex": 1,
+      "title": "What is JavaScript? (Zero se Start)",
+      "summary": "Samjho JavaScript actually kya hai, HTML/CSS se kaise alag hai, aur har modern website ke peeche ye kaise jaan daalti hai.",
+      "durationMinutes": 10,
+      "difficulty": "Beginner",
+      "runtimeBadge": "ECMAScript",
+      "executionMode": "js",
+      "prerequisites": ["Koi prior programming knowledge zaroori nahi"],
+      "diagramId": "runtime-layers",
+      "whatIsIt": "**JavaScript (JS)** ek lightweight, high-level programming language hai jo web pages ko **interactive aur dynamic** banati hai. Agar HTML ek building ka **structure** (deewar/darwaze) hai aur CSS uska **design/paint** hai, to JavaScript us building ki **electricity aur smart automation** hai.\n\nAaj ke time mein JS sirf browser tak limited nahi hai — **Node.js** ke through backend APIs, mobile apps, aur desktop tools bhi JS se bante hain.",
+      "whyWeNeedIt": "Sirf HTML aur CSS se page static (jame hue) dikhta hai. Jab user **Add to Cart** click karta hai, **Search box** mein type karta hai, ya **Checkout form** submit karta hai, to uske peeche validation, calculation aur UI update karne ke liye JavaScript chahiye.",
+      "realWorldUse": "| Application | JavaScript ka Kaam |\n|---|---|\n| **E-commerce Cart** | Quantity badhana, discount & GST total recalculate karna |\n| **Login Form** | Empty email / weak password error dikhana bina page reload kiye |\n| **Dashboard** | Charts, search filters aur pagination update karna |\n| **Notifications** | Toast messages dikhana aur auto-hide karna |",
+      "dailyLifeAnalogy": "Socho ek **smart restaurant menu**:\n- **HTML** = printed menu card (dish ke naam aur list)\n- **CSS** = font style, colors, layout, photos\n- **JavaScript** = waiter jo order leta hai, bill calculate karta hai, aur discount coupon apply karta hai!",
+      "howItWorksInternally": "Jab browser JS code dekhta hai, to uske andar ka **JS Engine** (Chrome mein **V8**, Firefox mein **SpiderMonkey**) code ko parse karta hai, machine code mein compile (JIT) karta hai, aur line-by-line execute karta hai.\n\nImportant rule: JavaScript **single-threaded** hai — ek waqt mein ek main kaam karta hai.",
+      "syntax": "console.log(\"Message yahan likho\");\n// Single-line comment\n/* Multi-line comment */",
+      "basicExample": {
+        "title": "First JavaScript Program",
+        "description": "Apna pehla dynamic greeting message aur simple calculation console mein print karein.",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "// Apna pehla JavaScript program\nconst studentName = 'Aarav';\nconst lessonNumber = 1;\n\nconsole.log('Namaste ' + studentName + '!');\nconsole.log('Welcome to JavaScript Lesson #' + lessonNumber);\nconsole.log('2 + 3 =', 2 + 3);",
+        "expectedOutput": "Namaste Aarav!\nWelcome to JavaScript Lesson #1\n2 + 3 = 5"
+      },
+      "realWorldExample": {
+        "title": "E-commerce Product Price Summary",
+        "description": "Ek shopping cart item ka discount aur final payable price calculate karna.",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "const product = 'Wireless Mouse';\nconst mrp = 1200;\nconst discountPercent = 20;\nconst quantity = 2;\n\nconst discountAmount = (mrp * discountPercent) / 100;\nconst finalUnitPrice = mrp - discountAmount;\nconst totalPayable = finalUnitPrice * quantity;\n\nconsole.log(`Product: ${product}`);\nconsole.log(`MRP: Rs.${mrp} | Discount: ${discountPercent}%`);\nconsole.log(`Final Price (${quantity} pcs): Rs.${totalPayable}`);",
+        "expectedOutput": "Product: Wireless Mouse\nMRP: Rs.1200 | Discount: 20%\nFinal Price (2 pcs): Rs.1920"
+      },
+      "stepByStepExecution": [
+        "Line 1–4: JS Engine `product`, `mrp`, `discountPercent`, aur `quantity` values ko memory mein store karta hai.",
+        "Line 6: `(1200 * 20) / 100` evaluate hoke `240` banta hai aur `discountAmount` mein save hota hai.",
+        "Line 7: `1200 - 240` = `960` (`finalUnitPrice`).",
+        "Line 8: `960 * 2` = `1920` (`totalPayable`).",
+        "Line 10–12: `console.log()` teeno formatted messages ko Output Console mein print karta hai."
+      ],
+      "expectedOutput": "Product: Wireless Mouse\nMRP: Rs.1200 | Discount: 20%\nFinal Price (2 pcs): Rs.1920",
+      "commonMistakes": [
+        {
+          "title": "Java aur JavaScript ko same samajhna",
+          "explanation": "Java aur JavaScript do bilkul alag languages hain — naam sirf 1995 ke marketing trend ki wajah se similar rakha gaya tha.",
+          "wrongCode": "// Galat assumption:\n// JavaScript === Java",
+          "fixedCode": "// Sahi samajh:\n// JavaScript = Web/Fullstack scripting language (ECMAScript)\n// Java = Separate statically-typed OOP language"
+        },
+        {
+          "title": "Console.log mein capital C likhna",
+          "explanation": "JavaScript **case-sensitive** language hai. `Console.log` likhne se ReferenceError aata hai.",
+          "wrongCode": "Console.log('Hello');",
+          "fixedCode": "console.log('Hello');"
+        }
+      ],
+      "bestPractices": [
+        "Hamesha lowercase `console.log()` use karein aur statements ko clean semicolons ke saath end karein.",
+        "Code ke saath short, meaningful comments likhein taaki aap aur team baad mein asaani se samajh sakein.",
+        "Bina output soche run mat karo — pehle dimaag mein trace karo, phir Run button dabao!"
+      ],
+      "interviewQuestions": [
+        {
+          "question": "JavaScript aur ECMAScript mein kya difference hai?",
+          "answer": "ECMAScript official language specification (rulebook) hai, aur JavaScript us specification ka sabse popular implementation hai.",
+          "difficulty": "Beginner"
+        },
+        {
+          "question": "Kya JavaScript sirf browser mein chalti hai?",
+          "answer": "Nahi. Browser ke alawa Node.js, Deno aur Bun jaise runtimes mein JS server, CLI tools aur APIs ke liye chalti hai.",
+          "difficulty": "Beginner"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m01-l1-ex1",
+          "title": "Student Welcome Banner",
+          "difficulty": "Beginner",
+          "prompt": "Ek `name` aur `city` constant banao aur console mein exact format print karo:\n`Hello Priya from Pune!`\n`JS Journey Started.`",
+          "mode": "js",
+          "starterCode": "const name = 'Priya';\nconst city = 'Pune';\n\n// Yahan 2 console.log likho\n",
+          "expectedOutput": "Hello Priya from Pune!\nJS Journey Started.",
+          "hint": "Template literal use kar sakte ho: `` `Hello ${name} from ${city}!` ``",
+          "solutionCode": "const name = 'Priya';\nconst city = 'Pune';\n\nconsole.log(`Hello ${name} from ${city}!`);\nconsole.log('JS Journey Started.');",
+          "points": 10
+        },
+        {
+          "id": "m01-l1-ex2",
+          "title": "Simple Cart Subtotal",
+          "difficulty": "Beginner",
+          "prompt": "Ek item ka `price = 450` aur `qty = 3` hai. Subtotal calculate karke print karo:\n`Subtotal: 1350`",
+          "mode": "js",
+          "starterCode": "const price = 450;\nconst qty = 3;\n// Calculate & print Subtotal\n",
+          "expectedOutput": "Subtotal: 1350",
+          "hint": "`const subtotal = price * qty;` karke `console.log('Subtotal:', subtotal);` likho.",
+          "solutionCode": "const price = 450;\nconst qty = 3;\nconst subtotal = price * qty;\nconsole.log('Subtotal:', subtotal);",
+          "points": 10
+        }
+      ],
+      "miniChallenge": {
+        "title": "Restaurant Bill Summary",
+        "description": "Ek mini console bill banao jisme item total, 5% GST, aur final total print ho.",
+        "requirements": [
+          "`foodTotal = 1000` aur `gstPercent = 5` store karein.",
+          "GST amount calculate karein (`50`).",
+          "Exact 3 lines print karein."
+        ],
+        "mode": "js",
+        "starterCode": "const foodTotal = 1000;\nconst gstPercent = 5;\n\n// GST aur Final Total calculate karein\n",
+        "expectedOutput": "Food Total: 1000\nGST (5%): 50\nFinal Bill: 1050",
+        "solutionCode": "const foodTotal = 1000;\nconst gstPercent = 5;\nconst gst = (foodTotal * gstPercent) / 100;\nconst finalBill = foodTotal + gst;\n\nconsole.log(`Food Total: ${foodTotal}`);\nconsole.log(`GST (${gstPercent}%): ${gst}`);\nconsole.log(`Final Bill: ${finalBill}`);"
+      },
+      "quizzes": [
+        {
+          "id": "m01-l1-q1",
+          "question": "Web development mein JavaScript ka primary role kya hai?",
+          "options": [
+            "Sirf colors aur fonts set karna",
+            "Web page ko interactive aur dynamic banana",
+            "Database server install karna",
+            "Sirf images compress karna"
+          ],
+          "correctIndex": 1,
+          "explanation": "HTML structure banata hai, CSS styling karta hai, aur JavaScript interactivity aur logic add karta hai."
+        },
+        {
+          "id": "m01-l1-q2",
+          "question": "Inmein se kaunsa console print statement sahi hai?",
+          "options": [
+            "Console.log('Hi');",
+            "console.Log('Hi');",
+            "console.log('Hi');",
+            "print.console('Hi');"
+          ],
+          "correctIndex": 2,
+          "explanation": "JavaScript case-sensitive hai — sahi syntax lowercase `console.log()` hai."
+        },
+        {
+          "id": "m01-l1-q3",
+          "question": "Google Chrome mein kaunsa JavaScript engine use hota hai?",
+          "options": [
+            "V8",
+            "JVM",
+            "Roslyn",
+            "CPython"
+          ],
+          "correctIndex": 0,
+          "explanation": "Chrome aur Node.js dono mein V8 JavaScript engine use hota hai."
+        }
+      ]
+    },
+    {
+      "slug": "js-engine-vs-web-api-vs-node",
+      "moduleCode": "M01",
+      "moduleTitle": "JS Intro & Environment Setup",
+      "orderIndex": 2,
+      "title": "JS Engine vs Browser Web APIs vs Node.js",
+      "summary": "Bahut zaroori clarity: Kaunsa feature Core JavaScript (ECMAScript) hai, kaunsa Browser Web API, aur kaunsa Node.js ka part.",
+      "durationMinutes": 12,
+      "difficulty": "Beginner",
+      "runtimeBadge": "Web API",
+      "executionMode": "js",
+      "prerequisites": ["What is JavaScript?"],
+      "diagramId": "runtime-layers",
+      "whatIsIt": "Beginners aksar confuse ho jaate hain ki `document`, `setTimeout`, `fetch`, aur `fs` sab JavaScript ke hi keywords hain. Actually nahi!\n\n- **ECMAScript (JS Engine):** Variables, loops, functions, arrays, objects, Promises.\n- **Browser Web APIs:** `document` (DOM), `window`, `localStorage`, `fetch`, `setTimeout`.\n- **Node.js APIs:** `fs` (files), `path`, `http`, `process`.",
+      "whyWeNeedIt": "Jab aap `document.getElementById()` Node.js mein run karte ho to **ReferenceError: document is not defined** milta hai. Yeh samajhne se debugging 10x fast ho jaati hai.",
+      "realWorldUse": "Ek Angular/React frontend app **Web APIs** use karti hai (`fetch`, `localStorage`, DOM events). Backend API **Node.js APIs** use karti hai (`http`, `fs`, database drivers). Dono ke beech **Core ECMAScript** 100% common rehta hai!",
+      "dailyLifeAnalogy": "Socho **smartphone OS**:\n- **JS Engine** = Phone ka Processor (calculations aur logic)\n- **Browser Web APIs** = Camera, GPS, Touch Screen (browser features)\n- **Node.js APIs** = Server rack, hard disk access, network cables",
+      "howItWorksInternally": "JS Engine sirf ECMAScript specification samajhta hai. Browser aur Node.js dono Engine ke chaaro taraf ek **Host Environment** wrap karte hain jo extra tools (Web APIs ya Node APIs) global scope mein inject karta hai.",
+      "syntax": "// Core ECMAScript (runs everywhere)\nconst items = [10, 20, 30].map(x => x * 2);\n\n// Browser Web API (browser only)\nconsole.log(typeof window, typeof document);\n\n// Node.js API (server only)\n// typeof process === 'object' in Node",
+      "basicExample": {
+        "title": "Runtime Feature Detection",
+        "description": "Code run karke dekho ki abhi humare browser sandbox mein kaunse APIs available hain.",
+        "mode": "js",
+        "runtimeBadge": "Web API",
+        "code": "console.log('Array (ECMAScript):', typeof Array);\nconsole.log('Promise (ECMAScript):', typeof Promise);\nconsole.log('window (Web API):', typeof window);\nconsole.log('document (Web API):', typeof document);\nconsole.log('setTimeout (Web API):', typeof setTimeout);\nconsole.log('process (Node.js only):', typeof process);",
+        "expectedOutput": "Array (ECMAScript): function\nPromise (ECMAScript): function\nwindow (Web API): object\ndocument (Web API): object\nsetTimeout (Web API): function\nprocess (Node.js only): undefined"
+      },
+      "realWorldExample": {
+        "title": "Reusable Tax Logic (Works in Both Browser & Node)",
+        "description": "Pure ECMAScript business logic frontend checkout aur backend invoice dono mein reuse hoti hai.",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "function calculateInvoice(prices, gstRate) {\n  const subtotal = prices.reduce((sum, p) => sum + p, 0);\n  const tax = Math.round(subtotal * (gstRate / 100));\n  return { subtotal, tax, total: subtotal + tax };\n}\n\nconst order = calculateInvoice([499, 999, 250], 18);\nconsole.log('Subtotal:', order.subtotal);\nconsole.log('GST (18%):', order.tax);\nconsole.log('Grand Total:', order.total);",
+        "expectedOutput": "Subtotal: 1748\nGST (18%): 315\nGrand Total: 2063"
+      },
+      "stepByStepExecution": [
+        "`calculateInvoice` sirf Core ECMAScript (`reduce`, `Math.round`, objects) use karta hai — isliye Browser aur Node dono mein chalega.",
+        "`prices.reduce(...)` teeno numbers ko add karke `1748` banata hai.",
+        "`Math.round(1748 * 0.18)` = `Math.round(314.64)` = `315`.",
+        "Function ek object `{ subtotal: 1748, tax: 315, total: 2063 }` return karta hai."
+      ],
+      "expectedOutput": "Subtotal: 1748\nGST (18%): 315\nGrand Total: 2063",
+      "commonMistakes": [
+        {
+          "title": "Node.js mein `window` ya `document` use karna",
+          "explanation": "Backend server par koi browser tab nahi hota, isliye DOM APIs wahan exist nahi karti.",
+          "wrongCode": "// Running in Node.js:\nconst title = document.title;",
+          "fixedCode": "// Browser-safe guard:\nconst title = typeof document !== 'undefined' ? document.title : 'Server Mode';"
+        }
+      ],
+      "bestPractices": [
+        "Business calculations ko pure ECMAScript functions mein rakho taaki woh har environment mein test aur reuse ho sakein.",
+        "Is academy mein har lesson ke upar `ECMAScript` / `Web API` / `Node.js` badge dekho taaki concept bilkul clear rahe."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "Kya `setTimeout` core JavaScript (ECMAScript) ka feature hai?",
+          "answer": "Nahi. `setTimeout` Host Environment (Browser Web API ya Node.js) provide karta hai, ECMAScript spec ka hissa nahi hai.",
+          "difficulty": "Intermediate"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m01-l2-ex1",
+          "title": "Detect Core vs Browser APIs",
+          "difficulty": "Beginner",
+          "prompt": "`typeof Promise` aur `typeof document` check karke exact 2 lines print karo:\n`Promise: function`\n`document: object`",
+          "mode": "js",
+          "starterCode": "// typeof check likho\n",
+          "expectedOutput": "Promise: function\ndocument: object",
+          "hint": "`console.log('Promise:', typeof Promise);`",
+          "solutionCode": "console.log('Promise:', typeof Promise);\nconsole.log('document:', typeof document);",
+          "points": 10
+        },
+        {
+          "id": "m01-l2-ex2",
+          "title": "Pure Helper Check",
+          "difficulty": "Beginner",
+          "prompt": "Ek `isBrowser` boolean banao jo `typeof window !== 'undefined'` check kare aur print karo:\n`Running in browser: true`",
+          "mode": "js",
+          "starterCode": "// Check karo environment\n",
+          "expectedOutput": "Running in browser: true",
+          "hint": "`const isBrowser = typeof window !== 'undefined';`",
+          "solutionCode": "const isBrowser = typeof window !== 'undefined';\nconsole.log('Running in browser:', isBrowser);",
+          "points": 10
+        }
+      ],
+      "miniChallenge": {
+        "title": "Environment Report Card",
+        "description": "Ek report print karo jo bataye ki `JSON`, `Math`, aur `window` available hain ya nahi (`YES`/`NO`).",
+        "requirements": [
+          "Ternary operator use karke `YES` ya `NO` print karo.",
+          "Output exact format match kare."
+        ],
+        "mode": "js",
+        "starterCode": "const hasJSON = typeof JSON !== 'undefined';\nconst hasMath = typeof Math !== 'undefined';\nconst hasProcess = typeof process !== 'undefined';\n\n// Report print karo\n",
+        "expectedOutput": "JSON: YES\nMath: YES\nNode process: NO",
+        "solutionCode": "const hasJSON = typeof JSON !== 'undefined';\nconst hasMath = typeof Math !== 'undefined';\nconst hasProcess = typeof process !== 'undefined';\n\nconsole.log('JSON:', hasJSON ? 'YES' : 'NO');\nconsole.log('Math:', hasMath ? 'YES' : 'NO');\nconsole.log('Node process:', hasProcess ? 'YES' : 'NO');"
+      },
+      "quizzes": [
+        {
+          "id": "m01-l2-q1",
+          "question": "`document.querySelector()` kiska hissa hai?",
+          "options": ["Core ECMAScript", "Browser Web API (DOM)", "SQL Server", "Node.js File System"],
+          "correctIndex": 1,
+          "explanation": "DOM aur `document` Browser Web APIs hain — server-side Node.js mein available nahi hote."
+        },
+        {
+          "id": "m01-l2-q2",
+          "question": "Inmein se kaunsa feature Browser AUR Node.js dono mein natively chalta hai?",
+          "options": ["document", "window", "Array.prototype.map", "localStorage"],
+          "correctIndex": 2,
+          "explanation": "`Array.map` Core ECMAScript feature hai, isliye har JS runtime mein kaam karta hai."
+        },
+        {
+          "id": "m01-l2-q3",
+          "question": "Browser mein `typeof process` aam taur par kya return karta hai?",
+          "options": ["'object'", "'function'", "'undefined'", "'number'"],
+          "correctIndex": 2,
+          "explanation": "`process` Node.js global object hai, browser mein undefined hota hai."
+        }
+      ]
+    },
+    {
+      "slug": "browser-devtools-and-console",
+      "moduleCode": "M01",
+      "moduleTitle": "JS Intro & Environment Setup",
+      "orderIndex": 3,
+      "title": "Browser DevTools & Console Mastery",
+      "summary": "Sirf console.log nahi — console.warn, console.error, console.table aur debugging mindset seekho jo seniors roz use karte hain.",
+      "durationMinutes": 10,
+      "difficulty": "Beginner",
+      "runtimeBadge": "Web API",
+      "executionMode": "js",
+      "prerequisites": ["JS Engine vs Browser Web APIs vs Node.js"],
+      "whatIsIt": "Browser **DevTools** (`F12` ya `Ctrl+Shift+I`) ek developer ka **X-ray machine** hai. Console tab se aap live variables inspect, errors read, aur quick JS experiments kar sakte ho.",
+      "whyWeNeedIt": "Har bug sirf code dekhne se nahi dikhta. `console.warn`, `console.error`, aur `console.table` se API arrays, user objects, aur warnings turant readable ho jaati hain.",
+      "realWorldUse": "Production support mein jab login fail ho ya cart discount galat lage, developer DevTools Console + Network tab kholkar exact response aur error line pakadta hai.",
+      "dailyLifeAnalogy": "Doctor bina **stethoscope aur blood test** ke treatment nahi karta — developer ke liye DevTools wahi diagnostic kit hai.",
+      "howItWorksInternally": "`console` object alag severity levels (`log`, `info`, `warn`, `error`) aur structured formatting (`table`) support karta hai taaki messages filter aur color-code ho sakein.",
+      "syntax": "console.log('Normal output');\nconsole.info('Helpful info');\nconsole.warn('Warning message');\nconsole.error('Error message');\nconsole.table([{ id: 1, name: 'Amit' }]);",
+      "basicExample": {
+        "title": "Console Levels in Action",
+        "description": "Neeche dekho is academy ka sandboxed console har log level ko alag color se display karta hai.",
+        "mode": "js",
+        "runtimeBadge": "Web API",
+        "code": "console.log('Step 1: App initialized');\nconsole.info('Loaded user preferences');\nconsole.warn('Password expires in 3 days');\nconsole.error('Payment gateway timed out (demo)');",
+        "expectedOutput": "Step 1: App initialized\nLoaded user preferences\nPassword expires in 3 days\nPayment gateway timed out (demo)"
+      },
+      "realWorldExample": {
+        "title": "Employee Directory Table Inspection",
+        "description": "`console.table()` se array of objects ko ek clean readable table mein inspect karo.",
+        "mode": "js",
+        "runtimeBadge": "Web API",
+        "code": "const employees = [\n  { id: 101, name: 'Riya', role: 'Frontend', salary: 65000 },\n  { id: 102, name: 'Kabir', role: 'Backend', salary: 72000 },\n  { id: 103, name: 'Neha', role: 'QA', salary: 52000 }\n];\n\nconsole.table(employees);\nconsole.log('Total employees:', employees.length);",
+        "expectedOutput": "Total employees: 3"
+      },
+      "stepByStepExecution": [
+        "`employees` mein 3 employee objects store hote hain.",
+        "`console.table(employees)` structured columns (`id`, `name`, `role`, `salary`) print karta hai.",
+        "`employees.length` array ka count (`3`) return karta hai."
+      ],
+      "expectedOutput": "Total employees: 3",
+      "commonMistakes": [
+        {
+          "title": "Production code mein sensitive data log karna",
+          "explanation": "Kabhi bhi user password, JWT token ya OTP console mein print mat karo.",
+          "wrongCode": "console.log('Login:', email, password);",
+          "fixedCode": "console.log('Login attempt for:', email);"
+        }
+      ],
+      "bestPractices": [
+        "Labels ke saath log karo: `console.log('cartTotal:', cartTotal)` — akela number confuse karta hai.",
+        "Objects/arrays ke liye `console.table()` use karo.",
+        "Real bugs ke liye DevTools Sources tab mein breakpoints seekho."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "`console.log` aur `console.table` mein kab kaunsa choose karoge?",
+          "answer": "Single values/messages ke liye `console.log`; arrays of objects compare karne ke liye `console.table` zyada readable hota hai.",
+          "difficulty": "Beginner"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m01-l3-ex1",
+          "title": "Severity Logging",
+          "difficulty": "Beginner",
+          "prompt": "`console.log`, `console.warn`, aur `console.error` use karke print karo:\n`Starting checkout`\n`Low stock alert`\n`Coupon expired`",
+          "mode": "js",
+          "starterCode": "// 3 console calls likho\n",
+          "expectedOutput": "Starting checkout\nLow stock alert\nCoupon expired",
+          "hint": "Pehle `log`, doosre mein `warn`, teesre mein `error` use karo.",
+          "solutionCode": "console.log('Starting checkout');\nconsole.warn('Low stock alert');\nconsole.error('Coupon expired');",
+          "points": 10
+        },
+        {
+          "id": "m01-l3-ex2",
+          "title": "Labeled Output",
+          "difficulty": "Beginner",
+          "prompt": "`const items = 4;` ko label ke saath print karo:\n`Cart Items: 4`",
+          "mode": "js",
+          "starterCode": "const items = 4;\n",
+          "expectedOutput": "Cart Items: 4",
+          "hint": "`console.log('Cart Items:', items);`",
+          "solutionCode": "const items = 4;\nconsole.log('Cart Items:', items);",
+          "points": 10
+        }
+      ],
+      "miniChallenge": {
+        "title": "Debug Status Logger",
+        "description": "Ek order summary print karo jisme log, info, warn aur error chaaro use hon.",
+        "requirements": [
+          "Exact order messages print karein.",
+          "Ek status variable use karein."
+        ],
+        "mode": "js",
+        "starterCode": "const orderId = 'ORD-502';\n// Print Order Created, Info, Warn, aur Error\n",
+        "expectedOutput": "Order Created: ORD-502\nPayment verified\nDelivery delayed by 1 day\nSMS gateway offline",
+        "solutionCode": "const orderId = 'ORD-502';\nconsole.log('Order Created:', orderId);\nconsole.info('Payment verified');\nconsole.warn('Delivery delayed by 1 day');\nconsole.error('SMS gateway offline');"
+      },
+      "quizzes": [
+        {
+          "id": "m01-l3-q1",
+          "question": "Array of objects ko tabular format mein dekhne ke liye kaunsa method best hai?",
+          "options": ["console.grid()", "console.table()", "console.rows()", "console.format()"],
+          "correctIndex": 1,
+          "explanation": "`console.table()` structured data ko clean rows aur columns mein dikhata hai."
+        },
+        {
+          "id": "m01-l3-q2",
+          "question": "Production code mein console mein kya kabhi log nahi karna chahiye?",
+          "options": ["App version", "Public product ID", "Passwords aur auth tokens", "Page name"],
+          "correctIndex": 2,
+          "explanation": "Sensitive credentials (passwords, OTP, JWT tokens) console mein expose karna security risk hai."
+        },
+        {
+          "id": "m01-l3-q3",
+          "question": "Warning message dikhane ke liye sahi console method kaunsa hai?",
+          "options": ["console.warn()", "console.alert()", "console.yellow()", "console.caution()"],
+          "correctIndex": 0,
+          "explanation": "`console.warn()` warning severity ke saath log karta hai."
+        }
+      ]
+    },
+    {
+      "slug": "script-loading-defer-async-module",
+      "moduleCode": "M01",
+      "moduleTitle": "JS Intro & Environment Setup",
+      "orderIndex": 4,
+      "title": "Connecting JS to HTML: defer, async & module",
+      "summary": "HTML mein script kahan aur kaise lagayein taaki page fast load ho aur `null` DOM errors kabhi na aayein.",
+      "durationMinutes": 12,
+      "difficulty": "Beginner",
+      "runtimeBadge": "Web API",
+      "executionMode": "dom",
+      "prerequisites": ["Browser DevTools & Console Mastery"],
+      "whatIsIt": "HTML file ke andar JavaScript `<script>` tag se attach hoti hai. Teen modern attributes decide karte hain ki script **kab download aur run** hogi:\n- Normal `<script src=\"app.js\">`: HTML parsing rok deta hai (slow).\n- **`defer`**: Background mein download, aur HTML ready hone ke baad order mein run.\n- **`async`**: Background download, aur ready hote hi turant run (order guaranteed nahi).\n- **`type=\"module\"`**: Modern ES Modules (`import`/`export`), automatic `defer` behavior aur strict mode!",
+      "whyWeNeedIt": "Agar script `<head>` mein bina `defer` ke rakhi ho, to JS chalte waqt body ke buttons bane hi nahi hote — aur `document.getElementById()` **`null`** dekar crash ho jata hai.",
+      "realWorldUse": "Production websites `<script src=\"app.js\" defer></script>` ya `<script type=\"module\" src=\"main.js\"></script>` use karti hain taaki user ko pehle content turant dikhe aur scripts safely DOM se connect hon.",
+      "dailyLifeAnalogy": "Socho ghar bana rahe ho:\n- Normal `<script>`: Painting wale aane tak mason kaam rok de.\n- **`defer`**: Paint truck road par aa jaye, aur deewarein complete hote hi step-by-step paint ho.\n- **`async`**: Courier wala jab pahunche tab turant gate par bell baja de (analytics scripts ke liye mast!).",
+      "howItWorksInternally": "Browser HTML ko top-to-bottom parse karta hai aur DOM tree banata hai. `defer` scripts HTML parse ko block nahi karti aur `DOMContentLoaded` event se just pehle sequence mein execute hoti hain.",
+      "syntax": "<head>\n  <script src=\"app.js\" defer></script>\n  <!-- Modern ES Module (auto-deferred) -->\n  <script type=\"module\" src=\"main.js\"></script>\n</head>",
+      "basicExample": {
+        "title": "Live DOM Update (Defer-Safe Execution)",
+        "description": "Neeche HTML + JS tabs switch karke dekho aur Live Preview mein button click karo!",
+        "mode": "dom",
+        "runtimeBadge": "Web API",
+        "html": "<div class=\"box\">\n  <h3 id=\"heading\">HTML Ready!</h3>\n  <p id=\"status\">Button click karke JS connect test karein.</p>\n  <button id=\"btn\">Run JS Magic</button>\n</div>",
+        "css": "body { font-family: system-ui, sans-serif; padding: 14px; background: #f8fafc; color: #0f172a; margin: 0; }\n.box { background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 18px; }\nh3 { margin: 0 0 6px; color: #4f46e5; }\nbutton { background: #4f46e5; color: #fff; border: 0; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; }",
+        "code": "const heading = document.getElementById('heading');\nconst status = document.getElementById('status');\nconst btn = document.getElementById('btn');\n\nconsole.log('Heading found:', heading !== null);\n\nlet clicks = 0;\nbtn.addEventListener('click', () => {\n  clicks++;\n  heading.textContent = `JS Connected! (${clicks} click${clicks > 1 ? 's' : ''})`;\n  status.textContent = 'DOM element safely update ho gaya!';\n  console.log('Button clicked count:', clicks);\n});",
+        "expectedOutput": "Heading found: true"
+      },
+      "realWorldExample": {
+        "title": "Feature Toggle Notice Banner",
+        "description": "Real app mein theme/offer banner ko JS se safely show aur dismiss karna.",
+        "mode": "dom",
+        "runtimeBadge": "Web API",
+        "html": "<div id=\"banner\" class=\"banner\">\n  <span>Festive Sale: Use code <strong>JS20</strong> for 20% off!</span>\n  <button id=\"closeBtn\">Dismiss</button>\n</div>\n<p id=\"note\">Banner active hai.</p>",
+        "css": "body { font-family: system-ui, sans-serif; padding: 14px; margin: 0; }\n.banner { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: #eef2ff; border: 1px solid #c7d2fe; padding: 12px 14px; border-radius: 10px; color: #1e1b4b; }\nbutton { background: #4f46e5; color: #fff; border: 0; border-radius: 6px; padding: 6px 10px; cursor: pointer; font-weight: 600; }\n.hidden { display: none; }",
+        "code": "const banner = document.getElementById('banner');\nconst closeBtn = document.getElementById('closeBtn');\nconst note = document.getElementById('note');\n\nconsole.log('Banner attached:', Boolean(banner));\n\ncloseBtn.addEventListener('click', () => {\n  banner.classList.add('hidden');\n  note.textContent = 'Banner dismissed cleanly.';\n  console.log('Banner closed by user');\n});",
+        "expectedOutput": "Banner attached: true"
+      },
+      "stepByStepExecution": [
+        "Browser pehle HTML render karke `banner`, `closeBtn`, aur `note` elements create karta hai.",
+        "Deferred script run hoti hai aur teeno elements ko cleanly grab kar leti hai (`null` nahi milta).",
+        "Click event par `.hidden` class add hoti hai aur note text update hota hai."
+      ],
+      "expectedOutput": "Banner attached: true",
+      "commonMistakes": [
+        {
+          "title": "`<head>` mein bina `defer` ke script rakhna",
+          "explanation": "HTML body parse hone se pehle JS chal jaati hai aur `getElementById` null deta hai.",
+          "wrongCode": "<head>\n  <script src=\"app.js\"></script>\n</head>",
+          "fixedCode": "<head>\n  <script src=\"app.js\" defer></script>\n</head>"
+        }
+      ],
+      "bestPractices": [
+        "App scripts ke liye `defer` ya `type=\"module\"` prefer karein.",
+        "Independent third-party scripts (analytics) ke liye `async` use karein."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "`defer` aur `async` mein sabse bada difference kya hai?",
+          "answer": "`defer` scripts ko HTML parse complete hone ke baad exact order mein chalata hai. `async` script download hote hi turant chal jaati hai (order guaranteed nahi).",
+          "difficulty": "Intermediate"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m01-l4-ex1",
+          "title": "Update DOM Title Safely",
+          "difficulty": "Beginner",
+          "prompt": "Element `#title` ka `textContent` badal kar `'Academy Ready'` set karo aur print karo:\n`Updated: Academy Ready`",
+          "mode": "dom",
+          "starterHtml": "<h2 id=\"title\">Old Title</h2>",
+          "starterCss": "body { font-family: system-ui, sans-serif; padding: 14px; } h2 { color: #4f46e5; }",
+          "starterCode": "const titleEl = document.getElementById('title');\n// textContent update aur console.log karo\n",
+          "expectedOutput": "Updated: Academy Ready",
+          "hint": "`titleEl.textContent = 'Academy Ready';`",
+          "solutionCode": "const titleEl = document.getElementById('title');\ntitleEl.textContent = 'Academy Ready';\nconsole.log('Updated:', titleEl.textContent);",
+          "points": 15
+        },
+        {
+          "id": "m01-l4-ex2",
+          "title": "Verify Attribute Knowledge",
+          "difficulty": "Beginner",
+          "prompt": "Console mein sahi HTML attribute print karo jo script order preserve karta hai:\n`Best for ordered app scripts: defer`",
+          "mode": "js",
+          "starterCode": "const attr = '';\nconsole.log('Best for ordered app scripts:', attr);\n",
+          "expectedOutput": "Best for ordered app scripts: defer",
+          "hint": "`const attr = 'defer';`",
+          "solutionCode": "const attr = 'defer';\nconsole.log('Best for ordered app scripts:', attr);",
+          "points": 10
+        }
+      ],
+      "miniChallenge": {
+        "title": "Interactive Welcome Card",
+        "description": "HTML card mein ek button lagao jo click hone par status text update kare aur console par log kare.",
+        "requirements": [
+          "Initial load par `Card ready` print ho.",
+          "Click par `#msg` text `Welcome aboard!` ho jaye."
+        ],
+        "mode": "dom",
+        "starterHtml": "<p id=\"msg\">Click below</p><button id=\"go\">Start</button>",
+        "starterCode": "const msg = document.getElementById('msg');\nconst go = document.getElementById('go');\nconsole.log('Card ready');\n// Click listener add karo\n",
+        "expectedOutput": "Card ready",
+        "solutionCode": "const msg = document.getElementById('msg');\nconst go = document.getElementById('go');\nconsole.log('Card ready');\ngo.addEventListener('click', () => {\n  msg.textContent = 'Welcome aboard!';\n  console.log('Clicked!');\n});"
+      },
+      "quizzes": [
+        {
+          "id": "m01-l4-q1",
+          "question": "Kaunsa `<script>` attribute execution order preserve karta hai?",
+          "options": ["async", "defer", "lazy", "sync"],
+          "correctIndex": 1,
+          "explanation": "`defer` scripts HTML parsing ke baad document order mein run hoti hain."
+        },
+        {
+          "id": "m01-l4-q2",
+          "question": "`<script type=\"module\">` by default kaise load hota hai?",
+          "options": ["HTML ko block karke", "Deferred behavior ke saath", "Sirf click par", "Browser close par"],
+          "correctIndex": 1,
+          "explanation": "ES Module scripts automatically `defer` ki tarah behave karti hain aur strict mode mein chalti hain."
+        },
+        {
+          "id": "m01-l4-q3",
+          "question": "`<head>` mein normal `<script>` lagane se kya common error aata hai?",
+          "options": ["CORS error", "DOM element null milta hai", "CSS delete ho jata hai", "RAM full ho jaati hai"],
+          "correctIndex": 1,
+          "explanation": "Body parse hone se pehle script chalne se `getElementById()` `null` return karta hai."
+        }
+      ]
+    }
+  ]
+}

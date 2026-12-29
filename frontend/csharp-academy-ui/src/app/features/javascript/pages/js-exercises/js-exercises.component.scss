@@ -1,0 +1,53 @@
+.tiny { font-size: 0.72rem; }
+
+.mod-pill {
+  background: var(--jsa-primary-soft);
+  color: var(--jsa-primary);
+  font-size: 0.7rem;
+}
+
+.passed-summary {
+  background: var(--jsa-teal-soft);
+  color: var(--jsa-teal);
+  border: 1px solid rgba(45, 212, 191, 0.3);
+  font-size: 0.82rem;
+  padding: 0.45rem 0.85rem;
+}
+
+.expected-details summary {
+  cursor: pointer;
+  user-select: none;
+}
+
+.terminal-out {
+  background: #070b14;
+  color: #7ee787;
+  padding: 0.7rem 0.9rem;
+  border-radius: 8px;
+  border: 1px solid #22304a;
+  font-size: 0.82rem;
+  white-space: pre-wrap;
+}
+
+.exp-box {
+  background: var(--jsa-primary-soft);
+  border-left: 3px solid var(--jsa-primary);
+}
+
+.status-banner {
+  padding: 0.75rem 0.95rem;
+  border-radius: 10px;
+  border: 1px solid transparent;
+}
+
+.status-banner.ok {
+  background: var(--jsa-teal-soft);
+  border-color: rgba(45, 212, 191, 0.35);
+  color: var(--jsa-teal);
+}
+
+.status-banner.err {
+  background: var(--jsa-danger-soft);
+  border-color: rgba(248, 113, 113, 0.35);
+  color: var(--jsa-danger);
+}

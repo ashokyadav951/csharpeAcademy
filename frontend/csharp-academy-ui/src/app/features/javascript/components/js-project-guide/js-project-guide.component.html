@@ -1,0 +1,148 @@
+<aside class="pg-guide-panel" aria-label="Project instructions and learning guide">
+  <div class="pg-guide-head">
+    <div class="min-w-0">
+      <div class="d-flex align-items-center gap-2 flex-wrap">
+        <span class="pg-diff-badge" [attr.data-diff]="level.difficulty">{{ level.difficulty }}</span>
+        <span class="pg-status-badge" [attr.data-status]="levelStatus">
+          @if (levelStatus === 'completed') { Completed }
+          @else if (levelStatus === 'in_progress') { In Progress }
+          @else { Available }
+        </span>
+        <span class="pg-time"><i class="bi bi-clock"></i> ~{{ level.estimatedMinutes }}m</span>
+      </div>
+      <h2 class="pg-guide-title">{{ level.title }}</h2>
+    </div>
+    <button type="button" class="st-mini-btn" (click)="closeGuide.emit()" title="Hide guide" aria-label="Hide guide">
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+
+  <nav class="pg-guide-tabs" role="tablist">
+    <button type="button" role="tab" [class.active]="guideTab === 'overview'" (click)="tabChange.emit('overview')">Overview</button>
+    <button type="button" role="tab" [class.active]="guideTab === 'guide'" (click)="tabChange.emit('guide')">Steps</button>
+    <button type="button" role="tab" [class.active]="guideTab === 'hints'" (click)="tabChange.emit('hints')">
+      Hints ({{ hintsRevealed }}/{{ level.hints.length }})
+    </button>
+    <button type="button" role="tab" [class.active]="guideTab === 'solution'" (click)="tabChange.emit('solution')">Solution</button>
+  </nav>
+
+  <div class="pg-guide-scroll">
+    @if (guideTab === 'overview') {
+      <div class="pg-sec">
+        <h3>Introduction</h3>
+        <p>{{ level.introduction }}</p>
+      </div>
+      <div class="pg-sec">
+        <h3>Real-World Use Case</h3>
+        <p>{{ level.realWorldUseCase }}</p>
+      </div>
+      <div class="pg-sec">
+        <h3>Learning Objectives</h3>
+        <ul>
+          @for (obj of level.objectives; track obj) {
+            <li>{{ obj }}</li>
+          }
+        </ul>
+      </div>
+      <div class="pg-sec">
+        <h3>Topics Covered</h3>
+        <div class="pg-topic-row">
+          @for (t of level.topics; track t) {
+            <span class="pg-topic-tag">{{ t }}</span>
+          }
+        </div>
+      </div>
+      <div class="pg-sec">
+        <h3>Completion Criteria</h3>
+        <ul class="check-list">
+          @for (c of level.completionCriteria; track c) {
+            <li><i class="bi bi-check2-circle"></i><span>{{ c }}</span></li>
+          }
+        </ul>
+      </div>
+    } @else if (guideTab === 'guide') {
+      <div class="pg-sec">
+        <h3>Step-by-Step Requirements</h3>
+        <ol>
+          @for (r of level.requirements; track r) {
+            <li>{{ r }}</li>
+          }
+        </ol>
+      </div>
+      <div class="pg-sec pg-callout">
+        <h3><i class="bi bi-bullseye"></i> Expected Result</h3>
+        <p>{{ level.expectedOutput }}</p>
+      </div>
+      <div class="pg-sec">
+        <h3>Extra Challenges</h3>
+        <ul>
+          @for (ch of level.challenges; track ch) {
+            <li>{{ ch }}</li>
+          }
+        </ul>
+      </div>
+    } @else if (guideTab === 'hints') {
+      <div class="pg-sec">
+        <h3>Progressive Hints</h3>
+        <p class="pg-muted">Pehle khud try karo! Zaroorat ho tabhi ek-ek hint kholo.</p>
+        <div class="pg-hints-list">
+          @for (h of level.hints; track h; let idx = $index) {
+            @if (idx < hintsRevealed) {
+              <div class="pg-hint-card">
+                <strong>Hint {{ idx + 1 }}</strong>
+                <p>{{ h }}</p>
+              </div>
+            }
+          }
+        </div>
+        @if (hintsRevealed < level.hints.length) {
+          <button type="button" class="pg-action-btn" (click)="revealHint.emit()">
+            <i class="bi bi-lightbulb"></i>
+            <span>Reveal Hint {{ hintsRevealed + 1 }} of {{ level.hints.length }}</span>
+          </button>
+        } @else {
+          <div class="pg-muted small mt-2">Saare hints reveal ho chuke hain.</div>
+        }
+      </div>
+    } @else {
+      <div class="pg-sec">
+        <h3>Reference Solution</h3>
+        @if (!solutionRevealed) {
+          <div class="pg-solution-gate">
+            <i class="bi bi-shield-lock fs-3 mb-2"></i>
+            <p>Solution turant dekhne se pehle khud editor mein attempt zaroor karo. Ready ho?</p>
+            <button type="button" class="pg-action-btn warn" (click)="revealSolution.emit()">
+              <i class="bi bi-eye"></i>
+              <span>I Tried It — Reveal Solution</span>
+            </button>
+          </div>
+        } @else {
+          <p class="pg-muted">Ye ek clean reference implementation hai. Editor mein load karke Run aur modify karo.</p>
+          <button type="button" class="pg-action-btn primary mb-3" (click)="loadSolution.emit()">
+            <i class="bi bi-box-arrow-in-right"></i>
+            <span>Load Solution into Editor</span>
+          </button>
+          <pre class="pg-sol-code font-mono">{{ level.solutionJs }}</pre>
+        }
+      </div>
+    }
+  </div>
+
+  <div class="pg-guide-foot">
+    @if (levelStatus === 'completed') {
+      <div class="pg-done-row">
+        <span class="pg-done-label"><i class="bi bi-check-circle-fill"></i> Completed</span>
+        @if (nextLevelId) {
+          <button type="button" class="pg-action-btn primary" (click)="goNextLevel.emit()">
+            Next Level <i class="bi bi-arrow-right"></i>
+          </button>
+        }
+      </div>
+    } @else {
+      <button type="button" class="pg-complete-btn" (click)="completeLevel.emit()">
+        <i class="bi bi-check2-circle"></i>
+        <span>Mark Level Complete</span>
+      </button>
+    }
+  </div>
+</aside>

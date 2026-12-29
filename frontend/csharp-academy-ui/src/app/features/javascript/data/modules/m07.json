@@ -1,0 +1,259 @@
+{
+  "moduleCode": "M07",
+  "slug": "arrays-objects-deep-dive",
+  "title": "Arrays & Objects Deep Dive",
+  "track": "beginner",
+  "lessons": [
+    {
+      "slug": "arrays-basics-and-mutations",
+      "moduleCode": "M07",
+      "moduleTitle": "Arrays & Objects Deep Dive",
+      "orderIndex": 1,
+      "title": "Arrays Basics: push, pop, shift, unshift",
+      "summary": "ZIP 16_BasicArray.js: Zero-based indexing, length, aur end vs start mutations ka performance effect.",
+      "durationMinutes": 9,
+      "difficulty": "Beginner",
+      "runtimeBadge": "ECMAScript",
+      "executionMode": "js",
+      "prerequisites": ["M06: Strings & Numbers"],
+      "whatIsIt": "**Array** ordered list hoti hai (`index 0, 1, 2...`). Common mutating methods:\n- `push()` / `pop()` — **end** par add/remove (fast `O(1)`!)\n- `unshift()` / `shift()` — **start** par add/remove (slower `O(n)` kyunki sab indexes shift hote hain!)",
+      "whyWeNeedIt": "Stacks, queues, notification lists, aur cart items sab arrays mein manage hote hain.",
+      "realWorldUse": "Toast notification queue, undo/redo history stack (`push`/`pop`).",
+      "dailyLifeAnalogy": "Books ka stack (`push`/`pop` top se easy!) vs movie line ke aage ghusna (`unshift` — sabko peeche khiskana padta hai!).",
+      "howItWorksInternally": "Arrays dynamic objects hain integer keys aur tracked `.length` ke saath.",
+      "syntax": "arr.push('x');    // add end\narr.pop();        // remove end\narr.unshift('a'); // add start\narr.shift();      // remove start",
+      "basicExample": {
+        "title": "push, pop, shift & unshift Demo",
+        "description": "Original ZIP `16_BasicArray.js` clean runnable version!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "const fruits = ['apple', 'banana', 'orange'];\nconst removed = fruits.shift();\nconsole.log('Removed:', removed);\nconsole.log('After shift:', fruits.join(', '));\n\nfruits.unshift('kiwi', 'grape');\nconsole.log('After unshift:', fruits.join(', '));\nconsole.log('Length:', fruits.length);",
+        "expectedOutput": "Removed: apple\nAfter shift: banana, orange\nAfter unshift: kiwi, grape, banana, orange\nLength: 4"
+      },
+      "realWorldExample": {
+        "title": "Undo Stack Using push & pop",
+        "description": "Last action sabse pehle undo hota hai (**LIFO**).",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "const history = ['Typed A', 'Typed B'];\nhistory.push('Bold Text');\nconst undone = history.pop();\nconsole.log('Undid:', undone);\nconsole.log('Remaining:', history.length);",
+        "expectedOutput": "Undid: Bold Text\nRemaining: 2"
+      },
+      "stepByStepExecution": ["`push` adds `'Bold Text'` at index 2.", "`pop` removes and returns `'Bold Text'`."],
+      "expectedOutput": "Undid: Bold Text\nRemaining: 2",
+      "commonMistakes": [{ "title": "Out-of-bounds index ko error samajhna", "explanation": "JS mein `arr[99]` crash nahi karta — silently `undefined` return karta hai!", "wrongCode": "// Expecting crash on arr[99]", "fixedCode": "// Always check index < arr.length" }],
+      "bestPractices": ["High-frequency updates mein `push`/`pop` prefer karo."],
+      "interviewQuestions": [{ "question": "`push()` aur `unshift()` mein kaunsa faster hai?", "answer": "`push()` (`O(1)`) kyunki baaki elements re-index nahi karne padte; `unshift()` `O(n)` hai.", "difficulty": "Beginner" }],
+      "exercises": [
+        { "id": "m07-l1-ex1", "title": "Add & Remove End", "difficulty": "Beginner", "prompt": "`['a', 'b']` mein `'c'` push karo aur print karo `'a,b,c'`.", "mode": "js", "starterCode": "const list = ['a', 'b'];\n", "expectedOutput": "a,b,c", "hint": "`list.push('c'); console.log(list.join(','));`", "solutionCode": "const list = ['a', 'b'];\nlist.push('c');\nconsole.log(list.join(','));", "points": 10 },
+        { "id": "m07-l1-ex2", "title": "Pop Last Item", "difficulty": "Beginner", "prompt": "`[10, 20, 30]` se last element pop karke print karo:\n`Popped: 30`", "mode": "js", "starterCode": "const nums = [10, 20, 30];\n", "expectedOutput": "Popped: 30", "hint": "`console.log('Popped:', nums.pop());`", "solutionCode": "const nums = [10, 20, 30];\nconsole.log('Popped:', nums.pop());", "points": 10 }
+      ],
+      "miniChallenge": { "title": "Replace First Task", "description": "`shift()` se `'old'` hatao aur `unshift('urgent')` daalo.", "requirements": ["Print `urgent,normal`"], "mode": "js", "starterCode": "const tasks = ['old', 'normal'];\n", "expectedOutput": "urgent,normal", "solutionCode": "const tasks = ['old', 'normal'];\ntasks.shift();\ntasks.unshift('urgent');\nconsole.log(tasks.join(','));" },
+      "quizzes": [
+        { "id": "m07-l1-q1", "question": "Array ke end mein item add karne ka method?", "options": ["unshift()", "push()", "shift()", "pop()"], "correctIndex": 1, "explanation": "`push()` end par add karta hai." },
+        { "id": "m07-l1-q2", "question": "`const a = [1,2]; a[5]` kya return karta hai?", "options": ["Error", "null", "undefined", "0"], "correctIndex": 2, "explanation": "Missing index `undefined` deta hai." },
+        { "id": "m07-l1-q3", "question": "LIFO undo stack ke liye kaunsi pair best hai?", "options": ["shift/push", "push/pop", "unshift/pop", "slice/split"], "correctIndex": 1, "explanation": "`push` + `pop` O(1) LIFO operations hain." }
+      ]
+    },
+    {
+      "slug": "array-map-filter-find-sort",
+      "moduleCode": "M07",
+      "moduleTitle": "Arrays & Objects Deep Dive",
+      "orderIndex": 2,
+      "title": "Array map(), filter(), find() & Numeric sort()",
+      "summary": "ZIP 17_ArrayTransformation.js (sort bug fixed!): Declarative transformations aur lexicographic sort trap.",
+      "durationMinutes": 12,
+      "difficulty": "Beginner",
+      "runtimeBadge": "ECMAScript",
+      "executionMode": "js",
+      "prerequisites": ["Arrays Basics"],
+      "diagramId": "array-pipeline",
+      "whatIsIt": "- **`map()`**: Har item transform karke **same-length naya array** banata hai.\n- **`filter()`**: Condition pass karne wale items ka **naya array** banata hai.\n- **`find()`**: **Pehla matching element** return karta hai.\n- **`sort((a,b) => a-b)`**: Numeric sorting (bina comparator ke JS alphabetical sort karta hai: `[10, 2]`!).",
+      "whyWeNeedIt": "Har modern frontend app (Angular/React) list display, search filter, aur table sorting ke liye in methods ko roz use karti hai.",
+      "realWorldUse": "Employee salary hike (`map`), active products filter (`filter`), search by ID (`find`).",
+      "dailyLifeAnalogy": "`filter` = chai ki chhalni. `map` = har apple ko pack karke price tag lagana!",
+      "howItWorksInternally": "`map`/`filter`/`find` non-mutating hain. **`sort()` original array MUTATE karta hai!** Safe copy ke liye `[...nums].sort(...)` (ya ES2023 `toSorted()`).",
+      "syntax": "nums.map(n => n * 2);\nnums.filter(n => n > 10);\nnums.find(n => n.id === 2);\n[...nums].sort((a, b) => a - b);",
+      "basicExample": {
+        "title": "map, filter, find & Fixed Numeric Sort",
+        "description": "Original ZIP `17_ArrayTransformation.js` comment `[1,2,3,5,8]` galat tha — actual output **`[2, 5, 8, 50, 300]`** dekho!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "const numbers = [5, 300, 8, 50, 2];\nconsole.log('Wrong alpha sort:', [...numbers].sort().join(','));\nconsole.log('Right num sort:', [...numbers].sort((a, b) => a - b).join(','));\nconsole.log('Doubled > 10:', numbers.filter(n => n > 5).map(n => n * 2).join(','));\nconsole.log('First > 10:', numbers.find(n => n > 10));",
+        "expectedOutput": "Wrong alpha sort: 2,300,5,50,8\nRight num sort: 2,5,8,50,300\nDoubled > 10: 600,16,100\nFirst > 10: 300"
+      },
+      "realWorldExample": {
+        "title": "Top Scoring Students (From ZIP 17!)",
+        "description": "Students jinke marks >= 80 hain unke naam uppercase mein nikalo.",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "const students = [\n  { name: 'John', score: 80 },\n  { name: 'Jane', score: 60 },\n  { name: 'Jim', score: 95 }\n];\nconst toppers = students.filter(s => s.score >= 80).map(s => s.name.toUpperCase());\nconsole.log('Toppers:', toppers.join(', '));",
+        "expectedOutput": "Toppers: JOHN, JIM"
+      },
+      "stepByStepExecution": ["`filter` keeps `John (80)` and `Jim (95)`.", "`map` extracts uppercase names `['JOHN', 'JIM']`."],
+      "expectedOutput": "Toppers: JOHN, JIM",
+      "commonMistakes": [{ "title": "Numbers par bina comparator ke `.sort()` call karna", "explanation": "Default `.sort()` strings compare karta hai (`'300' < '5'`!).", "wrongCode": "[5, 300, 2].sort(); // [2, 300, 5]!", "fixedCode": "[5, 300, 2].sort((a, b) => a - b); // [2, 5, 300]" }],
+      "bestPractices": ["Original array protect karne ke liye `[...arr].sort(...)` use karo."],
+      "interviewQuestions": [{ "question": "`map()` aur `forEach()` mein main difference?", "answer": "`map()` ek naya transformed array return karta hai; `forEach()` hamesha `undefined` return karta hai.", "difficulty": "Beginner" }],
+      "exercises": [
+        { "id": "m07-l2-ex1", "title": "Double Numbers", "difficulty": "Beginner", "prompt": "`[1, 2, 3]` ko `map()` se double karke print karo: `2,4,6`", "mode": "js", "starterCode": "const nums = [1, 2, 3];\n", "expectedOutput": "2,4,6", "hint": "`nums.map(n => n * 2).join(',')`", "solutionCode": "const nums = [1, 2, 3];\nconsole.log(nums.map(n => n * 2).join(','));", "points": 10 },
+        { "id": "m07-l2-ex2", "title": "Filter Even Only", "difficulty": "Beginner", "prompt": "`[1, 4, 7, 8]` se even numbers print karo: `4,8`", "mode": "js", "starterCode": "const nums = [1, 4, 7, 8];\n", "expectedOutput": "4,8", "hint": "`nums.filter(n => n % 2 === 0).join(',')`", "solutionCode": "const nums = [1, 4, 7, 8];\nconsole.log(nums.filter(n => n % 2 === 0).join(','));", "points": 10 }
+      ],
+      "miniChallenge": { "title": "Sort & Format Prices", "description": "`[999, 120, 450]` ascending sort karke print karo.", "requirements": ["Print `120,450,999`"], "mode": "js", "starterCode": "const prices = [999, 120, 450];\n", "expectedOutput": "120,450,999", "solutionCode": "const prices = [999, 120, 450];\nconsole.log([...prices].sort((a, b) => a - b).join(','));" },
+      "quizzes": [
+        { "id": "m07-l2-q1", "question": "`[10, 2, 30].sort()` bina comparator ke kya deta hai?", "options": ["[2, 10, 30]", "[10, 2, 30]", "[30, 10, 2]", "Error"], "correctIndex": 1, "explanation": "Default sort lexicographic (string) order use karta hai." },
+        { "id": "m07-l2-q2", "question": "Pehla matching element return karne wala method?", "options": ["filter()", "map()", "find()", "reduce()"], "correctIndex": 2, "explanation": "`find()` pehla matching item deta hai." },
+        { "id": "m07-l2-q3", "question": "Inmein se kaunsa method original array **mutate** karta hai?", "options": ["map()", "filter()", "sort()", "find()"], "correctIndex": 2, "explanation": "`sort()` in-place mutate karta hai." }
+      ]
+    },
+    {
+      "slug": "array-reduce-slice-splice-flat-spread",
+      "moduleCode": "M07",
+      "moduleTitle": "Arrays & Objects Deep Dive",
+      "orderIndex": 3,
+      "title": "reduce(), slice() vs splice(), flat(), Spread & Destructuring",
+      "summary": "ZIP 18_ArrayAdvTech.js (splice output bug fixed!): Cart totals with reduce() aur safe slicing vs mutating splice().",
+      "durationMinutes": 12,
+      "difficulty": "Intermediate",
+      "runtimeBadge": "ECMAScript",
+      "executionMode": "js",
+      "prerequisites": ["Array map/filter/find/sort"],
+      "whatIsIt": "- **`reduce((acc, curr) => ..., init)`**: Poore array ko **1 single value** (sum, object, group) mein fold karta hai.\n- **`slice(start, end)`**: Non-mutating copy slice.\n- **`splice(start, count, ...add)`**: **Mutating** remove/replace!\n- **`flat(depth)`**, **Spread (`...`)**, aur **Destructuring (`const [a, b] = arr`)**.",
+      "whyWeNeedIt": "Shopping cart grand total, nested category flattening, aur clean positional unpacking sab inhi tools se hote hain.",
+      "realWorldUse": "`cart.reduce((sum, i) => sum + i.price * i.qty, 0)`",
+      "dailyLifeAnalogy": "`slice` = pizza slice ki photo lena (original intact). `splice` = box se 2 slice nikal kar 2 naye rakh dena!",
+      "howItWorksInternally": "Always pass an explicit initial value (`0` or `{}`) to `reduce()` taaki empty array par `TypeError` crash na ho!",
+      "syntax": "const sum = nums.reduce((acc, n) => acc + n, 0);\nconst [first, second] = ['html', 'css'];\nconst merged = [...a, ...b];",
+      "basicExample": {
+        "title": "Fixed splice Output + reduce + flat + Destructuring",
+        "description": "Original ZIP `18_ArrayAdvTech.js` comment `['apple', 'date']` galat tha — actual output **`apple,x,y,date`** dekho!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "const fruits = ['apple', 'banana', 'cherry', 'date'];\nconst removed = fruits.splice(1, 2, 'x', 'y');\nconsole.log('Removed:', removed.join(','));\nconsole.log('Mutated fruits:', fruits.join(','));\n\nconst nested = [1, [2, [3, 4]]];\nconsole.log('flat(2):', nested.flat(2).join(','));\n\nconst [first, second] = ['html', 'css'];\nconsole.log('Destructured:', first, '&', second);",
+        "expectedOutput": "Removed: banana,cherry\nMutated fruits: apple,x,y,date\nflat(2): 1,2,3,4\nDestructured: html & css"
+      },
+      "realWorldExample": {
+        "title": "Shopping Cart Grand Total With reduce()",
+        "description": "Har item ki price × qty accumulate karke single total nikalo.",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "const cart = [\n  { item: 'Mouse', price: 600, qty: 2 },\n  { item: 'Pad', price: 300, qty: 1 }\n];\nconst total = cart.reduce((acc, cur) => acc + cur.price * cur.qty, 0);\nconsole.log('Cart Total: Rs.' + total);",
+        "expectedOutput": "Cart Total: Rs.1500"
+      },
+      "stepByStepExecution": ["Start: `acc = 0`.", "Item 1: `0 + 600*2 = 1200`.", "Item 2: `1200 + 300*1 = 1500`."],
+      "expectedOutput": "Cart Total: Rs.1500",
+      "commonMistakes": [{ "title": "`reduce()` mein initial value `0` bhoolna", "explanation": "Empty array `[].reduce((a,b) => a+b)` throws **`TypeError`**!", "wrongCode": "[].reduce((a, b) => a + b); // CRASH!", "fixedCode": "[].reduce((a, b) => a + b, 0); // 0" }],
+      "bestPractices": ["Non-mutating copy ke liye `slice()` / spread use karo.", "`reduce()` mein hamesha initial value pass karo."],
+      "interviewQuestions": [{ "question": "`slice()` aur `splice()` mein difference?", "answer": "`slice()` non-mutating subarray copy return karta hai; `splice()` original array modify karta hai.", "difficulty": "Beginner" }],
+      "exercises": [
+        { "id": "m07-l3-ex1", "title": "Sum With reduce", "difficulty": "Beginner", "prompt": "`[10, 20, 30]` ko `reduce()` se sum karke `60` print karo.", "mode": "js", "starterCode": "const nums = [10, 20, 30];\n", "expectedOutput": "60", "hint": "`nums.reduce((a, b) => a + b, 0)`", "solutionCode": "const nums = [10, 20, 30];\nconsole.log(nums.reduce((a, b) => a + b, 0));", "points": 10 },
+        { "id": "m07-l3-ex2", "title": "Array Destructuring", "difficulty": "Beginner", "prompt": "`['Delhi', 'Mumbai']` destructure karke print karo:\n`Delhi - Mumbai`", "mode": "js", "starterCode": "const cities = ['Delhi', 'Mumbai'];\n", "expectedOutput": "Delhi - Mumbai", "hint": "`const [c1, c2] = cities;`", "solutionCode": "const cities = ['Delhi', 'Mumbai'];\nconst [c1, c2] = cities;\nconsole.log(`${c1} - ${c2}`);", "points": 10 }
+      ],
+      "miniChallenge": { "title": "Flatten & Total", "description": "`[[1, 2], [3, 4]]` ko `flat()` aur `reduce()` se total karo.", "requirements": ["Print `Total: 10`"], "mode": "js", "starterCode": "const data = [[1, 2], [3, 4]];\n", "expectedOutput": "Total: 10", "solutionCode": "const data = [[1, 2], [3, 4]];\nconsole.log('Total:', data.flat().reduce((a, b) => a + b, 0));" },
+      "quizzes": [
+        { "id": "m07-l3-q1", "question": "Kaunsa method original array ko mutate **nahi** karta?", "options": ["splice()", "slice()", "push()", "pop()"], "correctIndex": 1, "explanation": "`slice()` shallow copy banata hai." },
+        { "id": "m07-l3-q2", "question": "`[].reduce((a, b) => a + b)` (no init) kya karta hai?", "options": ["0", "undefined", "TypeError", "null"], "correctIndex": 2, "explanation": "Empty array bina initial value ke `TypeError` throw karta hai." },
+        { "id": "m07-l3-q3", "question": "`[1, [2, 3]].flat()` kya return karta hai?", "options": ["[1, 2, 3]", "[1, [2, 3]]", "6", "[2, 3]"], "correctIndex": 0, "explanation": "Default depth `1` se flatten karta hai." }
+      ]
+    },
+    {
+      "slug": "objects-destructuring-and-nested-data",
+      "moduleCode": "M07",
+      "moduleTitle": "Arrays & Objects Deep Dive",
+      "orderIndex": 4,
+      "title": "Objects, Destructuring, Object.* & Nested Data Drills",
+      "summary": "ZIP 08_InterviewQueOne.js + 19_ObjectFile.js: CRUD, Object.keys/values/entries, destructuring, aur nested arrays-in-objects.",
+      "durationMinutes": 12,
+      "difficulty": "Beginner",
+      "runtimeBadge": "ECMAScript",
+      "executionMode": "js",
+      "prerequisites": ["reduce/slice/splice"],
+      "whatIsIt": "Objects **key → value** dictionaries hote hain. Essential tools:\n- `Object.keys(obj)` / `Object.values(obj)` / `Object.entries(obj)`\n- **Destructuring:** `const { name, age } = person;`\n- **Nested data:** Arrays inside Objects & Objects inside Arrays!",
+      "whyWeNeedIt": "Har real API JSON payload nested objects aur arrays ka combo hota hai — destructuring aur `Object.entries` code ko super clean banate hain.",
+      "realWorldUse": "User profile cards, dashboard filter summaries, dynamic form mapping.",
+      "dailyLifeAnalogy": "Object ek **labeled drawer** hai — `person['city']` ya `person.city` se turant item nikal lo!",
+      "howItWorksInternally": "Bracket notation (`obj[key]`) dynamic variable keys allow karta hai; dot notation sirf static valid identifiers ke liye.",
+      "syntax": "const { name, location: { city } } = person;\nObject.keys(person); // ['name', 'age']",
+      "basicExample": {
+        "title": "Destructuring & Object Helpers",
+        "description": "Properties unpack karo aur `Object.keys`/`values` inspect karo.",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "const person = {\n  name: 'Mohit',\n  age: 25,\n  hobbies: ['reading', 'coding'],\n  location: { city: 'Delhi', state: 'Delhi' }\n};\nconst { name, location: { city } } = person;\nconsole.log(`${name} lives in ${city}`);\nconsole.log('First hobby:', person.hobbies[0]);\nconsole.log('Keys:', Object.keys(person).join(', '));",
+        "expectedOutput": "Mohit lives in Delhi\nFirst hobby: reading\nKeys: name, age, hobbies, location"
+      },
+      "realWorldExample": {
+        "title": "Array of Objects Query (From ZIP 08!)",
+        "description": "Nested employee records cleanly access aur summarize karo.",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "const persons = [\n  { name: 'Mohit', age: 25 },\n  { name: 'John', age: 30 }\n];\nfor (const { name, age } of persons) {\n  console.log(`${name}: ${age}`);\n}",
+        "expectedOutput": "Mohit: 25\nJohn: 30"
+      },
+      "stepByStepExecution": ["Loop parameter `{ name, age }` directly destructures each object inside `persons`."],
+      "expectedOutput": "Mohit: 25\nJohn: 30",
+      "commonMistakes": [{ "title": "Dynamic key ke liye dot notation use karna", "explanation": "`const k = 'name'; obj.k` searches literal `'k'`, not `'name'`!", "wrongCode": "const k = 'name'; console.log(user.k); // undefined!", "fixedCode": "const k = 'name'; console.log(user[k]);" }],
+      "bestPractices": ["Nested API data par destructuring + default values use karo."],
+      "interviewQuestions": [{ "question": "`Object.entries(obj)` kya return karta hai?", "answer": "`[[key1, val1], [key2, val2], ...]` array of key-value pairs.", "difficulty": "Beginner" }],
+      "exercises": [
+        { "id": "m07-l4-ex1", "title": "Destructure User City", "difficulty": "Beginner", "prompt": "`{ name: 'Riya', city: 'Jaipur' }` se destructure karke `'Riya - Jaipur'` print karo.", "mode": "js", "starterCode": "const user = { name: 'Riya', city: 'Jaipur' };\n", "expectedOutput": "Riya - Jaipur", "hint": "`const { name, city } = user;`", "solutionCode": "const user = { name: 'Riya', city: 'Jaipur' };\nconst { name, city } = user;\nconsole.log(`${name} - ${city}`);", "points": 10 },
+        { "id": "m07-l4-ex2", "title": "Count Keys", "difficulty": "Beginner", "prompt": "`Object.keys({ a: 1, b: 2, c: 3 }).length` print karo: `3`", "mode": "js", "starterCode": "const obj = { a: 1, b: 2, c: 3 };\n", "expectedOutput": "3", "hint": "`Object.keys(obj).length`", "solutionCode": "const obj = { a: 1, b: 2, c: 3 };\nconsole.log(Object.keys(obj).length);", "points": 10 }
+      ],
+      "miniChallenge": { "title": "Nested Hobby Lookup", "description": "`users[1].hobbies[0]` print karo.", "requirements": ["Print `chess`"], "mode": "js", "starterCode": "const users = [\n  { name: 'A', hobbies: ['music'] },\n  { name: 'B', hobbies: ['chess', 'cricket'] }\n];\n", "expectedOutput": "chess", "solutionCode": "const users = [\n  { name: 'A', hobbies: ['music'] },\n  { name: 'B', hobbies: ['chess', 'cricket'] }\n];\nconsole.log(users[1].hobbies[0]);" },
+      "quizzes": [
+        { "id": "m07-l4-q1", "question": "Dynamic variable key access karne ke liye sahi syntax?", "options": ["obj.keyVar", "obj[keyVar]", "obj->keyVar", "obj::keyVar"], "correctIndex": 1, "explanation": "Bracket notation variable key evaluate karti hai." },
+        { "id": "m07-l4-q2", "question": "`Object.values({ a: 10, b: 20 })` kya deta hai?", "options": ["['a', 'b']", "[10, 20]", "30", "[['a',10]]"], "correctIndex": 1, "explanation": "`Object.values()` array of values return karta hai." },
+        { "id": "m07-l4-q3", "question": "`const { a = 5 } = {};` mein `a` kya hoga?", "options": ["undefined", "null", "5", "Error"], "correctIndex": 2, "explanation": "Destructuring default value `5` assign hoti hai." }
+      ]
+    },
+    {
+      "slug": "shallow-vs-deep-copy-structured-clone",
+      "moduleCode": "M07",
+      "moduleTitle": "Arrays & Objects Deep Dive",
+      "orderIndex": 5,
+      "title": "Shallow vs Deep Copy & structuredClone()",
+      "summary": "NEW modern lesson: Spread sirf 1st level copy karta hai — nested objects ke liye structuredClone() aur Object.freeze()!",
+      "durationMinutes": 10,
+      "difficulty": "Intermediate",
+      "runtimeBadge": "ECMAScript",
+      "executionMode": "js",
+      "prerequisites": ["Objects & Stack vs Heap"],
+      "whatIsIt": "- **Shallow Copy (`{ ...obj }`):** Sirf **top level** copy karta hai — nested objects phir bhi **shared** rehte hain!\n- **Deep Copy (`structuredClone(obj)`):** Poore nested tree ki **100% independent copy** banata hai!",
+      "whyWeNeedIt": "Edit form modal mein user address change karke 'Cancel' dabaye to agar shallow copy hui, original nested `user.address` already corrupt ho chuka hota hai!",
+      "realWorldUse": "Form draft editing, undo snapshots, immutable store reducers.",
+      "dailyLifeAnalogy": "Shallow copy = ghar ki bahar ki photo copy; andar ka fridge wahi shared hai. Deep copy = poora naya ghar duplicate karna!",
+      "howItWorksInternally": "`structuredClone()` built-in standard algorithm se Dates, Maps, Sets, arrays aur circular refs bhi clone kar leta hai (functions clone nahi karta).",
+      "syntax": "const deep = structuredClone(original);\nObject.freeze(config); // top-level immutable",
+      "basicExample": {
+        "title": "Shallow Copy Trap vs Deep structuredClone()",
+        "description": "Dekho `{ ...user }` mein nested city leak hoti hai, par `structuredClone` mein original safe rehta hai!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "const user = { name: 'Riya', address: { city: 'Delhi' } };\n\nconst shallow = { ...user };\nshallow.address.city = 'Pune';\nconsole.log('After shallow mutate, orig:', user.address.city);\n\nconst deep = structuredClone(user);\ndeep.address.city = 'Goa';\nconsole.log('After deep mutate, orig:', user.address.city, '| deep:', deep.address.city);",
+        "expectedOutput": "After shallow mutate, orig: Pune\nAfter deep mutate, orig: Pune | deep: Goa"
+      },
+      "realWorldExample": {
+        "title": "Safe Form Draft Snapshot",
+        "description": "User draft cancel karne par original record intact rehta hai.",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "const saved = { title: 'JS Guide', meta: { views: 100 } };\nconst draft = structuredClone(saved);\ndraft.meta.views = 999;\nconsole.log('Saved views:', saved.meta.views);\nconsole.log('Draft views:', draft.meta.views);",
+        "expectedOutput": "Saved views: 100\nDraft views: 999"
+      },
+      "stepByStepExecution": ["`structuredClone(saved)` creates completely separate `meta` object.", "Updating `draft.meta.views` never touches `saved.meta.views`."],
+      "expectedOutput": "Saved views: 100\nDraft views: 999",
+      "commonMistakes": [{ "title": "`{ ...nested }` ko deep copy samajhna", "explanation": "Spread sirf 1st level clone karta hai; nested arrays/objects shared rehte hain!", "wrongCode": "const c = { ...user }; c.addr.zip = '000'; // mutates user!", "fixedCode": "const c = structuredClone(user);" }],
+      "bestPractices": ["Modern runtimes mein deep copy ke liye `structuredClone()` prefer karo (`JSON.parse(JSON.stringify())` dates aur `undefined` kho deta hai!)."],
+      "interviewQuestions": [{ "question": "`JSON.parse(JSON.stringify(obj))` ki 2 limitations?", "answer": "Functions, `undefined`, `Symbol` drop kar deta hai aur `Date` ko string bana deta hai; circular refs par crash hota hai.", "difficulty": "Intermediate" }],
+      "exercises": [
+        { "id": "m07-l5-ex1", "title": "Fix Nested Mutation", "difficulty": "Intermediate", "prompt": "`structuredClone` use karo taaki `orig.cfg.dark` `false` hi rahe.", "mode": "js", "starterCode": "const orig = { cfg: { dark: false } };\nconst clone = { ...orig };\nclone.cfg.dark = true;\nconsole.log(orig.cfg.dark, clone.cfg.dark);\n", "expectedOutput": "false true", "hint": "`const clone = structuredClone(orig);`", "solutionCode": "const orig = { cfg: { dark: false } };\nconst clone = structuredClone(orig);\nclone.cfg.dark = true;\nconsole.log(orig.cfg.dark, clone.cfg.dark);", "points": 15 },
+        { "id": "m07-l5-ex2", "title": "Freeze Top-Level Config", "difficulty": "Beginner", "prompt": "`Object.freeze(cfg)` check karo with `Object.isFrozen(cfg)`:\n`Frozen: true`", "mode": "js", "starterCode": "const cfg = { env: 'prod' };\n", "expectedOutput": "Frozen: true", "hint": "`Object.freeze(cfg); console.log('Frozen:', Object.isFrozen(cfg));`", "solutionCode": "const cfg = { env: 'prod' };\nObject.freeze(cfg);\nconsole.log('Frozen:', Object.isFrozen(cfg));", "points": 10 }
+      ],
+      "miniChallenge": { "title": "Independent Nested Array", "description": "`structuredClone` se nested `tags` array clone karke original intact rakho.", "requirements": ["Print `Orig tags: 1 | Copy tags: 2`"], "mode": "js", "starterCode": "const post = { tags: ['js'] };\n", "expectedOutput": "Orig tags: 1 | Copy tags: 2", "solutionCode": "const post = { tags: ['js'] };\nconst copy = structuredClone(post);\ncopy.tags.push('es2025');\nconsole.log(`Orig tags: ${post.tags.length} | Copy tags: ${copy.tags.length}`);" },
+      "quizzes": [
+        { "id": "m07-l5-q1", "question": "Spread `{ ...obj }` kitne levels copy karta hai?", "options": ["All levels", "Sirf 1st level (shallow)", "2 levels", "0 levels"], "correctIndex": 1, "explanation": "Spread operator shallow copy banata hai." },
+        { "id": "m07-l5-q2", "question": "Built-in modern deep copy method kaunsa hai?", "options": ["Object.deepCopy()", "structuredClone()", "Array.clone()", "JSON.clone()"], "correctIndex": 1, "explanation": "`structuredClone()` standard deep-copy API hai." },
+        { "id": "m07-l5-q3", "question": "`structuredClone()` kya clone nahi kar sakta?", "options": ["Nested objects", "Arrays", "Functions", "Dates"], "correctIndex": 2, "explanation": "Functions clone karne par `DataCloneError` aata hai." }
+      ]
+    }
+  ]
+}

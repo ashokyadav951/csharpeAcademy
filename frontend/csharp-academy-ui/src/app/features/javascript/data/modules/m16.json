@@ -1,0 +1,541 @@
+{
+  "moduleCode": "M16",
+  "slug": "performance-debounce-throttle",
+  "title": "Performance: Debounce, Throttle & Debugger",
+  "track": "advanced",
+  "confidenceMilestone": {
+    "title": "Runtime Performance, Rate-Limiting & Debugging Mastered",
+    "understands": [
+      "Implementing closure-powered **Debounce** (fire once after pause) for search & autocomplete",
+      "Implementing **Throttle** (max 1 call per interval) for scroll, resize & drag handlers",
+      "Using `debugger`, conditional breakpoints, Watch panel, and Call Stack inspection in DevTools",
+      "Eliminating layout thrashing via `DocumentFragment` batching and `requestAnimationFrame`"
+    ],
+    "canBuild": "Zero-spam autocomplete search inputs, buttery-smooth scroll trackers, and fast bulk list renderers.",
+    "reusedConcepts": ["Closures (M08)", "Timers (M11)", "DOM Manipulation & Reflow (M10)"],
+    "nextChallenge": "Step into Professional Engineering in M17: Clean Architecture & Security Basics!"
+  },
+  "lessons": [
+    {
+      "slug": "debounce-search-and-inputs",
+      "moduleCode": "M16",
+      "moduleTitle": "Performance: Debounce, Throttle & Debugger",
+      "orderIndex": 1,
+      "title": "Debounce: Stop Spamming APIs on Rapid Typing",
+      "summary": "Closure + `clearTimeout` + `setTimeout` se user ke pause hone par sirf **1** search call bhejo!",
+      "durationMinutes": 13,
+      "difficulty": "Advanced",
+      "runtimeBadge": "ECMAScript",
+      "executionMode": "js",
+      "prerequisites": ["Closures (M08)", "Timers (M11)"],
+      "diagramId": "debounce-throttle",
+      "learningObjectives": [
+        "Explain **Debounce** vs raw event firing in one clear sentence.",
+        "Write a reusable `debounce(fn, delay)` preserving arguments and `this`.",
+        "Add a `.cancel()` method for safe cleanup on unmount.",
+        "Apply debounce to search inputs, auto-save drafts, and resize recalculations."
+      ],
+      "realWorldProblem": "User `'javascript'` type karta hai (10 letters) → bina debounce ke **10 redundant API calls** backend ko hit karti hain, bill badhta hai aur purane results flicker karte hain!",
+      "whatIsIt": "**Debounce** rapidly firing events ko delay karta hai: jab tak user `delay` ms tak **pause** na kare, function **run nahi hota** — har naya call pichhle timer ko cancel (`clearTimeout`) karke reset kar deta hai!",
+      "whyWeNeedIt": "Cuts API calls by 80–90%, prevents stale race conditions, and keeps typing silky smooth.",
+      "realWorldUse": "Search autocomplete, email availability checks, auto-save editors, and window resize recalculations.",
+      "dailyLifeAnalogy": "**Elevator door**: Har naye bande ke aate hi door close timer **reset** ho jata hai! Jab 3 second tak koi na aaye, tabhi door band (execute) hota hai!",
+      "howItWorksInternally": "`timerId` closure mein stored rehta hai. Each call runs `clearTimeout(timerId)` then schedules a brand-new `setTimeout(() => fn.apply(this, args), delay)`.",
+      "syntax": "function debounce(fn, delay = 300) {\n  let timerId;\n  return function (...args) {\n    clearTimeout(timerId);\n    timerId = setTimeout(() => fn.apply(this, args), delay);\n  };\n}",
+      "basicExample": {
+        "title": "Reusable debounce() Firing Only Once for 4 Keystrokes!",
+        "description": "4 rapid calls `'j'`, `'ja'`, `'jav'`, `'java'` — backend API **sirf 1 baar** `'java'` ke saath call hoti hai!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "function debounce(fn, delay) {\n  let timerId;\n  return function (...args) {\n    clearTimeout(timerId);\n    timerId = setTimeout(() => fn.apply(this, args), delay);\n  };\n}\n\nlet calls = 0;\nconst search = debounce((q) => {\n  calls++;\n  console.log(`API call #${calls}: ${q}`);\n}, 25);\n\nsearch('j');\nsearch('ja');\nsearch('jav');\nsearch('java');",
+        "expectedOutput": "API call #1: java"
+      },
+      "realWorldExample": {
+        "title": "Debounce With .cancel() Cleanup Method",
+        "description": "Component destroy hone par pending debounced call ko `.cancel()` se safely rok do!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "function createDebounced(fn, delay) {\n  let timerId;\n  const wrapped = (...args) => {\n    clearTimeout(timerId);\n    timerId = setTimeout(() => fn(...args), delay);\n  };\n  wrapped.cancel = () => clearTimeout(timerId);\n  return wrapped;\n}\n\nconst saveDraft = createDebounced((txt) => console.log('Saved:', txt), 30);\nsaveDraft('Draft 1');\nsaveDraft.cancel();\nconsole.log('Cancelled before firing');",
+        "expectedOutput": "Cancelled before firing"
+      },
+      "stepByStepExecution": [
+        "`saveDraft('Draft 1')` timer schedule karta hai.",
+        "`saveDraft.cancel()` `clearTimeout(timerId)` call karke timer cancel karta hai.",
+        "Callback kabhi run nahi hota — zero stale updates after unmount!"
+      ],
+      "expectedOutput": "Cancelled before firing",
+      "commonMistakes": [
+        {
+          "title": "Timer ID ko function ke andar local rakhna (closure miss!)",
+          "explanation": "Agar `let timerId` inner returned function ke andar ho, to har call fresh `undefined` banayega aur debounce bilkul kaam nahi karega!",
+          "wrongCode": "const run = () => { let id; clearTimeout(id); id = setTimeout(fn, 200); };",
+          "fixedCode": "function debounce(fn, d) { let id; return (...a) => { clearTimeout(id); id = setTimeout(() => fn(...a), d); }; }"
+        }
+      ],
+      "bestPractices": [
+        "Use `250–350ms` delay for search inputs and `500–1000ms` for auto-save drafts.",
+        "Pair debounced search with `AbortController` (M12) for zero race conditions."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "`debounce` mein `fn.apply(this, args)` kyun likhte hain instead of `fn()`?",
+          "answer": "Original caller ka `this` context aur saare passed arguments preserve karne ke liye.",
+          "difficulty": "Intermediate"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m16-db-ex1",
+          "title": "Implement Basic Debounce",
+          "difficulty": "Intermediate",
+          "prompt": "`debounce` complete karo taaki 3 rapid calls sirf `'final'` print karein.",
+          "mode": "js",
+          "starterCode": "function debounce(fn, d) {\n  let id;\n  return (...args) => {\n    // clearTimeout + setTimeout\n  };\n}\nconst log = debounce((v) => console.log(v), 20);\nlog('first'); log('second'); log('final');\n",
+          "expectedOutput": "final",
+          "hint": "`clearTimeout(id); id = setTimeout(() => fn(...args), d);`",
+          "solutionCode": "function debounce(fn, d) {\n  let id;\n  return (...args) => {\n    clearTimeout(id);\n    id = setTimeout(() => fn(...args), d);\n  };\n}\nconst log = debounce((v) => console.log(v), 20);\nlog('first'); log('second'); log('final');",
+          "solutionExplanation": "Pehle 2 timers cancel ho jate hain; sirf last `'final'` fire hota hai.",
+          "points": 20
+        },
+        {
+          "id": "m16-db-ex2",
+          "title": "Pick Debounce vs Throttle",
+          "difficulty": "Beginner",
+          "prompt": "Search autocomplete ke liye best technique print karo:\n`Debounce`",
+          "mode": "js",
+          "starterCode": "// Print technique name\n",
+          "expectedOutput": "Debounce",
+          "hint": "User ke typing rukne ke baad call bhejte hain!",
+          "solutionCode": "console.log('Debounce');",
+          "solutionExplanation": "Debounce waits for a pause before invoking the search request.",
+          "points": 10
+        }
+      ],
+      "miniChallenge": {
+        "title": "Leading Debounce Flag",
+        "description": "Agar `immediate = true` ho to pehla call turant `'NOW'` print kare.",
+        "requirements": ["Print `NOW`"],
+        "mode": "js",
+        "starterCode": "function debounceLead(fn, d) {\n  let id;\n  return (...args) => {\n    if (!id) fn(...args);\n    clearTimeout(id);\n    id = setTimeout(() => { id = null; }, d);\n  };\n}\nconst go = debounceLead((x) => console.log(x), 30);\ngo('NOW'); go('SKIP');\n",
+        "expectedOutput": "NOW",
+        "solutionCode": "function debounceLead(fn, d) {\n  let id;\n  return (...args) => {\n    if (!id) fn(...args);\n    clearTimeout(id);\n    id = setTimeout(() => { id = null; }, d);\n  };\n}\nconst go = debounceLead((x) => console.log(x), 30);\ngo('NOW'); go('SKIP');"
+      },
+      "whatCanYouBuildNow": "Production search inputs with `.cancel()` cleanup (just like Live Project #16!).",
+      "nextLessonConnection": "Jab continuous bursts ke dauran **steady updates** chahiye hon — use karo **Throttle**!",
+      "quizzes": [
+        {
+          "id": "m16-db-q1",
+          "question": "`debounce` ke andar kaunsa concept `timerId` ko calls ke beech zinda rakhta hai?",
+          "options": ["Closure", "Recursion", "Hoisting", "Polymorphism"],
+          "correctIndex": 0,
+          "explanation": "Returned inner function outer `timerId` ko closure backpack mein preserve karta hai."
+        },
+        {
+          "id": "m16-db-q2",
+          "question": "Search input mein 8 rapid keystrokes ke baad `debounce(search, 300)` kitni API calls karega?",
+          "options": ["8", "1", "4", "0"],
+          "correctIndex": 1,
+          "explanation": "300ms pause ke baad sirf 1 call latest query ke saath fire hoti hai."
+        },
+        {
+          "id": "m16-db-q3",
+          "question": "Purana pending timer cancel karne ke liye kaunsa function use hota hai?",
+          "options": ["stopTimer", "cancelTimeout", "clearTimeout", "deleteTimer"],
+          "correctIndex": 2,
+          "explanation": "`clearTimeout(timerId)` previous scheduled execution ko abort karta hai."
+        }
+      ]
+    },
+    {
+      "slug": "throttle-scroll-resize-events",
+      "moduleCode": "M16",
+      "moduleTitle": "Performance: Debounce, Throttle & Debugger",
+      "orderIndex": 2,
+      "title": "Throttle: Steady Execution Under Continuous Bursts",
+      "summary": "Scroll, resize, drag aur button-double-click protection ke liye **Throttle** — maximum 1 call per time window!",
+      "durationMinutes": 12,
+      "difficulty": "Advanced",
+      "runtimeBadge": "ECMAScript",
+      "executionMode": "js",
+      "prerequisites": ["Debounce"],
+      "diagramId": "debounce-throttle",
+      "learningObjectives": [
+        "Implement timestamp-based `throttle(fn, limitMs)`.",
+        "Compare **Debounce** (wait for quiet) vs **Throttle** (regular max-rate pulse).",
+        "Prevent double-submit clicks on Payment/Order buttons.",
+        "Explain when `requestAnimationFrame` is better than time-based throttle for animations."
+      ],
+      "realWorldProblem": "Agar user continuously 10 second scroll kare to Debounce kabhi fire nahi hoga (no pause!), aur raw handler 600 baar fire karke FPS gira dega! **Throttle** steady rate guarantee karta hai.",
+      "whatIsIt": "**Throttle** guarantee karta hai ki function `limit` ms window mein **maximum 1 baar** run kare — chahe event 1000 baar fire ho.",
+      "whyWeNeedIt": "Keeps scroll-progress bars, parallax, drag handlers, and rate-limited buttons smooth and safe.",
+      "realWorldUse": "Scroll reading-progress indicator, infinite scroll check, resize analytics, mouse drag tracking, and preventing double payment clicks.",
+      "dailyLifeAnalogy": "**Water tap with flow limiter**: chahe pressure kitna bhi badhe, paani ek **fixed steady rate** par hi niklega — flood nahi hoga!",
+      "howItWorksInternally": "Track `lastRun = 0` inside closure. On each call compare `Date.now() - lastRun >= limit`: if true, update `lastRun = now` and invoke `fn`!",
+      "syntax": "function throttle(fn, limit) {\n  let last = 0;\n  return function (...args) {\n    const now = Date.now();\n    if (now - last >= limit) {\n      last = now;\n      fn.apply(this, args);\n    }\n  };\n}",
+      "basicExample": {
+        "title": "Throttle Allowing Only 1 Burst Call Per Window",
+        "description": "5 immediate back-to-back calls mein se sirf **pehli call** execute hoti hai, baaki 4 block!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "function throttle(fn, limit) {\n  let last = 0;\n  return function (...args) {\n    const now = Date.now();\n    if (now - last >= limit) {\n      last = now;\n      fn.apply(this, args);\n    }\n  };\n}\n\nconst trackScroll = throttle((y) => console.log('Handled scroll Y:', y), 100);\ntrackScroll(10);\ntrackScroll(20);\ntrackScroll(30);\ntrackScroll(40);\ntrackScroll(50);",
+        "expectedOutput": "Handled scroll Y: 10"
+      },
+      "realWorldExample": {
+        "title": "Double-Click Payment Guard + Subsequent Window",
+        "description": "Rapid double-click block hota hai, par window complete hone ke baad next legitimate call pass hota hai!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "function throttle(fn, limit) {\n  let last = 0;\n  return (...args) => {\n    const now = Date.now();\n    if (now - last >= limit) {\n      last = now;\n      fn(...args);\n    }\n  };\n}\n\nconst pay = throttle((id) => console.log('Charging order:', id), 20);\npay('ORD-1');\npay('ORD-1-DUP'); // blocked!\nsetTimeout(() => pay('ORD-2'), 35);",
+        "expectedOutput": "Charging order: ORD-1\nCharging order: ORD-2"
+      },
+      "stepByStepExecution": [
+        "`ORD-1` passes (`Date.now() - 0 >= 20`).",
+        "`ORD-1-DUP` arrives 0ms later → blocked!",
+        "After 35ms (`>= 20ms`), `ORD-2` executes cleanly."
+      ],
+      "expectedOutput": "Charging order: ORD-1\nCharging order: ORD-2",
+      "commonMistakes": [
+        {
+          "title": "Visual animations ke liye fixed 100ms throttle use karna",
+          "explanation": "100ms = 10fps (choppy!). Smooth visual animations ke liye `requestAnimationFrame` (~60fps) use karo.",
+          "wrongCode": "window.addEventListener('scroll', throttle(moveParallax, 100));",
+          "fixedCode": "requestAnimationFrame(moveParallax);"
+        }
+      ],
+      "bestPractices": [
+        "Combine `{ passive: true }` with scroll/touch listeners so browser scrolling stays instant.",
+        "Use `Debounce` for end-of-action (search), `Throttle` for during-action (scroll/drag)."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "1 line mein Debounce vs Throttle difference?",
+          "answer": "**Debounce** pause ke baad 1 baar run hota hai; **Throttle** continuous bursts ke dauran har `N` ms mein max 1 baar run hota hai.",
+          "difficulty": "Beginner"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m16-th-ex1",
+          "title": "Build Timestamp Throttle",
+          "difficulty": "Intermediate",
+          "prompt": "`throttle` likho taaki 3 immediate calls mein sirf `'hit 1'` print ho.",
+          "mode": "js",
+          "starterCode": "function throttle(fn, limit) {\n  let last = 0;\n  return (...args) => {\n    // implement\n  };\n}\nconst hit = throttle((n) => console.log('hit', n), 100);\nhit(1); hit(2); hit(3);\n",
+          "expectedOutput": "hit 1",
+          "hint": "`const now = Date.now(); if (now - last >= limit) { last = now; fn(...args); }`",
+          "solutionCode": "function throttle(fn, limit) {\n  let last = 0;\n  return (...args) => {\n    const now = Date.now();\n    if (now - last >= limit) { last = now; fn(...args); }\n  };\n}\nconst hit = throttle((n) => console.log('hit', n), 100);\nhit(1); hit(2); hit(3);",
+          "solutionExplanation": "Closure `last` tracks previous allowed execution timestamp.",
+          "points": 20
+        },
+        {
+          "id": "m16-th-ex2",
+          "title": "Choose Scroll Rate Limiter",
+          "difficulty": "Beginner",
+          "prompt": "Continuous scroll progress bar update ke liye sahi technique print karo:\n`Throttle`",
+          "mode": "js",
+          "starterCode": "// Print technique\n",
+          "expectedOutput": "Throttle",
+          "hint": "Continuous scroll par steady periodic updates chahiye.",
+          "solutionCode": "console.log('Throttle');",
+          "solutionExplanation": "Throttle periodic updates deta rehta hai even without a pause.",
+          "points": 10
+        }
+      ],
+      "miniChallenge": {
+        "title": "Count Allowed vs Blocked Calls",
+        "description": "5 immediate calls par throttle se kitni allowed (`1`) aur kitni blocked (`4`) print karo.",
+        "requirements": ["Print `Allowed: 1 | Blocked: 4`"],
+        "mode": "js",
+        "starterCode": "let allowed = 0, blocked = 0, last = 0;\nfunction call() {\n  // track\n}\nfor (let i = 0; i < 5; i++) call();\nconsole.log(`Allowed: ${allowed} | Blocked: ${blocked}`);\n",
+        "expectedOutput": "Allowed: 1 | Blocked: 4",
+        "solutionCode": "let allowed = 0, blocked = 0, last = 0;\nfunction call() {\n  const now = Date.now();\n  if (now - last >= 100) { last = now; allowed++; }\n  else blocked++;\n}\nfor (let i = 0; i < 5; i++) call();\nconsole.log(`Allowed: ${allowed} | Blocked: ${blocked}`);"
+      },
+      "whatCanYouBuildNow": "Smooth scroll trackers and double-click-proof action handlers.",
+      "nextLessonConnection": "Ab seekhte hain pro bugs hunt karna: **Debugger, Breakpoints & Profiling**!",
+      "quizzes": [
+        {
+          "id": "m16-th-q1",
+          "question": "Scroll event listener performance improve karne ke liye kaunsa option use karte hain?",
+          "options": ["{ sync: true }", "{ passive: true }", "{ block: true }", "{ eval: true }"],
+          "correctIndex": 1,
+          "explanation": "`passive: true` browser ko batata hai ki listener `preventDefault()` nahi karega, enabling smooth scrolling."
+        },
+        {
+          "id": "m16-th-q2",
+          "question": "Payment button par double-click rokne ke liye kaunsa pattern perfect hai?",
+          "options": ["Recursion", "Hoisting", "Throttle / disable state", "JSON.parse"],
+          "correctIndex": 2,
+          "explanation": "Leading throttle + disabled button state duplicate transactions rokta hai."
+        },
+        {
+          "id": "m16-th-q3",
+          "question": "Smooth 60fps scroll animation ke liye `setInterval` se best API kaunsa hai?",
+          "options": ["setTimeout(0)", "eval()", "document.write()", "requestAnimationFrame"],
+          "correctIndex": 3,
+          "explanation": "`requestAnimationFrame` monitor ke refresh cycle (60/120Hz) ke saath sync hota hai."
+        }
+      ]
+    },
+    {
+      "slug": "debugger-breakpoints-and-profiling",
+      "moduleCode": "M16",
+      "moduleTitle": "Performance: Debounce, Throttle & Debugger",
+      "orderIndex": 3,
+      "title": "Debugger Statement, Breakpoints & Timing",
+      "summary": "`console.log` spamming band karo! `debugger`, conditional breakpoints, `performance.now()` timing aur structured tracing.",
+      "durationMinutes": 11,
+      "difficulty": "Advanced",
+      "runtimeBadge": "Web API",
+      "executionMode": "js",
+      "prerequisites": ["Browser DevTools (M01)", "Call Stack (M14)"],
+      "learningObjectives": [
+        "Pause code cleanly using DevTools breakpoints and `debugger`.",
+        "Use **Conditional Breakpoints** (e.g. `i === 99`) instead of clicking Resume 100 times.",
+        "Measure real elapsed duration with `console.time` / `performance.now()`.",
+        "Assert invariants cleanly with `console.assert()`."
+      ],
+      "realWorldProblem": "Loop mein bug sirf iteration #97 par aata hai — 50 `console.log` lines daalkar reload karne mein ghanton waste hote hain!",
+      "whatIsIt": "Modern JS debugging combines **interactive breakpoints** (`Sources` panel / `debugger` keyword), **variable inspection** (`Watch` / `Scope`), and **performance measurement** (`performance.now()`).",
+      "whyWeNeedIt": "Cuts bug-fixing time dramatically by inspecting live state at the exact failing line.",
+      "realWorldUse": "Hunting intermittent state bugs, profiling slow loops/filters, and validating production bug reports.",
+      "dailyLifeAnalogy": "`console.log` = cctv footage baad mein dekhna; **Breakpoint / `debugger`** = movie ko exact scene par **PAUSE** karke har object check karna!",
+      "howItWorksInternally": "When DevTools is open, hitting `debugger;` suspends the JS thread immediately inside the current Execution Context, exposing exact live Call Stack, Closures, and variables. With DevTools closed, `debugger;` is a no-op (still remove before production!).",
+      "syntax": "if (order.total < 0) debugger; // pause ONLY when bug hits\nconsole.assert(order.total >= 0, 'Negative total!');\nconst start = performance.now();\n// work...\nconst ms = performance.now() - start;",
+      "basicExample": {
+        "title": "Invariant Checks With console.assert & Timing",
+        "description": "Measure execution cleanly bina external libraries ke!",
+        "mode": "js",
+        "runtimeBadge": "Web API",
+        "code": "function calcSum(limit) {\n  let sum = 0;\n  for (let i = 1; i <= limit; i++) sum += i;\n  return sum;\n}\n\nconst res = calcSum(100);\nconsole.assert(res === 5050, 'Math mismatch!');\nconsole.log('Sum 1..100:', res);\nconsole.log('Formula match:', res === (100 * 101) / 2);",
+        "expectedOutput": "Sum 1..100: 5050\nFormula match: true"
+      },
+      "realWorldExample": {
+        "title": "Diagnose Buggy Discount Logic Systematically",
+        "description": "Trace step inputs/outputs to isolate a percentage vs flat-amount bug!",
+        "mode": "js",
+        "runtimeBadge": "Web API",
+        "code": "function buggyPrice(price, pct) {\n  return price - pct; // BUG: subtracted raw pct!\n}\nfunction fixedPrice(price, pct) {\n  return price - (price * pct) / 100;\n}\n\nconsole.log('Buggy (500, 10%):', buggyPrice(500, 10));\nconsole.log('Fixed (500, 10%):', fixedPrice(500, 10));",
+        "expectedOutput": "Buggy (500, 10%): 490\nFixed (500, 10%): 450"
+      },
+      "stepByStepExecution": [
+        "Expected 10% off 500 is `450`, not `490`.",
+        "Inspecting intermediate formula `(price * pct) / 100` reveals the missing percentage factor.",
+        "Fixed helper returns exact `450`."
+      ],
+      "expectedOutput": "Buggy (500, 10%): 490\nFixed (500, 10%): 450",
+      "commonMistakes": [
+        {
+          "title": "Production code mein leftover `debugger;` chhod dena",
+          "explanation": "Agar koi user/developer DevTools khole to poora site freeze ho jata hai! ESLint `no-debugger` enable rakho.",
+          "wrongCode": "function submit() { debugger; save(); }",
+          "fixedCode": "function submit() { save(); }"
+        }
+      ],
+      "bestPractices": [
+        "Use conditional breakpoints inside loops instead of noisy logs.",
+        "Reproduce the bug minimally, check assumptions first, and remove `debugger` before commit."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "`performance.now()` `Date.now()` se timing ke liye kyun better hai?",
+          "answer": "`performance.now()` monotonic high-resolution sub-millisecond timer hai jo system clock jumps se affected nahi hota.",
+          "difficulty": "Intermediate"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m16-dg-ex1",
+          "title": "Fix Off-by-One Loop Bug",
+          "difficulty": "Beginner",
+          "prompt": "Loop fix karo taaki `1` se `3` tak sum `6` print ho (not `3`).",
+          "mode": "js",
+          "starterCode": "let sum = 0;\nfor (let i = 1; i < 3; i++) sum += i; // off-by-one!\nconsole.log(sum);\n",
+          "expectedOutput": "6",
+          "hint": "`i <= 3` use karo.",
+          "solutionCode": "let sum = 0;\nfor (let i = 1; i <= 3; i++) sum += i;\nconsole.log(sum);",
+          "solutionExplanation": "Boundary `<` excluded `3`; `<=` includes `3`.",
+          "points": 10
+        },
+        {
+          "id": "m16-dg-ex2",
+          "title": "Fix Mutated Sort Bug",
+          "difficulty": "Intermediate",
+          "prompt": "Numeric sort fix karo taaki `'2,10,30'` print ho (not `'10,2,30'`).",
+          "mode": "js",
+          "starterCode": "const nums = [30, 2, 10];\nconsole.log(nums.sort().join(','));\n",
+          "expectedOutput": "2,10,30",
+          "hint": "Comparator `(a, b) => a - b` pass karo!",
+          "solutionCode": "const nums = [30, 2, 10];\nconsole.log(nums.toSorted((a, b) => a - b).join(','));",
+          "solutionExplanation": "Default `.sort()` converts numbers to strings lexicographically.",
+          "points": 15
+        }
+      ],
+      "miniChallenge": {
+        "title": "Fix Silent NaN Bug",
+        "description": "Missing `qty` par `NaN` ke bajay default `1` use karke `'Total: 250'` print karo.",
+        "requirements": ["Use nullish/default param"],
+        "mode": "js",
+        "starterCode": "function lineTotal(price, qty) {\n  return price * qty;\n}\nconsole.log('Total:', lineTotal(250));\n",
+        "expectedOutput": "Total: 250",
+        "solutionCode": "function lineTotal(price, qty = 1) {\n  return price * qty;\n}\nconsole.log('Total:', lineTotal(250));"
+      },
+      "whatCanYouBuildNow": "Systematic, fast root-cause debugging without log spam.",
+      "nextLessonConnection": "Ab final performance lesson: **DOM Batching & 60fps Frame Optimization**!",
+      "quizzes": [
+        {
+          "id": "m16-dg-q1",
+          "question": "Loop mein sirf `i === 95` par execution rokne ke liye best tool kya hai?",
+          "options": ["Conditional Breakpoint", "alert(i)", "100 console.logs", "reload"],
+          "correctIndex": 0,
+          "explanation": "Conditional breakpoint sirf condition true hone par pause karta hai."
+        },
+        {
+          "id": "m16-dg-q2",
+          "question": "DevTools closed hone par `debugger;` statement kya karta hai?",
+          "options": ["App crash", "Nothing (ignored)", "Slows down 10x", "Throws Error"],
+          "correctIndex": 1,
+          "explanation": "Closed DevTools mein `debugger` no-op hota hai, phir bhi production se hata dena chahiye."
+        },
+        {
+          "id": "m16-dg-q3",
+          "question": "Accurate sub-millisecond elapsed timing ke liye kaunsa API best hai?",
+          "options": ["Date.now()", "Math.random()", "performance.now()", "new Date().getSeconds()"],
+          "correctIndex": 2,
+          "explanation": "`performance.now()` monotonic aur high-resolution timing deta hai."
+        }
+      ]
+    },
+    {
+      "slug": "dom-batching-and-frame-optimization",
+      "moduleCode": "M16",
+      "moduleTitle": "Performance: Debounce, Throttle & Debugger",
+      "orderIndex": 4,
+      "title": "DocumentFragment Batching & Rendering Performance",
+      "summary": "500 items lag-free render karo: `DocumentFragment`, CSS `transform`, avoiding forced reflow, aur fast O(n) lookups (`Map`/`Set`).",
+      "durationMinutes": 12,
+      "difficulty": "Advanced",
+      "runtimeBadge": "Web API",
+      "executionMode": "dom",
+      "prerequisites": ["Forms & Reflow/Repaint (M10)", "DOM Manipulation (M10)"],
+      "diagramId": "dom-tree",
+      "learningObjectives": [
+        "Batch multi-node inserts using `DocumentFragment` to prevent repeated DOM work.",
+        "Replace O(n²) nested `.find()` joins with O(n) `Map` / `Set` lookups.",
+        "Prefer `transform`/`opacity` animations over layout-triggering `top`/`left`/`width`."
+      ],
+      "realWorldProblem": "Large tables (500–2000 rows) render karte waqt O(n²) loops aur repeated DOM writes browser ko seconds tak freeze kar dete hain!",
+      "whatIsIt": "**Batching** ka matlab hai saare DOM changes off-screen prepare karke **ek single insert** mein commit karna. Algorithmic perf ka matlab hai repeated `.includes()`/`.find()` ke bajay **`Set`/`Map`** O(1) lookup use karna.",
+      "whyWeNeedIt": "Delivers instant UI rendering even on low-end mobile devices.",
+      "realWorldUse": "Data grids, search results, chat histories, dashboards, and virtualized lists.",
+      "dailyLifeAnalogy": "50 letters 50 baar post office jaakar daalne se better hai sabko **ek bundle** mein rakh kar **1 trip** mein bhejo!",
+      "howItWorksInternally": "`DocumentFragment` lives outside the live render tree. Appending 500 `<li>` elements to it causes **zero** style/layout work until the single `ul.append(frag)` call at the end!",
+      "syntax": "const frag = document.createDocumentFragment();\nfor (const item of items) {\n  const li = document.createElement('li');\n  li.textContent = item;\n  frag.appendChild(li);\n}\nlist.replaceChildren(frag);",
+      "basicExample": {
+        "title": "Single-Commit Render of 50 Items via DocumentFragment",
+        "description": "50 DOM elements off-screen banakar sirf 1 live DOM insertion commit karo!",
+        "mode": "dom",
+        "runtimeBadge": "Web API",
+        "html": "<ul id=\"grid\"></ul>",
+        "css": "body { font-family: system-ui, sans-serif; padding: 12px; margin: 0; } ul { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 0; } li { background: #e0e7ff; color: #3730a3; padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; }",
+        "code": "const ul = document.getElementById('grid');\nconst frag = document.createDocumentFragment();\nfor (let i = 1; i <= 50; i++) {\n  const li = document.createElement('li');\n  li.textContent = 'Item ' + i;\n  frag.appendChild(li);\n}\nul.replaceChildren(frag);\nconsole.log('Rendered items:', ul.children.length);\nconsole.log('Remaining in frag:', frag.children.length);",
+        "expectedOutput": "Rendered items: 50\nRemaining in frag: 0"
+      },
+      "realWorldExample": {
+        "title": "O(n) Lookup Using Set Instead of Repeated .includes()",
+        "description": "Large lists join/filter karte waqt `Set.has()` millisecond-fast O(1) lookup deta hai!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "const blocked = new Set(['spam1', 'spam2', 'bot9']);\nconst users = ['riya', 'spam1', 'aman', 'bot9', 'neha'];\nconst clean = users.filter((u) => !blocked.has(u));\nconsole.log('Clean users:', clean.join(', '));",
+        "expectedOutput": "Clean users: riya, aman, neha"
+      },
+      "stepByStepExecution": [
+        "`new Set(...)` hashes blocked usernames once.",
+        "`users.filter` checks `!blocked.has(u)` in O(1) time per user.",
+        "Returns clean filtered list `'riya, aman, neha'`."
+      ],
+      "expectedOutput": "Clean users: riya, aman, neha",
+      "commonMistakes": [
+        {
+          "title": "Loop mein `innerHTML +=` use karna",
+          "explanation": "Har step mein browser poore existing HTML ko serialize + destroy + reparse karta hai — O(n²) slow + XSS risk!",
+          "wrongCode": "for (const x of arr) ul.innerHTML += `<li>${x}</li>`;",
+          "fixedCode": "// Build DocumentFragment with createElement + textContent."
+        }
+      ],
+      "bestPractices": [
+        "Always batch DOM writes using `DocumentFragment` or `replaceChildren(...nodes)`.",
+        "Use `Map`/`Set` for repeated lookups on arrays > 50 items."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "`innerHTML +=` loop ke andar kyun avoid karna chahiye?",
+          "answer": "Repeated parsing destroy karke listeners delete kar deta hai, performance O(n²) ho jati hai, aur untrusted HTML XSS risk laata hai.",
+          "difficulty": "Intermediate"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m16-dbm-ex1",
+          "title": "Batch 4 Chips With Fragment",
+          "difficulty": "Beginner",
+          "prompt": "`DocumentFragment` se `['A','B','C','D']` ko `#chips` mein render karke print karo:\n`Chips: 4`",
+          "mode": "dom",
+          "starterHtml": "<ul id=\"chips\"></ul>",
+          "starterCode": "const ul = document.getElementById('chips');\nconst data = ['A', 'B', 'C', 'D'];\n// Use DocumentFragment\n",
+          "expectedOutput": "Chips: 4",
+          "hint": "`ul.replaceChildren(frag); console.log('Chips:', ul.children.length);`",
+          "solutionCode": "const ul = document.getElementById('chips');\nconst data = ['A', 'B', 'C', 'D'];\nconst frag = document.createDocumentFragment();\nfor (const d of data) { const li = document.createElement('li'); li.textContent = d; frag.append(li); }\nul.replaceChildren(frag);\nconsole.log('Chips:', ul.children.length);",
+          "solutionExplanation": "Single live DOM commit avoids repeated layout recalculations.",
+          "points": 15
+        },
+        {
+          "id": "m16-dbm-ex2",
+          "title": "Fast Filter With Set",
+          "difficulty": "Beginner",
+          "prompt": "`Set` use karke allowed roles `['admin', 'dev']` filter karke `'admin,dev'` print karo.",
+          "mode": "js",
+          "starterCode": "const allow = new Set(['admin', 'dev']);\nconst roles = ['guest', 'admin', 'banned', 'dev'];\n// filter and join\n",
+          "expectedOutput": "admin,dev",
+          "hint": "`roles.filter(r => allow.has(r)).join(',')`",
+          "solutionCode": "const allow = new Set(['admin', 'dev']);\nconst roles = ['guest', 'admin', 'banned', 'dev'];\nconsole.log(roles.filter((r) => allow.has(r)).join(','));",
+          "solutionExplanation": "`Set.has()` O(1) membership check deta hai.",
+          "points": 15
+        }
+      ],
+      "miniChallenge": {
+        "title": "Index Records With Map",
+        "description": "`users` array ko `Map` (`id -> name`) mein index karke ID `2` ka name `'Riya'` print karo.",
+        "requirements": ["Use `new Map(...)`"],
+        "mode": "js",
+        "starterCode": "const users = [{ id: 1, name: 'Aman' }, { id: 2, name: 'Riya' }];\n// Build Map & log id 2\n",
+        "expectedOutput": "Riya",
+        "solutionCode": "const users = [{ id: 1, name: 'Aman' }, { id: 2, name: 'Riya' }];\nconst byId = new Map(users.map((u) => [u.id, u.name]));\nconsole.log(byId.get(2));"
+      },
+      "whatCanYouBuildNow": "Fast, scalable list renderers and O(1) client-side data indexers.",
+      "nextLessonConnection": "Advanced track complete! Ab M17 se **Professional Track: Clean Architecture & Security Basics** start karte hain!",
+      "quizzes": [
+        {
+          "id": "m16-dbm-q1",
+          "question": "`Set.has(val)` ki average lookup time complexity kya hoti hai?",
+          "options": ["O(n²)", "O(1)", "O(n log n)", "O(n)"],
+          "correctIndex": 1,
+          "explanation": "Hash-backed `Set`/`Map` lookups average O(1) constant time hote hain."
+        },
+        {
+          "id": "m16-dbm-q2",
+          "question": "Multiple DOM elements loop mein create karte waqt off-screen container kaunsa hai?",
+          "options": ["window.frame", "document.body", "DocumentFragment", "localStorage"],
+          "correctIndex": 2,
+          "explanation": "`DocumentFragment` live DOM tree se bahar rehta hai jab tak single `append` call na ho."
+        },
+        {
+          "id": "m16-dbm-q3",
+          "question": "Animation ke liye kaunsi CSS property layout reflow trigger nahi karti?",
+          "options": ["margin-left", "width", "top", "transform"],
+          "correctIndex": 3,
+          "explanation": "`transform` aur `opacity` GPU Composite layer par execute hote hain."
+        }
+      ]
+    }
+  ]
+}

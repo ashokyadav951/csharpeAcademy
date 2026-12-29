@@ -1,0 +1,431 @@
+<figure class="diagram-box jsa-card p-3 my-3 mb-4">
+  @switch (diagramId()) {
+    @case ('runtime-layers') {
+      <figcaption class="diagram-title"><i class="bi bi-layers me-1"></i>JavaScript Runtime Layers — Core vs Web API vs Node.js</figcaption>
+      <svg viewBox="0 0 720 210" class="w-100 h-auto" role="img" aria-label="JavaScript Runtime Layers Diagram">
+        <rect x="20" y="20" width="680" height="170" rx="14" fill="var(--jsa-surface-alt)" stroke="var(--jsa-border-strong)" stroke-width="1.5"/>
+        <text x="40" y="45" font-size="13" font-weight="700" fill="var(--jsa-text)">Host Environment (Browser OR Node.js)</text>
+        <rect x="40" y="64" width="205" height="106" rx="10" fill="var(--jsa-teal-soft)" stroke="var(--jsa-teal)" stroke-width="1.5"/>
+        <text x="142" y="90" text-anchor="middle" font-size="13" font-weight="700" fill="var(--jsa-teal)">Browser Web APIs</text>
+        <text x="142" y="114" text-anchor="middle" font-size="11.5" fill="var(--jsa-text-secondary)">DOM (document)</text>
+        <text x="142" y="133" text-anchor="middle" font-size="11.5" fill="var(--jsa-text-secondary)">fetch() • setTimeout()</text>
+        <text x="142" y="152" text-anchor="middle" font-size="11.5" fill="var(--jsa-text-secondary)">localStorage • window</text>
+
+        <rect x="258" y="64" width="205" height="106" rx="10" fill="var(--jsa-primary-soft)" stroke="var(--jsa-primary)" stroke-width="2"/>
+        <text x="360" y="90" text-anchor="middle" font-size="13" font-weight="800" fill="var(--jsa-primary)">JS Engine (ECMAScript)</text>
+        <text x="360" y="114" text-anchor="middle" font-size="11.5" fill="var(--jsa-text)">V8 / SpiderMonkey</text>
+        <text x="360" y="133" text-anchor="middle" font-size="11.5" fill="var(--jsa-text)">Variables • Loops • Functions</text>
+        <text x="360" y="152" text-anchor="middle" font-size="11.5" fill="var(--jsa-text)">Arrays • Objects • Promises</text>
+
+        <rect x="476" y="64" width="205" height="106" rx="10" fill="var(--jsa-warning-soft)" stroke="var(--jsa-warning)" stroke-width="1.5"/>
+        <text x="578" y="90" text-anchor="middle" font-size="13" font-weight="700" fill="var(--jsa-warning)">Node.js Server APIs</text>
+        <text x="578" y="114" text-anchor="middle" font-size="11.5" fill="var(--jsa-text-secondary)">fs (File System)</text>
+        <text x="578" y="133" text-anchor="middle" font-size="11.5" fill="var(--jsa-text-secondary)">http • path • crypto</text>
+        <text x="578" y="152" text-anchor="middle" font-size="11.5" fill="var(--jsa-text-secondary)">process • Buffer</text>
+      </svg>
+    }
+    @case ('memory-stack') {
+      <figcaption class="diagram-title"><i class="bi bi-cpu me-1"></i>Stack (Copy by Value) vs Heap (Shared Reference)</figcaption>
+      <svg viewBox="0 0 720 205" class="w-100 h-auto" role="img" aria-label="Stack vs Heap Memory Diagram">
+        <rect x="24" y="20" width="280" height="165" rx="12" fill="var(--jsa-primary-soft)" stroke="var(--jsa-primary)" stroke-width="1.5"/>
+        <text x="164" y="45" text-anchor="middle" font-size="13.5" font-weight="800" fill="var(--jsa-primary)">STACK (Primitives &amp; Pointers)</text>
+        <rect x="48" y="60" width="232" height="30" rx="6" fill="var(--jsa-surface)" stroke="var(--jsa-border-strong)"/>
+        <text x="64" y="80" font-size="12" fill="var(--jsa-text)">a = 10  |  b = 20 (copied)</text>
+        <rect x="48" y="100" width="232" height="30" rx="6" fill="var(--jsa-surface)" stroke="var(--jsa-teal)"/>
+        <text x="64" y="120" font-size="12" fill="var(--jsa-text)">person1 → 0x01</text>
+        <rect x="48" y="138" width="232" height="30" rx="6" fill="var(--jsa-surface)" stroke="var(--jsa-teal)"/>
+        <text x="64" y="158" font-size="12" fill="var(--jsa-text)">person2 → 0x01 (same!)</text>
+
+        <line x1="280" y1="115" x2="395" y2="115" stroke="var(--jsa-teal)" stroke-width="2.5" stroke-dasharray="5,4"/>
+        <line x1="280" y1="153" x2="395" y2="122" stroke="var(--jsa-teal)" stroke-width="2.5" stroke-dasharray="5,4"/>
+
+        <rect x="396" y="20" width="300" height="165" rx="12" fill="var(--jsa-teal-soft)" stroke="var(--jsa-teal)" stroke-width="1.5"/>
+        <text x="546" y="45" text-anchor="middle" font-size="13.5" font-weight="800" fill="var(--jsa-teal)">HEAP (Objects &amp; Arrays)</text>
+        <rect x="424" y="72" width="244" height="82" rx="10" fill="var(--jsa-surface)" stroke="var(--jsa-teal)" stroke-width="1.5"/>
+        <text x="444" y="96" font-size="12" font-weight="700" fill="var(--jsa-teal)">Address: 0x01</text>
+        <text x="444" y="118" font-size="12.5" fill="var(--jsa-text)">&#123; name: "Rohit" &#125;</text>
+        <text x="444" y="138" font-size="11" fill="var(--jsa-text-muted)">Shared by person1 &amp; person2</text>
+      </svg>
+    }
+    @case ('array-pipeline') {
+      <figcaption class="diagram-title"><i class="bi bi-funnel me-1"></i>Array Pipeline — filter() → map() → reduce()</figcaption>
+      <svg viewBox="0 0 720 140" class="w-100 h-auto" role="img" aria-label="Array filter map reduce pipeline">
+        <rect x="16" y="34" width="140" height="72" rx="10" fill="var(--jsa-surface-alt)" stroke="var(--jsa-border-strong)" stroke-width="1.5"/>
+        <text x="86" y="64" text-anchor="middle" font-size="12" font-weight="700" fill="var(--jsa-text)">Input Array</text>
+        <text x="86" y="86" text-anchor="middle" font-size="12" fill="var(--jsa-text-muted)">[1, 2, 3, 4, 5]</text>
+
+        <text x="172" y="75" font-size="18" font-weight="700" fill="var(--jsa-primary)">→</text>
+
+        <rect x="196" y="34" width="145" height="72" rx="10" fill="var(--jsa-primary-soft)" stroke="var(--jsa-primary)" stroke-width="1.5"/>
+        <text x="268" y="62" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--jsa-primary)">.filter(even)</text>
+        <text x="268" y="86" text-anchor="middle" font-size="12" fill="var(--jsa-text)">[2, 4]</text>
+
+        <text x="357" y="75" font-size="18" font-weight="700" fill="var(--jsa-primary)">→</text>
+
+        <rect x="380" y="34" width="145" height="72" rx="10" fill="var(--jsa-teal-soft)" stroke="var(--jsa-teal)" stroke-width="1.5"/>
+        <text x="452" y="62" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--jsa-teal)">.map(x * 10)</text>
+        <text x="452" y="86" text-anchor="middle" font-size="12" fill="var(--jsa-text)">[20, 40]</text>
+
+        <text x="541" y="75" font-size="18" font-weight="700" fill="var(--jsa-primary)">→</text>
+
+        <rect x="564" y="34" width="140" height="72" rx="10" fill="var(--jsa-warning-soft)" stroke="var(--jsa-warning)" stroke-width="1.5"/>
+        <text x="634" y="62" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--jsa-warning)">.reduce(sum)</text>
+        <text x="634" y="86" text-anchor="middle" font-size="13" font-weight="700" fill="var(--jsa-text)">60</text>
+      </svg>
+    }
+    @case ('closure-bubble') {
+      <figcaption class="diagram-title"><i class="bi bi-box-seam me-1"></i>Closure Backpack — Inner Function Keeps Outer Lexical Variables Alive</figcaption>
+      <svg viewBox="0 0 720 190" class="w-100 h-auto" role="img" aria-label="Closure Lexical Environment Diagram">
+        <rect x="30" y="20" width="660" height="150" rx="14" fill="var(--jsa-primary-soft)" stroke="var(--jsa-primary)" stroke-width="1.5" stroke-dasharray="6,4"/>
+        <text x="54" y="46" font-size="13" font-weight="800" fill="var(--jsa-primary)">Outer Function Scope: createCounter() — Already Finished Running!</text>
+        <rect x="54" y="66" width="230" height="82" rx="10" fill="var(--jsa-warning-soft)" stroke="var(--jsa-warning)" stroke-width="1.5"/>
+        <text x="169" y="92" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--jsa-warning)">Closure Backpack (Preserved)</text>
+        <text x="169" y="118" text-anchor="middle" font-size="13" font-weight="700" fill="var(--jsa-text)">let count = 1;</text>
+        <text x="169" y="137" text-anchor="middle" font-size="11" fill="var(--jsa-text-muted)">Private — outside cannot touch!</text>
+        <text x="304" y="112" font-size="22" font-weight="700" fill="var(--jsa-teal)">←</text>
+        <rect x="340" y="66" width="320" height="82" rx="10" fill="var(--jsa-teal-soft)" stroke="var(--jsa-teal)" stroke-width="2"/>
+        <text x="500" y="92" text-anchor="middle" font-size="13" font-weight="800" fill="var(--jsa-teal)">Returned Inner Function: increment()</text>
+        <text x="500" y="116" text-anchor="middle" font-size="12" fill="var(--jsa-text)">return ++count;</text>
+        <text x="500" y="137" text-anchor="middle" font-size="11" fill="var(--jsa-text-muted)">Still remembers count on every call</text>
+      </svg>
+    }
+    @case ('prototype-chain') {
+      <figcaption class="diagram-title"><i class="bi bi-link-45deg me-1"></i>Prototype Chain Lookup — Instance → Prototype → Object.prototype → null</figcaption>
+      <svg viewBox="0 0 720 140" class="w-100 h-auto" role="img" aria-label="Prototype Chain Diagram">
+        <rect x="16" y="34" width="155" height="72" rx="10" fill="var(--jsa-teal-soft)" stroke="var(--jsa-teal)" stroke-width="1.8"/>
+        <text x="93" y="62" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--jsa-teal)">dog (Instance)</text>
+        <text x="93" y="84" text-anchor="middle" font-size="11.5" fill="var(--jsa-text)">&#123; barks: true &#125;</text>
+        <text x="184" y="75" font-size="18" font-weight="700" fill="var(--jsa-primary)">→</text>
+        <rect x="208" y="34" width="160" height="72" rx="10" fill="var(--jsa-primary-soft)" stroke="var(--jsa-primary)" stroke-width="1.5"/>
+        <text x="288" y="62" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--jsa-primary)">animal Prototype</text>
+        <text x="288" y="84" text-anchor="middle" font-size="11.5" fill="var(--jsa-text)">&#123; eats: true &#125;</text>
+        <text x="381" y="75" font-size="18" font-weight="700" fill="var(--jsa-primary)">→</text>
+        <rect x="405" y="34" width="165" height="72" rx="10" fill="var(--jsa-surface-alt)" stroke="var(--jsa-border-strong)" stroke-width="1.5"/>
+        <text x="487" y="62" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--jsa-text)">Object.prototype</text>
+        <text x="487" y="84" text-anchor="middle" font-size="11.5" fill="var(--jsa-text-muted)">toString(), hasOwn()</text>
+        <text x="583" y="75" font-size="18" font-weight="700" fill="var(--jsa-warning)">→</text>
+        <rect x="607" y="42" width="96" height="56" rx="10" fill="var(--jsa-danger-soft)" stroke="var(--jsa-danger)" stroke-width="1.5"/>
+        <text x="655" y="75" text-anchor="middle" font-size="13" font-weight="800" fill="var(--jsa-danger)">null</text>
+      </svg>
+    }
+    @case ('dom-tree') {
+      <figcaption class="diagram-title"><i class="bi bi-diagram-3 me-1"></i>DOM Tree — window → document → Element Nodes</figcaption>
+      <svg viewBox="0 0 720 190" class="w-100 h-auto" role="img" aria-label="DOM Tree Diagram">
+        <rect x="280" y="14" width="160" height="36" rx="8" fill="var(--jsa-primary-soft)" stroke="var(--jsa-primary)" stroke-width="1.5"/>
+        <text x="360" y="37" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--jsa-primary)">document (Root)</text>
+        <line x1="360" y1="50" x2="360" y2="70" stroke="var(--jsa-border-strong)" stroke-width="2"/>
+        <rect x="280" y="70" width="160" height="34" rx="8" fill="var(--jsa-surface-alt)" stroke="var(--jsa-border-strong)" stroke-width="1.5"/>
+        <text x="360" y="92" text-anchor="middle" font-size="12" font-weight="700" fill="var(--jsa-text)">&lt;body&gt;</text>
+        <line x1="360" y1="104" x2="155" y2="128" stroke="var(--jsa-border-strong)" stroke-width="1.8"/>
+        <line x1="360" y1="104" x2="360" y2="128" stroke="var(--jsa-border-strong)" stroke-width="1.8"/>
+        <line x1="360" y1="104" x2="565" y2="128" stroke="var(--jsa-border-strong)" stroke-width="1.8"/>
+        <rect x="75" y="128" width="160" height="44" rx="8" fill="var(--jsa-teal-soft)" stroke="var(--jsa-teal)" stroke-width="1.5"/>
+        <text x="155" y="149" text-anchor="middle" font-size="12" font-weight="700" fill="var(--jsa-teal)">&lt;header&gt;</text>
+        <text x="155" y="164" text-anchor="middle" font-size="10.5" fill="var(--jsa-text-muted)">parentElement / children</text>
+        <rect x="280" y="128" width="160" height="44" rx="8" fill="var(--jsa-teal-soft)" stroke="var(--jsa-teal)" stroke-width="1.5"/>
+        <text x="360" y="149" text-anchor="middle" font-size="12" font-weight="700" fill="var(--jsa-teal)">&lt;main&gt;</text>
+        <text x="360" y="164" text-anchor="middle" font-size="10.5" fill="var(--jsa-text-muted)">querySelector() target</text>
+        <rect x="485" y="128" width="160" height="44" rx="8" fill="var(--jsa-warning-soft)" stroke="var(--jsa-warning)" stroke-width="1.5"/>
+        <text x="565" y="149" text-anchor="middle" font-size="12" font-weight="700" fill="var(--jsa-warning)">&lt;footer&gt;</text>
+        <text x="565" y="164" text-anchor="middle" font-size="10.5" fill="var(--jsa-text-muted)">sibling node</text>
+      </svg>
+    }
+    @case ('timer-flow') {
+      <figcaption class="diagram-title"><i class="bi bi-alarm me-1"></i>Timers &amp; Callbacks — Call Stack → Web API Timer → Callback Queue</figcaption>
+      <svg viewBox="0 0 720 150" class="w-100 h-auto" role="img" aria-label="Timer and Callback Event Loop Flow">
+        <rect x="18" y="28" width="150" height="92" rx="10" fill="var(--jsa-primary-soft)" stroke="var(--jsa-primary)" stroke-width="1.5"/>
+        <text x="93" y="60" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--jsa-primary)">Call Stack</text>
+        <text x="93" y="84" text-anchor="middle" font-size="11" fill="var(--jsa-text)">setTimeout(cb, 500)</text>
+        <text x="93" y="102" text-anchor="middle" font-size="10.5" fill="var(--jsa-text-muted)">Hands off timer</text>
+        <text x="182" y="79" font-size="18" font-weight="700" fill="var(--jsa-primary)">→</text>
+        <rect x="206" y="28" width="155" height="92" rx="10" fill="var(--jsa-teal-soft)" stroke="var(--jsa-teal)" stroke-width="1.5"/>
+        <text x="283" y="60" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--jsa-teal)">Browser Web API</text>
+        <text x="283" y="84" text-anchor="middle" font-size="11" fill="var(--jsa-text)">Counts 500ms</text>
+        <text x="283" y="102" text-anchor="middle" font-size="10.5" fill="var(--jsa-text-muted)">Non-blocking!</text>
+        <text x="374" y="79" font-size="18" font-weight="700" fill="var(--jsa-primary)">→</text>
+        <rect x="398" y="28" width="145" height="92" rx="10" fill="var(--jsa-warning-soft)" stroke="var(--jsa-warning)" stroke-width="1.5"/>
+        <text x="470" y="60" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--jsa-warning)">Task Queue</text>
+        <text x="470" y="84" text-anchor="middle" font-size="11" fill="var(--jsa-text)">cb waits turn</text>
+        <text x="470" y="102" text-anchor="middle" font-size="10.5" fill="var(--jsa-text-muted)">Macrotask FIFO</text>
+        <text x="556" y="79" font-size="18" font-weight="700" fill="var(--jsa-primary)">→</text>
+        <rect x="578" y="28" width="124" height="92" rx="10" fill="var(--jsa-primary-soft)" stroke="var(--jsa-primary)" stroke-width="1.5"/>
+        <text x="640" y="60" text-anchor="middle" font-size="12" font-weight="800" fill="var(--jsa-primary)">Event Loop</text>
+        <text x="640" y="84" text-anchor="middle" font-size="10.5" fill="var(--jsa-text)">Stack empty?</text>
+        <text x="640" y="102" text-anchor="middle" font-size="10.5" fill="var(--jsa-text-muted)">Push cb()!</text>
+      </svg>
+    }
+    @case ('promise-lifecycle') {
+      <figcaption class="diagram-title"><i class="bi bi-hourglass-split me-1"></i>Promise Lifecycle — Pending → Fulfilled OR Rejected → finally()</figcaption>
+      <svg viewBox="0 0 720 175" class="w-100 h-auto" role="img" aria-label="Promise Lifecycle Diagram">
+        <rect x="24" y="54" width="165" height="66" rx="10" fill="var(--jsa-warning-soft)" stroke="var(--jsa-warning)" stroke-width="2"/>
+        <text x="106" y="83" text-anchor="middle" font-size="13" font-weight="800" fill="var(--jsa-warning)">PENDING</text>
+        <text x="106" y="104" text-anchor="middle" font-size="11" fill="var(--jsa-text-muted)">Waiting for result...</text>
+        <line x1="189" y1="74" x2="265" y2="48" stroke="var(--jsa-teal)" stroke-width="2"/>
+        <line x1="189" y1="100" x2="265" y2="126" stroke="var(--jsa-danger)" stroke-width="2"/>
+        <rect x="266" y="18" width="205" height="58" rx="10" fill="var(--jsa-teal-soft)" stroke="var(--jsa-teal)" stroke-width="1.8"/>
+        <text x="368" y="44" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--jsa-teal)">FULFILLED (resolved)</text>
+        <text x="368" y="63" text-anchor="middle" font-size="11" fill="var(--jsa-text)">.then(value) / await</text>
+        <rect x="266" y="98" width="205" height="58" rx="10" fill="var(--jsa-danger-soft)" stroke="var(--jsa-danger)" stroke-width="1.8"/>
+        <text x="368" y="124" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--jsa-danger)">REJECTED (failed)</text>
+        <text x="368" y="143" text-anchor="middle" font-size="11" fill="var(--jsa-text)">.catch(err) / try-catch</text>
+        <line x1="471" y1="48" x2="532" y2="76" stroke="var(--jsa-primary)" stroke-width="2"/>
+        <line x1="471" y1="126" x2="532" y2="98" stroke="var(--jsa-primary)" stroke-width="2"/>
+        <rect x="534" y="54" width="162" height="66" rx="10" fill="var(--jsa-primary-soft)" stroke="var(--jsa-primary)" stroke-width="1.8"/>
+        <text x="615" y="83" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--jsa-primary)">SETTLED</text>
+        <text x="615" y="103" text-anchor="middle" font-size="11" fill="var(--jsa-text)">.finally() always runs</text>
+      </svg>
+    }
+    @case ('fetch-lifecycle') {
+      <figcaption class="diagram-title"><i class="bi bi-cloud-arrow-down me-1"></i>Fetch API Lifecycle — Request → Check res.ok → Parse JSON (or Abort / Catch)</figcaption>
+      <svg viewBox="0 0 720 140" class="w-100 h-auto" role="img" aria-label="Fetch Request Response Lifecycle Diagram">
+        <rect x="16" y="34" width="136" height="72" rx="10" fill="var(--jsa-primary-soft)" stroke="var(--jsa-primary)" stroke-width="1.5"/>
+        <text x="84" y="64" text-anchor="middle" font-size="12" font-weight="800" fill="var(--jsa-primary)">fetch(url)</text>
+        <text x="84" y="84" text-anchor="middle" font-size="10.5" fill="var(--jsa-text)">GET/POST + signal</text>
+        <text x="164" y="75" font-size="17" font-weight="700" fill="var(--jsa-primary)">→</text>
+        <rect x="184" y="34" width="146" height="72" rx="10" fill="var(--jsa-warning-soft)" stroke="var(--jsa-warning)" stroke-width="1.5"/>
+        <text x="257" y="64" text-anchor="middle" font-size="12" font-weight="800" fill="var(--jsa-warning)">Check res.ok!</text>
+        <text x="257" y="84" text-anchor="middle" font-size="10.5" fill="var(--jsa-text)">404/500 don't reject!</text>
+        <text x="342" y="75" font-size="17" font-weight="700" fill="var(--jsa-primary)">→</text>
+        <rect x="362" y="34" width="146" height="72" rx="10" fill="var(--jsa-teal-soft)" stroke="var(--jsa-teal)" stroke-width="1.5"/>
+        <text x="435" y="64" text-anchor="middle" font-size="12" font-weight="800" fill="var(--jsa-teal)">await res.json()</text>
+        <text x="435" y="84" text-anchor="middle" font-size="10.5" fill="var(--jsa-text)">Parse body stream</text>
+        <text x="520" y="75" font-size="17" font-weight="700" fill="var(--jsa-primary)">→</text>
+        <rect x="540" y="34" width="164" height="72" rx="10" fill="var(--jsa-surface-alt)" stroke="var(--jsa-border-strong)" stroke-width="1.5"/>
+        <text x="622" y="62" text-anchor="middle" font-size="12" font-weight="700" fill="var(--jsa-text)">UI State</text>
+        <text x="622" y="83" text-anchor="middle" font-size="10.5" fill="var(--jsa-text-muted)">Data / Empty / Error</text>
+      </svg>
+    }
+    @case ('storage-compare') {
+      <figcaption class="diagram-title"><i class="bi bi-database me-1"></i>Browser Storage Comparison — localStorage vs sessionStorage vs Cookies</figcaption>
+      <svg viewBox="0 0 720 155" class="w-100 h-auto" role="img" aria-label="Browser Storage Comparison Diagram">
+        <rect x="18" y="20" width="215" height="115" rx="10" fill="var(--jsa-teal-soft)" stroke="var(--jsa-teal)" stroke-width="1.6"/>
+        <text x="125" y="46" text-anchor="middle" font-size="13" font-weight="800" fill="var(--jsa-teal)">localStorage (~5MB)</text>
+        <text x="125" y="72" text-anchor="middle" font-size="11" fill="var(--jsa-text)">Persists after tab close</text>
+        <text x="125" y="92" text-anchor="middle" font-size="11" fill="var(--jsa-text-muted)">NOT sent with HTTP reqs</text>
+        <text x="125" y="114" text-anchor="middle" font-size="11" font-weight="600" fill="var(--jsa-teal)">Themes, Cart, Progress</text>
+        <rect x="252" y="20" width="215" height="115" rx="10" fill="var(--jsa-primary-soft)" stroke="var(--jsa-primary)" stroke-width="1.6"/>
+        <text x="360" y="46" text-anchor="middle" font-size="13" font-weight="800" fill="var(--jsa-primary)">sessionStorage (~5MB)</text>
+        <text x="360" y="72" text-anchor="middle" font-size="11" fill="var(--jsa-text)">Cleared on tab close</text>
+        <text x="360" y="92" text-anchor="middle" font-size="11" fill="var(--jsa-text-muted)">Per-tab isolated storage</text>
+        <text x="360" y="114" text-anchor="middle" font-size="11" font-weight="600" fill="var(--jsa-primary)">Multi-step form drafts</text>
+        <rect x="486" y="20" width="215" height="115" rx="10" fill="var(--jsa-warning-soft)" stroke="var(--jsa-warning)" stroke-width="1.6"/>
+        <text x="593" y="46" text-anchor="middle" font-size="13" font-weight="800" fill="var(--jsa-warning)">Cookies (~4KB)</text>
+        <text x="593" y="72" text-anchor="middle" font-size="11" fill="var(--jsa-text)">Auto-sent w/ every HTTP</text>
+        <text x="593" y="92" text-anchor="middle" font-size="11" fill="var(--jsa-text-muted)">Supports HttpOnly/Secure</text>
+        <text x="593" y="114" text-anchor="middle" font-size="11" font-weight="600" fill="var(--jsa-warning)">Auth session tokens</text>
+      </svg>
+    }
+    @case ('observers-flow') {
+      <figcaption class="diagram-title"><i class="bi bi-eye me-1"></i>Modern Browser Observers — Event-Driven Instead of Expensive Polling!</figcaption>
+      <svg viewBox="0 0 720 148" class="w-100 h-auto" role="img" aria-label="Browser Observers Diagram">
+        <rect x="18" y="20" width="215" height="108" rx="10" fill="var(--jsa-primary-soft)" stroke="var(--jsa-primary)" stroke-width="1.6"/>
+        <text x="125" y="46" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--jsa-primary)">MutationObserver</text>
+        <text x="125" y="72" text-anchor="middle" font-size="11" fill="var(--jsa-text)">Watches DOM tree</text>
+        <text x="125" y="90" text-anchor="middle" font-size="11" fill="var(--jsa-text-muted)">Added/removed nodes,</text>
+        <text x="125" y="106" text-anchor="middle" font-size="11" fill="var(--jsa-text-muted)">attribute &amp; text edits</text>
+        <rect x="252" y="20" width="215" height="108" rx="10" fill="var(--jsa-teal-soft)" stroke="var(--jsa-teal)" stroke-width="1.6"/>
+        <text x="360" y="46" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--jsa-teal)">IntersectionObserver</text>
+        <text x="360" y="72" text-anchor="middle" font-size="11" fill="var(--jsa-text)">Watches viewport entry</text>
+        <text x="360" y="90" text-anchor="middle" font-size="11" fill="var(--jsa-text-muted)">Lazy-load images,</text>
+        <text x="360" y="106" text-anchor="middle" font-size="11" fill="var(--jsa-text-muted)">infinite scroll, animations</text>
+        <rect x="486" y="20" width="215" height="108" rx="10" fill="var(--jsa-warning-soft)" stroke="var(--jsa-warning)" stroke-width="1.6"/>
+        <text x="593" y="46" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--jsa-warning)">ResizeObserver</text>
+        <text x="593" y="72" text-anchor="middle" font-size="11" fill="var(--jsa-text)">Watches element size</text>
+        <text x="593" y="90" text-anchor="middle" font-size="11" fill="var(--jsa-text-muted)">Responsive charts,</text>
+        <text x="593" y="106" text-anchor="middle" font-size="11" fill="var(--jsa-text-muted)">Monaco editor auto-fit</text>
+      </svg>
+    }
+    @case ('event-bubbling') {
+      <figcaption class="diagram-title"><i class="bi bi-diagram-3 me-1"></i>DOM Event Flow — Capturing → Target → Bubbling</figcaption>
+      <svg viewBox="0 0 720 190" class="w-100 h-auto" role="img" aria-label="Event Bubbling and Capturing Diagram">
+        <rect x="20" y="18" width="680" height="154" rx="12" fill="var(--jsa-primary-soft)" stroke="var(--jsa-primary)" stroke-width="1.5"/>
+        <text x="40" y="42" font-size="13" font-weight="700" fill="var(--jsa-primary)">document / &lt;div id="outer"&gt; (Delegated Listener)</text>
+        <rect x="85" y="54" width="550" height="100" rx="10" fill="var(--jsa-surface)" stroke="var(--jsa-border-strong)" stroke-width="1.5"/>
+        <text x="105" y="76" font-size="12.5" font-weight="700" fill="var(--jsa-text)">&lt;ul id="cartList"&gt; (Parent)</text>
+        <rect x="195" y="88" width="330" height="50" rx="8" fill="var(--jsa-teal-soft)" stroke="var(--jsa-teal)" stroke-width="2"/>
+        <text x="360" y="118" text-anchor="middle" font-size="13" font-weight="800" fill="var(--jsa-teal)">2. Target: &lt;button&gt; Clicked</text>
+        <text x="108" y="122" font-size="11.5" font-weight="700" fill="var(--jsa-primary)">1. Capture ↓</text>
+        <text x="550" y="122" font-size="11.5" font-weight="700" fill="var(--jsa-warning)">3. Bubble ↑</text>
+      </svg>
+    }
+    @case ('event-loop') {
+      <figcaption class="diagram-title"><i class="bi bi-arrow-repeat me-1"></i>Event Loop — Microtask Queue (Promises) Runs Before Macrotask (setTimeout)</figcaption>
+      <svg viewBox="0 0 720 185" class="w-100 h-auto" role="img" aria-label="Event Loop Diagram">
+        <rect x="20" y="25" width="160" height="130" rx="10" fill="var(--jsa-primary-soft)" stroke="var(--jsa-primary)" stroke-width="1.5"/>
+        <text x="100" y="52" text-anchor="middle" font-size="13" font-weight="700" fill="var(--jsa-primary)">Call Stack</text>
+        <rect x="42" y="70" width="116" height="28" rx="6" fill="var(--jsa-primary)"/>
+        <text x="100" y="89" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">main()</text>
+        <rect x="42" y="108" width="116" height="28" rx="6" fill="var(--jsa-surface)" stroke="var(--jsa-primary)"/>
+        <text x="100" y="127" text-anchor="middle" font-size="11" fill="var(--jsa-text)">console.log()</text>
+
+        <rect x="235" y="25" width="180" height="130" rx="10" fill="var(--jsa-surface-alt)" stroke="var(--jsa-border-strong)" stroke-width="1.5"/>
+        <text x="325" y="52" text-anchor="middle" font-size="13" font-weight="700" fill="var(--jsa-text)">Web APIs</text>
+        <text x="325" y="86" text-anchor="middle" font-size="12" fill="var(--jsa-text-secondary)">fetch() / timers / DOM</text>
+        <text x="325" y="114" text-anchor="middle" font-size="11" fill="var(--jsa-text-muted)">Runs asynchronously</text>
+
+        <rect x="470" y="25" width="225" height="58" rx="10" fill="var(--jsa-teal-soft)" stroke="var(--jsa-teal)" stroke-width="1.5"/>
+        <text x="582" y="50" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--jsa-teal)">1. Microtask Queue (Priority)</text>
+        <text x="582" y="69" text-anchor="middle" font-size="11" fill="var(--jsa-text)">Promise.then / async-await</text>
+
+        <rect x="470" y="97" width="225" height="58" rx="10" fill="var(--jsa-warning-soft)" stroke="var(--jsa-warning)" stroke-width="1.5"/>
+        <text x="582" y="122" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--jsa-warning)">2. Macrotask Queue</text>
+        <text x="582" y="141" text-anchor="middle" font-size="11" fill="var(--jsa-text)">setTimeout / setInterval</text>
+      </svg>
+    }
+    @case ('gc-memory') {
+      <figcaption class="diagram-title"><i class="bi bi-trash3 me-1"></i>Garbage Collection (Mark-and-Sweep) — Unreachable Objects Are Freed</figcaption>
+      <svg viewBox="0 0 720 175" class="w-100 h-auto" role="img" aria-label="Garbage Collection Mark and Sweep Diagram">
+        <rect x="20" y="20" width="150" height="135" rx="12" fill="var(--jsa-primary-soft)" stroke="var(--jsa-primary)" stroke-width="1.5"/>
+        <text x="95" y="48" text-anchor="middle" font-size="13" font-weight="800" fill="var(--jsa-primary)">GC Roots</text>
+        <text x="95" y="80" text-anchor="middle" font-size="11.5" fill="var(--jsa-text)">Global / window</text>
+        <text x="95" y="102" text-anchor="middle" font-size="11.5" fill="var(--jsa-text)">Active Call Stack</text>
+        <text x="95" y="124" text-anchor="middle" font-size="11.5" fill="var(--jsa-text)">Live Closures</text>
+
+        <line x1="170" y1="88" x2="225" y2="62" stroke="var(--jsa-teal)" stroke-width="2.2"/>
+        <line x1="170" y1="98" x2="225" y2="120" stroke="var(--jsa-teal)" stroke-width="2.2"/>
+
+        <rect x="225" y="30" width="215" height="54" rx="10" fill="var(--jsa-teal-soft)" stroke="var(--jsa-teal)" stroke-width="1.5"/>
+        <text x="332" y="54" text-anchor="middle" font-size="12" font-weight="800" fill="var(--jsa-teal)">Reachable: userObj</text>
+        <text x="332" y="72" text-anchor="middle" font-size="11" fill="var(--jsa-text)">Marked ✓ — Kept in Heap</text>
+
+        <rect x="225" y="96" width="215" height="50" rx="10" fill="var(--jsa-teal-soft)" stroke="var(--jsa-teal)" stroke-width="1.5"/>
+        <text x="332" y="118" text-anchor="middle" font-size="12" font-weight="800" fill="var(--jsa-teal)">Reachable: cartItems</text>
+        <text x="332" y="135" text-anchor="middle" font-size="11" fill="var(--jsa-text)">Marked ✓ — Kept in Heap</text>
+
+        <rect x="478" y="36" width="220" height="106" rx="12" fill="var(--jsa-danger-soft)" stroke="var(--jsa-danger)" stroke-width="1.5" stroke-dasharray="6,4"/>
+        <text x="588" y="66" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--jsa-danger)">Unreachable Island</text>
+        <text x="588" y="90" text-anchor="middle" font-size="11.5" fill="var(--jsa-text)">oldA ↔ oldB (no root link)</text>
+        <text x="588" y="116" text-anchor="middle" font-size="11" font-weight="700" fill="var(--jsa-danger)">Swept &amp; Freed by GC</text>
+      </svg>
+    }
+    @case ('oop-pillars') {
+      <figcaption class="diagram-title"><i class="bi bi-boxes me-1"></i>The 4 Pillars of Object-Oriented JavaScript</figcaption>
+      <svg viewBox="0 0 720 145" class="w-100 h-auto" role="img" aria-label="Four OOP Pillars Diagram">
+        <rect x="18" y="24" width="160" height="96" rx="10" fill="var(--jsa-primary-soft)" stroke="var(--jsa-primary)" stroke-width="1.5"/>
+        <text x="98" y="54" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--jsa-primary)">Encapsulation</text>
+        <text x="98" y="78" text-anchor="middle" font-size="11" fill="var(--jsa-text)">#private fields</text>
+        <text x="98" y="98" text-anchor="middle" font-size="10.5" fill="var(--jsa-text-muted)">Safe controlled access</text>
+
+        <rect x="193" y="24" width="160" height="96" rx="10" fill="var(--jsa-teal-soft)" stroke="var(--jsa-teal)" stroke-width="1.5"/>
+        <text x="273" y="54" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--jsa-teal)">Abstraction</text>
+        <text x="273" y="78" text-anchor="middle" font-size="11" fill="var(--jsa-text)">Hide complexity</text>
+        <text x="273" y="98" text-anchor="middle" font-size="10.5" fill="var(--jsa-text-muted)">Expose clean API only</text>
+
+        <rect x="368" y="24" width="160" height="96" rx="10" fill="var(--jsa-warning-soft)" stroke="var(--jsa-warning)" stroke-width="1.5"/>
+        <text x="448" y="54" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--jsa-warning)">Inheritance</text>
+        <text x="448" y="78" text-anchor="middle" font-size="11" fill="var(--jsa-text)">extends + super()</text>
+        <text x="448" y="98" text-anchor="middle" font-size="10.5" fill="var(--jsa-text-muted)">Reuse shared base logic</text>
+
+        <rect x="543" y="24" width="160" height="96" rx="10" fill="var(--jsa-danger-soft)" stroke="var(--jsa-danger)" stroke-width="1.5"/>
+        <text x="623" y="54" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--jsa-danger)">Polymorphism</text>
+        <text x="623" y="78" text-anchor="middle" font-size="11" fill="var(--jsa-text)">Same method name</text>
+        <text x="623" y="98" text-anchor="middle" font-size="10.5" fill="var(--jsa-text-muted)">Custom subclass behavior</text>
+      </svg>
+    }
+    @case ('debounce-throttle') {
+      <figcaption class="diagram-title"><i class="bi bi-speedometer2 me-1"></i>Debounce vs Throttle — Controlling Rapid Event Bursts</figcaption>
+      <svg viewBox="0 0 720 190" class="w-100 h-auto" role="img" aria-label="Debounce vs Throttle Timeline Diagram">
+        <text x="24" y="42" font-size="12" font-weight="700" fill="var(--jsa-text)">Raw Events (Typing / Scroll):</text>
+        <line x1="215" y1="38" x2="695" y2="38" stroke="var(--jsa-border-strong)" stroke-width="2"/>
+        <circle cx="240" cy="38" r="6" fill="var(--jsa-text-muted)"/>
+        <circle cx="268" cy="38" r="6" fill="var(--jsa-text-muted)"/>
+        <circle cx="298" cy="38" r="6" fill="var(--jsa-text-muted)"/>
+        <circle cx="330" cy="38" r="6" fill="var(--jsa-text-muted)"/>
+        <circle cx="362" cy="38" r="6" fill="var(--jsa-text-muted)"/>
+        <circle cx="545" cy="38" r="6" fill="var(--jsa-text-muted)"/>
+        <circle cx="575" cy="38" r="6" fill="var(--jsa-text-muted)"/>
+
+        <text x="24" y="98" font-size="12" font-weight="800" fill="var(--jsa-primary)">Debounce (Wait After Pause):</text>
+        <line x1="215" y1="94" x2="695" y2="94" stroke="var(--jsa-primary)" stroke-width="2" stroke-opacity="0.45"/>
+        <rect x="425" y="79" width="22" height="30" rx="5" fill="var(--jsa-primary)"/>
+        <text x="436" y="126" text-anchor="middle" font-size="10.5" fill="var(--jsa-primary)">1 call</text>
+        <rect x="640" y="79" width="22" height="30" rx="5" fill="var(--jsa-primary)"/>
+        <text x="651" y="126" text-anchor="middle" font-size="10.5" fill="var(--jsa-primary)">1 call</text>
+
+        <text x="24" y="156" font-size="12" font-weight="800" fill="var(--jsa-teal)">Throttle (Max 1 Per Window):</text>
+        <line x1="215" y1="152" x2="695" y2="152" stroke="var(--jsa-teal)" stroke-width="2" stroke-opacity="0.45"/>
+        <rect x="233" y="137" width="20" height="30" rx="5" fill="var(--jsa-teal)"/>
+        <rect x="330" y="137" width="20" height="30" rx="5" fill="var(--jsa-teal)"/>
+        <rect x="538" y="137" width="20" height="30" rx="5" fill="var(--jsa-teal)"/>
+        <text x="455" y="180" text-anchor="middle" font-size="10.5" fill="var(--jsa-teal)">Steady controlled rate during continuous bursts</text>
+      </svg>
+    }
+    @case ('security-layers') {
+      <figcaption class="diagram-title"><i class="bi bi-shield-lock me-1"></i>Frontend Defense-in-Depth — Validate, Sanitize, CSP &amp; HttpOnly Auth</figcaption>
+      <svg viewBox="0 0 720 140" class="w-100 h-auto" role="img" aria-label="Frontend Security Layers Diagram">
+        <rect x="16" y="28" width="155" height="84" rx="10" fill="var(--jsa-warning-soft)" stroke="var(--jsa-warning)" stroke-width="1.5"/>
+        <text x="93" y="60" text-anchor="middle" font-size="12" font-weight="800" fill="var(--jsa-warning)">1. Input Guard</text>
+        <text x="93" y="82" text-anchor="middle" font-size="10.5" fill="var(--jsa-text)">Validate &amp; URL allowlist</text>
+        <text x="182" y="74" font-size="18" font-weight="700" fill="var(--jsa-primary)">→</text>
+        <rect x="202" y="28" width="155" height="84" rx="10" fill="var(--jsa-teal-soft)" stroke="var(--jsa-teal)" stroke-width="1.5"/>
+        <text x="279" y="60" text-anchor="middle" font-size="12" font-weight="800" fill="var(--jsa-teal)">2. Safe Render</text>
+        <text x="279" y="82" text-anchor="middle" font-size="10.5" fill="var(--jsa-text)">textContent (Block XSS)</text>
+        <text x="368" y="74" font-size="18" font-weight="700" fill="var(--jsa-primary)">→</text>
+        <rect x="388" y="28" width="155" height="84" rx="10" fill="var(--jsa-primary-soft)" stroke="var(--jsa-primary)" stroke-width="1.5"/>
+        <text x="465" y="60" text-anchor="middle" font-size="12" font-weight="800" fill="var(--jsa-primary)">3. CSP &amp; Sandbox</text>
+        <text x="465" y="82" text-anchor="middle" font-size="10.5" fill="var(--jsa-text)">Restrict script sources</text>
+        <text x="554" y="74" font-size="18" font-weight="700" fill="var(--jsa-primary)">→</text>
+        <rect x="574" y="28" width="132" height="84" rx="10" fill="var(--jsa-danger-soft)" stroke="var(--jsa-danger)" stroke-width="1.5"/>
+        <text x="640" y="60" text-anchor="middle" font-size="12" font-weight="800" fill="var(--jsa-danger)">4. Safe Auth</text>
+        <text x="640" y="82" text-anchor="middle" font-size="10.5" fill="var(--jsa-text)">HttpOnly + SameSite</text>
+      </svg>
+    }
+    @case ('polyfill-pattern') {
+      <figcaption class="diagram-title"><i class="bi bi-wrench-adjustable-circle me-1"></i>Polyfill Blueprint — Understand Spec, Check Edge Cases, Preserve `this`</figcaption>
+      <svg viewBox="0 0 720 135" class="w-100 h-auto" role="img" aria-label="Polyfill Design Pattern Diagram">
+        <rect x="20" y="28" width="195" height="78" rx="10" fill="var(--jsa-primary-soft)" stroke="var(--jsa-primary)" stroke-width="1.5"/>
+        <text x="117" y="58" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--jsa-primary)">1. Read Contract</text>
+        <text x="117" y="80" text-anchor="middle" font-size="11" fill="var(--jsa-text)">Inputs, return, this-binding</text>
+        <text x="234" y="72" font-size="18" font-weight="700" fill="var(--jsa-primary)">→</text>
+        <rect x="260" y="28" width="195" height="78" rx="10" fill="var(--jsa-teal-soft)" stroke="var(--jsa-teal)" stroke-width="1.5"/>
+        <text x="357" y="58" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--jsa-teal)">2. Feature Guard</text>
+        <text x="357" y="80" text-anchor="middle" font-size="11" fill="var(--jsa-text)">if (!Proto.fn) define</text>
+        <text x="474" y="72" font-size="18" font-weight="700" fill="var(--jsa-primary)">→</text>
+        <rect x="500" y="28" width="198" height="78" rx="10" fill="var(--jsa-warning-soft)" stroke="var(--jsa-warning)" stroke-width="1.5"/>
+        <text x="599" y="58" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--jsa-warning)">3. Edge Cases</text>
+        <text x="599" y="80" text-anchor="middle" font-size="11" fill="var(--jsa-text)">Empty, sparse, null, throw</text>
+      </svg>
+    }
+    @case ('build-pipeline') {
+      <figcaption class="diagram-title"><i class="bi bi-gear-wide-connected me-1"></i>Modern JS Tooling Pipeline — Source → Transpile → Bundle → Production Dist</figcaption>
+      <svg viewBox="0 0 720 135" class="w-100 h-auto" role="img" aria-label="Modern JS Build Pipeline Diagram">
+        <rect x="18" y="30" width="150" height="75" rx="10" fill="var(--jsa-surface-alt)" stroke="var(--jsa-border-strong)" stroke-width="1.5"/>
+        <text x="93" y="60" text-anchor="middle" font-size="12" font-weight="800" fill="var(--jsa-text)">Source Code</text>
+        <text x="93" y="80" text-anchor="middle" font-size="10.5" fill="var(--jsa-text-muted)">ES Modules + TS + CSS</text>
+        <text x="181" y="72" font-size="18" font-weight="700" fill="var(--jsa-primary)">→</text>
+        <rect x="202" y="30" width="150" height="75" rx="10" fill="var(--jsa-primary-soft)" stroke="var(--jsa-primary)" stroke-width="1.5"/>
+        <text x="277" y="60" text-anchor="middle" font-size="12" font-weight="800" fill="var(--jsa-primary)">Transpile</text>
+        <text x="277" y="80" text-anchor="middle" font-size="10.5" fill="var(--jsa-text)">esbuild / Babel / tsc</text>
+        <text x="365" y="72" font-size="18" font-weight="700" fill="var(--jsa-primary)">→</text>
+        <rect x="386" y="30" width="150" height="75" rx="10" fill="var(--jsa-teal-soft)" stroke="var(--jsa-teal)" stroke-width="1.5"/>
+        <text x="461" y="60" text-anchor="middle" font-size="12" font-weight="800" fill="var(--jsa-teal)">Bundle &amp; Shake</text>
+        <text x="461" y="80" text-anchor="middle" font-size="10.5" fill="var(--jsa-text)">Vite / Rollup chunks</text>
+        <text x="549" y="72" font-size="18" font-weight="700" fill="var(--jsa-primary)">→</text>
+        <rect x="570" y="30" width="132" height="75" rx="10" fill="var(--jsa-warning-soft)" stroke="var(--jsa-warning)" stroke-width="1.5"/>
+        <text x="636" y="60" text-anchor="middle" font-size="12" font-weight="800" fill="var(--jsa-warning)">dist/ Assets</text>
+        <text x="636" y="80" text-anchor="middle" font-size="10.5" fill="var(--jsa-text)">Minified + Hashed</text>
+      </svg>
+    }
+    @case ('testing-pyramid') {
+      <figcaption class="diagram-title"><i class="bi bi-triangle me-1"></i>Testing Pyramid — Many Fast Unit Tests, Focused Integration &amp; Few E2E</figcaption>
+      <svg viewBox="0 0 720 185" class="w-100 h-auto" role="img" aria-label="Testing Pyramid Diagram">
+        <polygon points="360,18 285,68 435,68" fill="var(--jsa-danger-soft)" stroke="var(--jsa-danger)" stroke-width="1.5"/>
+        <text x="360" y="54" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--jsa-danger)">E2E (Few)</text>
+
+        <polygon points="278,74 442,74 505,118 215,118" fill="var(--jsa-warning-soft)" stroke="var(--jsa-warning)" stroke-width="1.5"/>
+        <text x="360" y="102" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--jsa-warning)">Integration Tests (API + UI)</text>
+
+        <polygon points="207,124 513,124 575,168 145,168" fill="var(--jsa-teal-soft)" stroke="var(--jsa-teal)" stroke-width="1.8"/>
+        <text x="360" y="152" text-anchor="middle" font-size="13" font-weight="800" fill="var(--jsa-teal)">Unit Tests (Many • Fast • Pure Functions)</text>
+
+        <text x="595" y="54" font-size="11" fill="var(--jsa-text-muted)">Slow, real browser</text>
+        <text x="595" y="101" font-size="11" fill="var(--jsa-text-muted)">Modules working together</text>
+        <text x="595" y="151" font-size="11" fill="var(--jsa-text-muted)">Milliseconds, isolated</text>
+      </svg>
+    }
+    @default {
+      <figcaption class="diagram-title"><i class="bi bi-diagram-2 me-1"></i>Concept Visual ({{ diagramId() }})</figcaption>
+      <div class="text-center py-3 small text-jsa-muted">Interactive visual diagram module attached for this concept.</div>
+    }
+  }
+</figure>

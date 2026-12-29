@@ -333,6 +333,7 @@ public class SandboxExecutionService
         if (!string.IsNullOrEmpty(progFiles)) psi.Environment["ProgramFiles"] = progFiles;
         psi.Environment["DOTNET_CLI_TELEMETRY_OPTOUT"] = "1";
         psi.Environment["DOTNET_SKIP_FIRST_TIME_EXPERIENCE"] = "1";
+        psi.Environment["DOTNET_ADD_GLOBAL_TOOLS_TO_PATH"] = "0";
         psi.Environment["DOTNET_NOLOGO"] = "1";
         psi.Environment["DOTNET_CLI_HOME"] = workingDirectory;
         psi.Environment["HOME"] = workingDirectory;

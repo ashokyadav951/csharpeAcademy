@@ -1,30 +1,75 @@
 <div class="container-fluid px-3 px-lg-4 py-4">
-  <div class="mb-3">
-    <h1 class="h4 fw-bold mb-1"><i class="bi bi-pencil-square text-primary me-2"></i>C# Practice Exercises</h1>
-    <p class="small text-muted mb-0">Har lesson ke hands-on coding tasks real C# compilation ke saath check karein.</p>
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+      <h1 class="h4 fw-bold mb-1"><i class="bi bi-pencil-square me-2" style="color: var(--csa-brand);"></i>C# Practice Exercises</h1>
+      <p class="small text-muted mb-0">Har lesson ke hands-on coding tasks real C# compilation ke saath verify karein.</p>
+    </div>
+    <span class="badge csa-badge-brand">{{ filteredExercises().length }} Exercises</span>
+  </div>
+
+  <!-- Module Filter & Search Bar -->
+  <div class="row g-2 mb-3">
+    <div class="col-md-5 col-lg-4">
+      <label for="exerciseModuleFilter" class="visually-hidden">Filter exercises by module</label>
+      <select id="exerciseModuleFilter"
+              class="form-select form-select-sm"
+              [ngModel]="selectedModuleCode()"
+              (ngModelChange)="selectedModuleCode.set($event); onFilterChange()">
+        <option value="ALL">All Modules ({{ exercises().length }})</option>
+        @for (m of publishedModules(); track m.id) {
+          <option [value]="m.moduleCode">M{{ m.moduleCode }} — {{ m.title }}</option>
+        }
+      </select>
+    </div>
+    <div class="col-md-7 col-lg-4">
+      <label for="exerciseSearch" class="visually-hidden">Search exercises</label>
+      <input id="exerciseSearch"
+             type="text"
+             class="form-control form-control-sm"
+             placeholder="Search exercises or lessons..."
+             [ngModel]="searchQuery()"
+             (ngModelChange)="searchQuery.set($event); onFilterChange()" />
+    </div>
+    <!-- Mobile/Tablet Exercise Picker (< 992px) -->
+    <div class="col-12 d-lg-none">
+      <label for="exerciseMobileSelect" class="form-label small fw-semibold mb-1">Choose Exercise</label>
+      <select id="exerciseMobileSelect"
+              class="form-select form-select-sm"
+              [ngModel]="selected()?.id"
+              (ngModelChange)="onSelectById($event)">
+        @for (ex of filteredExercises(); track ex.id; let i = $index) {
+          <option [ngValue]="ex.id">{{ i + 1 }}. {{ ex.title }} (+{{ ex.points }})</option>
+        }
+      </select>
+    </div>
   </div>
 
   <div class="row g-3">
-    <div class="col-lg-4">
-      <div class="csa-card p-2">
-        <div class="list-group list-group-flush">
-          @for (ex of exercises(); track ex.id; let i = $index) {
-            <button type="button"
-                    class="list-group-item list-group-item-action border-0 rounded-2 mb-1 text-start"
-                    [class.active]="selected()?.id === ex.id"
-                    (click)="selectExercise(ex)">
-              <div class="d-flex justify-content-between align-items-center">
-                <span class="fw-semibold small">{{ i + 1 }}. {{ ex.title }}</span>
-                <span class="badge bg-warning-subtle text-warning-emphasis">+{{ ex.points }}</span>
-              </div>
-              <div class="small opacity-75">{{ ex.lessonTitle }}</div>
-            </button>
-          }
-        </div>
+    <!-- Desktop Scrollable Exercise List (>= 992px) -->
+    <div class="d-none d-lg-block col-lg-4">
+      <div class="csa-card p-2 csa-list-pane">
+        @if (filteredExercises().length === 0) {
+          <div class="p-3 text-center small text-muted">No matching exercises found.</div>
+        } @else {
+          <div class="list-group list-group-flush">
+            @for (ex of filteredExercises(); track ex.id; let i = $index) {
+              <button type="button"
+                      class="list-group-item list-group-item-action csa-exercise-item border-0 rounded-2 mb-1 text-start"
+                      [class.active]="selected()?.id === ex.id"
+                      (click)="selectExercise(ex)">
+                <div class="d-flex justify-content-between align-items-center gap-2">
+                  <span class="fw-semibold small text-truncate">{{ i + 1 }}. {{ ex.title }}</span>
+                  <span class="badge bg-warning-subtle text-warning-emphasis flex-shrink-0">+{{ ex.points }}</span>
+                </div>
+                <div class="small opacity-75 text-truncate">{{ ex.lessonTitle }}</div>
+              </button>
+            }
+          </div>
+        }
       </div>
     </div>
 
-    <div class="col-lg-8">
+    <div class="col-12 col-lg-8">
       @if (selected(); as ex) {
         <div class="csa-card p-3 p-md-4">
           <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
@@ -73,7 +118,18 @@
             </div>
             <app-output-console [result]="r.execution" [loading]="submitting()" />
           }
+
+          <div class="d-flex justify-content-between gap-2 pt-3 mt-2 border-top" style="border-color: var(--csa-border) !important;">
+            <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="currentIndex() <= 0" (click)="goPrev()">
+              <i class="bi bi-arrow-left me-1"></i> Previous
+            </button>
+            <button type="button" class="btn btn-sm csa-btn-brand" [disabled]="currentIndex() < 0 || currentIndex() >= filteredExercises().length - 1" (click)="goNext()">
+              Next <i class="bi bi-arrow-right ms-1"></i>
+            </button>
+          </div>
         </div>
+      } @else {
+        <div class="csa-card p-4 text-center text-muted small">Select an exercise to start coding.</div>
       }
     </div>
   </div>

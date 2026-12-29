@@ -1,0 +1,533 @@
+{
+  "moduleCode": "M17",
+  "slug": "architecture-security-basics",
+  "title": "Clean Architecture & Security Basics",
+  "track": "professional",
+  "confidenceMilestone": {
+    "title": "Clean Architecture & Frontend Security Foundations Mastered",
+    "understands": [
+      "Writing predictable, side-effect-free **Pure Functions** with immutable updates",
+      "Standardizing errors and API result envelopes across layers (`{ ok, data, error }`)",
+      "Blocking **XSS** via `textContent`, output encoding, URL protocol allowlists, and strict **CSP**",
+      "Protecting user sessions with `HttpOnly`/`Secure`/`SameSite` cookies vs `localStorage` risks and **CSRF** awareness"
+    ],
+    "canBuild": "Maintainable layered frontends with safe rendering, predictable error UX, and secure auth boundaries.",
+    "reusedConcepts": ["DOM Manipulation (M10)", "Custom Errors (M11)", "Fetch & Storage (M12–M13)"],
+    "nextChallenge": "Crush senior JS interviews & hand-coded polyfills in M18!"
+  },
+  "lessons": [
+    {
+      "slug": "pure-functions-and-immutability",
+      "moduleCode": "M17",
+      "moduleTitle": "Clean Architecture & Security Basics",
+      "orderIndex": 1,
+      "title": "Pure Functions, Side Effects & Immutability",
+      "summary": "Deterministic code likho jo har baar same input par same output de — zero hidden global mutations!",
+      "durationMinutes": 11,
+      "difficulty": "Advanced",
+      "runtimeBadge": "ECMAScript",
+      "executionMode": "js",
+      "prerequisites": ["Arrays & Objects (M07)", "Functions (M05)"],
+      "diagramId": "array-pipeline",
+      "learningObjectives": [
+        "Define the 2 strict rules of a **Pure Function**: deterministic output + zero side effects.",
+        "Update objects and arrays immutably with spread / `.map()` / `.filter()` / `.toSorted()`.",
+        "Separate pure business logic from impure I/O (DOM, network, `Date.now()`)."
+      ],
+      "realWorldProblem": "Ek function jo global cart object ko directly mutate karta hai, randomly UI state tod deta hai aur unit tests mein unpredictable failures deta hai!",
+      "whatIsIt": "**Pure Function:** Same input → **always** same output, aur bahar ke state ko mutate **nahi** karta (no DOM/API/global writes!).",
+      "whyWeNeedIt": "Pure functions are trivially testable, cacheable (memoization), thread/concurrency safe, and effortless to debug.",
+      "realWorldUse": "Redux/Signals state reducers, pricing/tax calculators, validation rules, and Angular pipes.",
+      "dailyLifeAnalogy": "Calculator ka `2 + 3` button hamesha `5` deta hai (**pure**). ATM `withdraw(500)` account balance badalta hai (**impure side effect**).",
+      "howItWorksInternally": "Separating **Pure Core** (math, filters, formatting) from **Imperative Shell** (DOM, `fetch`, `localStorage`) creates clean testable architecture without needing heavy mocks.",
+      "syntax": "const addItem = (cart, item) => [...cart, item]; // immutable!\nconst calcTotal = (items) => items.reduce((s, i) => s + i.price, 0);",
+      "basicExample": {
+        "title": "Pure Immutable Cart Helper vs Mutation Bug",
+        "description": "Original cart array bilkul untouched rehta hai!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "const addItem = (cart, item) => [...cart, { ...item }];\nconst calcTotal = (cart) => cart.reduce((sum, x) => sum + x.price, 0);\n\nconst v1 = [{ name: 'Book', price: 300 }];\nconst v2 = addItem(v1, { name: 'Pen', price: 50 });\n\nconsole.log('v1 length:', v1.length, 'total:', calcTotal(v1));\nconsole.log('v2 length:', v2.length, 'total:', calcTotal(v2));",
+        "expectedOutput": "v1 length: 1 total: 300\nv2 length: 2 total: 350"
+      },
+      "realWorldExample": {
+        "title": "Inject Time Dependency to Keep Logic Pure & Testable",
+        "description": "`new Date()` ko parameter (`nowYear`) banakar pure logic 100% deterministic banta hai!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "const isAdult = (birthYear, nowYear) => nowYear - birthYear >= 18;\nconsole.log('2005 in 2026:', isAdult(2005, 2026));\nconsole.log('2012 in 2026:', isAdult(2012, 2026));",
+        "expectedOutput": "2005 in 2026: true\n2012 in 2026: false"
+      },
+      "stepByStepExecution": [
+        "`isAdult` doesn't read system clock directly.",
+        "Passing `nowYear = 2026` guarantees exact repeatable output forever."
+      ],
+      "expectedOutput": "2005 in 2026: true\n2012 in 2026: false",
+      "commonMistakes": [
+        {
+          "title": "`.push()` or `.sort()` mutating input array directly",
+          "explanation": "Use spread `[...arr, item]` and `.toSorted()` instead!",
+          "wrongCode": "const sorted = (a) => a.sort((x, y) => x - y);",
+          "fixedCode": "const sorted = (a) => a.toSorted((x, y) => x - y);"
+        }
+      ],
+      "bestPractices": [
+        "Keep business rules pure; isolate `fetch`, `localStorage`, and DOM updates at edges.",
+        "Pass non-deterministic inputs (`now`, `random`) as parameters for easy testing."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "Pure function ke 2 mandatory rules kya hain?",
+          "answer": "1) Same inputs hamesha same output dein, 2) Koi observable side effect (mutation/I/O) na ho.",
+          "difficulty": "Beginner"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m17-pf-ex1",
+          "title": "Immutable User Update",
+          "difficulty": "Beginner",
+          "prompt": "`rename(user, name)` likho bina original `user` mutate kiye.\nPrint:\n`Old: Aman | New: Riya`",
+          "mode": "js",
+          "starterCode": "const rename = (u, name) => {\n  // return new object\n};\nconst u1 = { name: 'Aman', role: 'dev' };\nconst u2 = rename(u1, 'Riya');\nconsole.log(`Old: ${u1.name} | New: ${u2.name}`);\n",
+          "expectedOutput": "Old: Aman | New: Riya",
+          "hint": "`return { ...u, name };`",
+          "solutionCode": "const rename = (u, name) => ({ ...u, name });\nconst u1 = { name: 'Aman', role: 'dev' };\nconst u2 = rename(u1, 'Riya');\nconsole.log(`Old: ${u1.name} | New: ${u2.name}`);",
+          "solutionExplanation": "Object spread creates a shallow copy leaving `u1` intact.",
+          "points": 10
+        },
+        {
+          "id": "m17-pf-ex2",
+          "title": "Non-Mutating Remove Item",
+          "difficulty": "Beginner",
+          "prompt": "`removeById(list, 2)` bina original array modify kiye `'1,3'` print kare.",
+          "mode": "js",
+          "starterCode": "const ids = [1, 2, 3];\n// use filter()\n",
+          "expectedOutput": "1,3",
+          "hint": "`ids.filter(x => x !== 2).join(',')`",
+          "solutionCode": "const ids = [1, 2, 3];\nconst next = ids.filter((x) => x !== 2);\nconsole.log(next.join(','));",
+          "solutionExplanation": "`filter()` returns a brand-new array.",
+          "points": 10
+        }
+      ],
+      "miniChallenge": {
+        "title": "Pure Discount Pipeline",
+        "description": "Compute subtotal, 10% off, and rounded total purely: `'Pay: 900'`.",
+        "requirements": ["Zero mutations"],
+        "mode": "js",
+        "starterCode": "const items = [400, 600];\n// pure reduce -> discount\n",
+        "expectedOutput": "Pay: 900",
+        "solutionCode": "const items = [400, 600];\nconst sub = items.reduce((a, b) => a + b, 0);\nconsole.log('Pay:', Math.round(sub * 0.9));"
+      },
+      "whatCanYouBuildNow": "Predictable reducers, pricing engines, and testable pure service cores.",
+      "nextLessonConnection": "Ab seekhte hain **Centralized Error & API Envelope Architecture**!",
+      "quizzes": [
+        {
+          "id": "m17-pf-q1",
+          "question": "Inmein se kaunsa method input array ko mutate **nahi** karta?",
+          "options": ["push()", "splice()", "toSorted()", "sort()"],
+          "correctIndex": 2,
+          "explanation": "ES2023 `toSorted()` naya sorted array return karta hai; original array untouched rehta hai."
+        },
+        {
+          "id": "m17-pf-q2",
+          "question": "Kaunsa function **impure** hai?",
+          "options": ["(a, b) => a + b", "(x) => x * 2", "(s) => s.trim()", "() => Math.random()"],
+          "correctIndex": 3,
+          "explanation": "`Math.random()` same input par alag output deta hai (non-deterministic)."
+        },
+        {
+          "id": "m17-pf-q3",
+          "question": "Pure functions unit testing mein kyun easy hote hain?",
+          "options": ["Mocks/setup minimal hote hain aur output predictable rehta hai", "Server required hota hai", "CSS compile hota hai", "Browser crash hota hai"],
+          "correctIndex": 0,
+          "explanation": "Input do, expected output assert karo — zero hidden state setup!"
+        }
+      ]
+    },
+    {
+      "slug": "centralized-error-and-api-design",
+      "moduleCode": "M17",
+      "moduleTitle": "Clean Architecture & Security Basics",
+      "orderIndex": 2,
+      "title": "Centralized Error Handling & Result Envelopes",
+      "summary": "Har component mein messy `try/catch` mat bikhrao! Uniform `Result` objects (`{ ok, data, error }`), error mapping aur user-friendly messages.",
+      "durationMinutes": 11,
+      "difficulty": "Advanced",
+      "runtimeBadge": "ECMAScript",
+      "executionMode": "js",
+      "prerequisites": ["Custom Errors (M11)", "Fetch API (M12)"],
+      "diagramId": "security-layers",
+      "learningObjectives": [
+        "Normalize HTTP/network errors into user-safe messages (never leak stack traces to end users!).",
+        "Use a consistent `{ ok: true, data }` / `{ ok: false, error }` Result envelope.",
+        "Log structured technical details separately from user-facing messages."
+      ],
+      "realWorldProblem": "Backend se `500 NullReferenceException at line 42` seedha UI toast mein dikhana security risk bhi hai aur confusing UX bhi!",
+      "whatIsIt": "**Centralized Error Architecture** saare failures ko **ek shared boundary** par map karta hai: internal details logs mein, aur clean human message UI mein.",
+      "whyWeNeedIt": "Consistent UX, zero leaked stack traces/secrets, and much smaller component code.",
+      "realWorldUse": "HTTP interceptors (Angular/Axios), global error boundaries, and standardized REST error responses (`ProblemDetails`).",
+      "dailyLifeAnalogy": "Hospital reception: andar complex medical code (`ICD-10`) chalta hai, par patient ko simple clear English mein status bataya jata hai!",
+      "howItWorksInternally": "Map HTTP status codes (`400`, `401`, `403`, `404`, `429`, `500`) in one dictionary lookup function instead of scattering `if (status === 404)` across 40 screens.",
+      "syntax": "const ok = (data) => ({ ok: true, data, error: null });\nconst fail = (message, code) => ({ ok: false, data: null, error: { message, code } });",
+      "basicExample": {
+        "title": "Uniform API Result Envelope + Safe Message Mapper",
+        "description": "Raw backend errors ko clean user-friendly messages mein convert karo!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "const STATUS_MESSAGES = {\n  400: 'Please check your input values.',\n  401: 'Session expired. Please sign in again.',\n  403: 'You do not have permission for this action.',\n  404: 'Requested item was not found.',\n  500: 'Something went wrong on our side. Try again.'\n};\n\nfunction mapApiResult(status, data) {\n  if (status >= 200 && status < 300) return { ok: true, data, error: null };\n  return {\n    ok: false,\n    data: null,\n    error: { status, message: STATUS_MESSAGES[status] || 'Unexpected error.' }\n  };\n}\n\nconsole.log(JSON.stringify(mapApiResult(200, { id: 7 })));\nconsole.log(mapApiResult(401).error.message);",
+        "expectedOutput": "{\"ok\":true,\"data\":{\"id\":7},\"error\":null}\nSession expired. Please sign in again."
+      },
+      "realWorldExample": {
+        "title": "Safe Async Wrapper Returning [err, data] Tuple",
+        "description": "Repeated nested `try/catch` blocks ko ek clean `safeAsync()` helper se replace karo!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "async function safeAsync(promise) {\n  try {\n    return [null, await promise];\n  } catch (err) {\n    return [err instanceof Error ? err.message : 'Unknown error', null];\n  }\n}\n\nasync function demo() {\n  const [e1, d1] = await safeAsync(Promise.resolve('Profile loaded'));\n  const [e2] = await safeAsync(Promise.reject(new Error('Network down')));\n  console.log('OK:', e1, '|', d1);\n  console.log('FAIL:', e2);\n}\ndemo();",
+        "expectedOutput": "OK: null | Profile loaded\nFAIL: Network down"
+      },
+      "stepByStepExecution": [
+        "`safeAsync` resolves `[null, data]` on success.",
+        "On rejection, returns `[errorMessage, null]` without crashing caller flow."
+      ],
+      "expectedOutput": "OK: null | Profile loaded\nFAIL: Network down",
+      "commonMistakes": [
+        {
+          "title": "Raw SQL/stack trace messages UI par dikhana",
+          "explanation": "Attackers table names/library versions padh sakte hain! Hamesha sanitize/map karo.",
+          "wrongCode": "toast.show(err.stack);",
+          "fixedCode": "toast.show(mapStatusMessage(err.status));"
+        }
+      ],
+      "bestPractices": [
+        "Use a single HTTP error mapper for consistent user copy.",
+        "Always include actionable guidance ('Try again' / 'Sign in')."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "End user ko raw backend stack trace kyun nahi dikhani chahiye?",
+          "answer": "Confusing UX + **Information Disclosure** security vulnerability (internal paths/versions/DB clues leak hote hain).",
+          "difficulty": "Intermediate"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m17-ea-ex1",
+          "title": "Build Result ok() Helper",
+          "difficulty": "Beginner",
+          "prompt": "`ok('Saved')` se `true | Saved` print karo.",
+          "mode": "js",
+          "starterCode": "const ok = (data) => ({ ok: true, data });\n// log ok flag and data\n",
+          "expectedOutput": "true | Saved",
+          "hint": "`const r = ok('Saved'); console.log(`${r.ok} | ${r.data}`);`",
+          "solutionCode": "const ok = (data) => ({ ok: true, data });\nconst r = ok('Saved');\nconsole.log(`${r.ok} | ${r.data}`);",
+          "solutionExplanation": "Predictable envelopes eliminate ad-hoc null checks.",
+          "points": 10
+        },
+        {
+          "id": "m17-ea-ex2",
+          "title": "Map 404 to Friendly Copy",
+          "difficulty": "Beginner",
+          "prompt": "`msg(404)` se `'Not found'` aur `msg(999)` se `'Error'` print karo:\n`Not found | Error`",
+          "mode": "js",
+          "starterCode": "const map = { 404: 'Not found', 401: 'Sign in' };\n// implement msg(code)\n",
+          "expectedOutput": "Not found | Error",
+          "hint": "`const msg = (c) => map[c] ?? 'Error';`",
+          "solutionCode": "const map = { 404: 'Not found', 401: 'Sign in' };\nconst msg = (c) => map[c] ?? 'Error';\nconsole.log(`${msg(404)} | ${msg(999)}`);",
+          "solutionExplanation": "Dictionary lookup + nullish fallback keeps error mapping clean.",
+          "points": 10
+        }
+      ],
+      "miniChallenge": {
+        "title": "Redact Sensitive Field Before Log",
+        "description": "`safeLog({ user: 'a', token: 'xyz' })` mein `token` ko `'[REDACTED]'` karke print karo.",
+        "requirements": ["Do not mutate input object"],
+        "mode": "js",
+        "starterCode": "function safeObj(o) {\n  // return copy with token redacted\n}\nconsole.log(safeObj({ user: 'a', token: 'xyz' }).token);\n",
+        "expectedOutput": "[REDACTED]",
+        "solutionCode": "function safeObj(o) {\n  return { ...o, ...(o.token ? { token: '[REDACTED]' } : {}) };\n}\nconsole.log(safeObj({ user: 'a', token: 'xyz' }).token);"
+      },
+      "whatCanYouBuildNow": "Consistent API Result layers and leak-free error handling helpers.",
+      "nextLessonConnection": "Ab web ke #1 attack ko rokte hain: **XSS, Sanitization & CSP**!",
+      "quizzes": [
+        {
+          "id": "m17-ea-q1",
+          "question": "Raw stack traces user ko dikhane se kaunsa risk hota hai?",
+          "options": ["Faster CSS", "Information disclosure security risk", "Better SEO", "Zero risk"],
+          "correctIndex": 1,
+          "explanation": "Internal paths, library versions aur DB schema clues attackers ko madad karte hain."
+        },
+        {
+          "id": "m17-ea-q2",
+          "question": "API HTTP `429` status code kya signify karta hai?",
+          "options": ["OK", "Not Found", "Too Many Requests (rate limited)", "Redirect"],
+          "correctIndex": 2,
+          "explanation": "`429` rate limit hit hone par backoff/retry suggestion dikhane ke liye use hota hai."
+        },
+        {
+          "id": "m17-ea-q3",
+          "question": "Logs mein password/token field ke saath kya karna chahiye?",
+          "options": ["Plaintext log karo", "Base64 karke log karo", "URL mein bhejo", "Hamesha redact / omit karo"],
+          "correctIndex": 3,
+          "explanation": "Secrets/PII kabhi bhi console ya server logs mein plaintext nahi jaane chahiye."
+        }
+      ]
+    },
+    {
+      "slug": "xss-sanitization-and-csp",
+      "moduleCode": "M17",
+      "moduleTitle": "Clean Architecture & Security Basics",
+      "orderIndex": 3,
+      "title": "XSS Prevention, Sanitization & CSP",
+      "summary": "Untrusted data ko safely escape/render karo, `javascript:` URLs block karo, aur **Content-Security-Policy (CSP)** samjho!",
+      "durationMinutes": 12,
+      "difficulty": "Advanced",
+      "runtimeBadge": "Web API",
+      "executionMode": "js",
+      "prerequisites": ["DOM Manipulation (M10)", "URL API (M13)"],
+      "diagramId": "security-layers",
+      "learningObjectives": [
+        "Explain how **Cross-Site Scripting (XSS)** executes malicious scripts in a victim's browser.",
+        "Escape HTML special characters (`&`, `<`, `>`, `\"`, `'`).",
+        "Block dangerous URI schemes (`javascript:`, `data:text/html`) using `new URL()` allowlist.",
+        "Explain how **CSP (`default-src 'self'`)** provides defense-in-depth."
+      ],
+      "realWorldProblem": "Comment box, profile bio ya search query agar bina escaping `innerHTML` mein inject ho, to attacker har viewer ke browser mein apni script chala sakta hai!",
+      "whatIsIt": "**XSS (Cross-Site Scripting):** Untrusted input ko browser ke HTML/JS parser mein raw inject kar dena. **Defense:** `textContent`, strict escaping, URL allowlist, aur **CSP headers**!",
+      "whyWeNeedIt": "XSS can hijack sessions, deface pages, steal form inputs, and impersonate users.",
+      "realWorldUse": "Rich comment editors, markdown renderers (like our `JsMarkdownPipe`!), user-generated links, and sandboxed iframes.",
+      "dailyLifeAnalogy": "HTML Escaping = **letter envelope seal** karna — andar likha `<script>` ek harmless plain message rehta hai, executable instruction nahi banta!",
+      "howItWorksInternally": "Browser executes inline `<script>` or `onerror=` attributes whenever raw HTML is parsed. **CSP header** (`script-src 'self'`) tells the browser to refuse unexpected inline/external scripts even if escaping ever slips!",
+      "syntax": "const escapeHtml = (s) => s\n  .replaceAll('&', '&amp;')\n  .replaceAll('<', '&lt;')\n  .replaceAll('>', '&gt;')\n  .replaceAll('\"', '&quot;')\n  .replaceAll(\"'\", '&#39;');",
+      "basicExample": {
+        "title": "Escape Untrusted Input Against XSS",
+        "description": "Malicious `<img onerror=...>` ko harmless inert text entities mein badlo!",
+        "mode": "js",
+        "runtimeBadge": "Web API",
+        "code": "function escapeHtml(raw) {\n  return String(raw)\n    .replaceAll('&', '&amp;')\n    .replaceAll('<', '&lt;')\n    .replaceAll('>', '&gt;')\n    .replaceAll('\"', '&quot;')\n    .replaceAll(\"'\", '&#39;');\n}\n\nconst payload = '<img src=x onerror=\"alert(1)\">';\nconsole.log('Safe:', escapeHtml(payload));",
+        "expectedOutput": "Safe: &lt;img src=x onerror=&quot;alert(1)&quot;&gt;"
+      },
+      "realWorldExample": {
+        "title": "Allowlist URL Sanitizer",
+        "description": "Sirf `https:` aur `http:` links allow karo — `javascript:` & `data:` blocked!",
+        "mode": "js",
+        "runtimeBadge": "Web API",
+        "code": "function sanitizeHref(url) {\n  try {\n    const parsed = new URL(url, 'https://example.com');\n    return ['https:', 'http:'].includes(parsed.protocol) ? parsed.href : '#';\n  } catch {\n    return '#';\n  }\n}\n\nconsole.log(sanitizeHref('https://dev.to/js'));\nconsole.log(sanitizeHref('javascript:steal()'));\nconsole.log(sanitizeHref('data:text/html,<script>x</script>'));",
+        "expectedOutput": "https://dev.to/js\n#\n#"
+      },
+      "stepByStepExecution": [
+        "`new URL()` parses protocol cleanly (lowercased!).",
+        "Only `https:` and `http:` pass allowlist; everything else returns `'#'`."
+      ],
+      "expectedOutput": "https://dev.to/js\n#\n#",
+      "commonMistakes": [
+        {
+          "title": "Blocklist (`url.includes('javascript:')`) use karna",
+          "explanation": "Uppercase `JaVaScRiPt:` or whitespace bypass kar dete hain! Hamesha `new URL()` **allowlist** use karo.",
+          "wrongCode": "if (!url.includes('javascript:')) link.href = url;",
+          "fixedCode": "if (['http:', 'https:'].includes(new URL(url).protocol)) link.href = url;"
+        }
+      ],
+      "bestPractices": [
+        "Prefer `textContent` / framework auto-escaping (Angular templates!).",
+        "Use `sandbox=\"allow-scripts\"` (NO `allow-same-origin`) when running untrusted JS in iframes."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "`iframe` mein `sandbox=\"allow-scripts allow-same-origin\"` ek saath kyun dangerous hai?",
+          "answer": "Script apna khud ka `sandbox` attribute remove karke parent origin ki cookies aur DOM access kar sakti hai!",
+          "difficulty": "Advanced"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m17-xs-ex1",
+          "title": "Escape Angle Brackets",
+          "difficulty": "Beginner",
+          "prompt": "`'<b>Hi</b>'` ko escape karke print karo:\n`&lt;b&gt;Hi&lt;/b&gt;`",
+          "mode": "js",
+          "starterCode": "const raw = '<b>Hi</b>';\n// replace < and >\n",
+          "expectedOutput": "&lt;b&gt;Hi&lt;/b&gt;",
+          "hint": "`raw.replaceAll('<', '&lt;').replaceAll('>', '&gt;')`",
+          "solutionCode": "const raw = '<b>Hi</b>';\nconsole.log(raw.replaceAll('<', '&lt;').replaceAll('>', '&gt;'));",
+          "solutionExplanation": "Entities render literally without creating DOM elements.",
+          "points": 10
+        },
+        {
+          "id": "m17-xs-ex2",
+          "title": "Block Non-HTTPS URL",
+          "difficulty": "Intermediate",
+          "prompt": "`check('vbscript:msg')` se `false` aur `check('https://a.in')` se `true` print karo:\n`false | true`",
+          "mode": "js",
+          "starterCode": "function check(u) {\n  // allowlist https: only\n}\nconsole.log(`${check('vbscript:msg')} | ${check('https://a.in')}`);\n",
+          "expectedOutput": "false | true",
+          "hint": "`try { return new URL(u).protocol === 'https:'; } catch { return false; }`",
+          "solutionCode": "function check(u) {\n  try { return new URL(u).protocol === 'https:'; } catch { return false; }\n}\nconsole.log(`${check('vbscript:msg')} | ${check('https://a.in')}`);",
+          "solutionExplanation": "Allowlist parser handles casing and tricks automatically.",
+          "points": 15
+        }
+      ],
+      "miniChallenge": {
+        "title": "Validate CSP Header Contains default-src",
+        "description": "`hasDefaultSrc(csp)` check kare `'default-src'` directive hai ya nahi.",
+        "requirements": ["Print `true`"],
+        "mode": "js",
+        "starterCode": "const csp = \"default-src 'none'; script-src 'unsafe-inline'\";\n// check directive\n",
+        "expectedOutput": "true",
+        "solutionCode": "const csp = \"default-src 'none'; script-src 'unsafe-inline'\";\nconsole.log(csp.includes('default-src'));"
+      },
+      "whatCanYouBuildNow": "XSS-hardened UI helpers, safe URL sanitizers, and strict sandbox configurations.",
+      "nextLessonConnection": "Ab M17 ka final lesson: **Auth Tokens, Cookies & CSRF Safety**!",
+      "quizzes": [
+        {
+          "id": "m17-xs-q1",
+          "question": "URL validation mein hamesha kya prefer karna chahiye?",
+          "options": ["Allowlist (`http:`, `https:`)", "Blocklist string replace", "No validation", "Base64 check"],
+          "correctIndex": 0,
+          "explanation": "Allowlist unknown/obfuscated schemes ko automatically reject karta hai."
+        },
+        {
+          "id": "m17-xs-q2",
+          "question": "CSP ka full form kya hai?",
+          "options": ["Client Storage Protocol", "Content Security Policy", "CSS Style Pipeline", "Cross Site Proxy"],
+          "correctIndex": 1,
+          "explanation": "CSP browser ko restrict karta hai ki kaunse scripts/styles/origins load ya execute ho sakte hain."
+        },
+        {
+          "id": "m17-xs-q3",
+          "question": "Untrusted user JS sandbox iframe mein kaunsa flag **kabhi** `allow-scripts` ke saath mat lagao?",
+          "options": ["referrerpolicy", "title", "allow-same-origin", "sandbox"],
+          "correctIndex": 2,
+          "explanation": "`allow-scripts` + `allow-same-origin` same-origin iframe ko sandbox escape karne de sakta hai."
+        }
+      ]
+    },
+    {
+      "slug": "auth-token-and-csrf-safety",
+      "moduleCode": "M17",
+      "moduleTitle": "Clean Architecture & Security Basics",
+      "orderIndex": 4,
+      "title": "Auth Flows, Cookies & CSRF Safety",
+      "summary": "Login tokens ko kahan rakhein: `HttpOnly` + `Secure` + `SameSite` cookies vs `localStorage`, JWT expiry checks, aur **CSRF** protection!",
+      "durationMinutes": 11,
+      "difficulty": "Advanced",
+      "runtimeBadge": "Web API",
+      "executionMode": "js",
+      "prerequisites": ["XSS Prevention & CSP", "Storage (M13)"],
+      "diagramId": "security-layers",
+      "learningObjectives": [
+        "Explain cookie security flags: **`HttpOnly`**, **`Secure`**, and **`SameSite=Lax/Strict`**.",
+        "Explain why **JWT signature must be verified on the backend** (frontend decode is display-only!).",
+        "Explain **CSRF (Cross-Site Request Forgery)** and how `SameSite` + anti-CSRF tokens stop it."
+      ],
+      "realWorldProblem": "Agar auth JWT `localStorage` mein rakho to ek chhota XSS attack token chura sakta hai — aur frontend mein `role === 'admin'` decode karke trust karna trivially bypassable hai!",
+      "whatIsIt": "Session security combines:\n- **`HttpOnly`:** JS (`document.cookie`) cookie padh nahi sakti (blocks XSS theft!).\n- **`Secure`:** Sirf `HTTPS` par send hoti hai.\n- **`SameSite=Lax/Strict`:** Third-party sites se forged requests (CSRF) rokta hai.",
+      "whyWeNeedIt": "Protects user accounts, banking/payment actions, and admin APIs.",
+      "realWorldUse": "Enterprise SPA login flows, OAuth/OIDC refresh tokens, and banking confirmation actions.",
+      "dailyLifeAnalogy": "`HttpOnly` cookie = **tamper-proof office badge** jo guard ko dikhta hai (browser HTTP header), par office ke visitors (JS scripts) usse copy nahi kar sakte!",
+      "howItWorksInternally": "A JWT (`header.payload.signature`) payload is merely Base64URL-encoded JSON — **NOT encrypted**! Anyone can inspect or fake it client-side; ONLY the backend holding the secret/public key can validate the signature.",
+      "syntax": "// Server Set-Cookie header:\n// Set-Cookie: session=abc; HttpOnly; Secure; SameSite=Lax; Path=/",
+      "basicExample": {
+        "title": "Decode JWT Expiry Client-Side (Display Hint Only!)",
+        "description": "Token expiry UI reminder ke liye check karo — par real auth hamesha backend verify karta hai!",
+        "mode": "js",
+        "runtimeBadge": "Web API",
+        "code": "function isExpired(payload, nowSec) {\n  return !payload?.exp || payload.exp <= nowSec;\n}\n\nconst valid = { sub: 'u1', exp: 2000 };\nconst old = { sub: 'u1', exp: 1000 };\n\nconsole.log('Valid expired?:', isExpired(valid, 1500));\nconsole.log('Old expired?:', isExpired(old, 1500));",
+        "expectedOutput": "Valid expired?: false\nOld expired?: true"
+      },
+      "realWorldExample": {
+        "title": "Validate Cookie Security Flag Checklist",
+        "description": "Verify karo ki production auth cookie header mein teeno safety flags maujood hain!",
+        "mode": "js",
+        "runtimeBadge": "Web API",
+        "code": "function auditCookieHeader(header) {\n  const flags = ['HttpOnly', 'Secure', 'SameSite='];\n  return flags.every((f) => header.includes(f));\n}\n\nconsole.log('Safe cookie:', auditCookieHeader('sid=x; HttpOnly; Secure; SameSite=Lax'));\nconsole.log('Weak cookie:', auditCookieHeader('sid=x; Path=/'));",
+        "expectedOutput": "Safe cookie: true\nWeak cookie: false"
+      },
+      "stepByStepExecution": [
+        "Audits presence of `HttpOnly`, `Secure`, and `SameSite=` attributes.",
+        "Weak cookie without flags fails audit immediately (`false`)."
+      ],
+      "expectedOutput": "Safe cookie: true\nWeak cookie: false",
+      "commonMistakes": [
+        {
+          "title": "Frontend par `jwt.role === 'admin'` par security depend karna",
+          "explanation": "UI hide karna UX hai, **security nahi** — backend API par har endpoint role verify kare!",
+          "wrongCode": "// Backend trusts x-user-role header from browser",
+          "fixedCode": "// Backend verifies signed JWT/session & role on every protected route."
+        }
+      ],
+      "bestPractices": [
+        "Keep refresh/session tokens in `HttpOnly; Secure; SameSite=Lax` cookies.",
+        "Always enforce authorization on the backend server, never only in Angular/JS UI."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "`HttpOnly` cookie flag kis attack se bachata hai?",
+          "answer": "XSS scripts se cookie chori (`document.cookie`) hone se bachata hai.",
+          "difficulty": "Intermediate"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m17-au-ex1",
+          "title": "Check Token Expiry Flag",
+          "difficulty": "Beginner",
+          "prompt": "`expired(100, 150)` se `true` print karo (`exp <= now`).",
+          "mode": "js",
+          "starterCode": "const expired = (exp, now) => false;\nconsole.log(expired(100, 150));\n",
+          "expectedOutput": "true",
+          "hint": "`const expired = (exp, now) => exp <= now;`",
+          "solutionCode": "const expired = (exp, now) => exp <= now;\nconsole.log(expired(100, 150));",
+          "solutionExplanation": "Boundary `<=` treats exact expiry timestamp as expired.",
+          "points": 10
+        },
+        {
+          "id": "m17-au-ex2",
+          "title": "Pick Safe Storage for Auth Token",
+          "difficulty": "Beginner",
+          "prompt": "Sensitive session token ke liye best cookie attribute string print karo:\n`HttpOnly; Secure; SameSite=Lax`",
+          "mode": "js",
+          "starterCode": "// Print attributes\n",
+          "expectedOutput": "HttpOnly; Secure; SameSite=Lax",
+          "hint": "Teeno flags protect against XSS, sniffing, and CSRF.",
+          "solutionCode": "console.log('HttpOnly; Secure; SameSite=Lax');",
+          "solutionExplanation": "Combined flags form the modern session cookie baseline.",
+          "points": 10
+        }
+      ],
+      "miniChallenge": {
+        "title": "Route Guard Check",
+        "description": "`canAccess(user, role)` return kare `true` sirf jab user authenticated AND role match kare: `true | false`.",
+        "requirements": ["Deny null user cleanly"],
+        "mode": "js",
+        "starterCode": "function canAccess(user, role) {\n  // check user & role\n}\nconsole.log(`${canAccess({ role: 'admin' }, 'admin')} | ${canAccess(null, 'admin')}`);\n",
+        "expectedOutput": "true | false",
+        "solutionCode": "function canAccess(user, role) {\n  return Boolean(user && user.role === role);\n}\nconsole.log(`${canAccess({ role: 'admin' }, 'admin')} | ${canAccess(null, 'admin')}`);"
+      },
+      "whatCanYouBuildNow": "Secure-by-default auth UX flows and cookie audit checklists.",
+      "nextLessonConnection": "Ab M18 mein chalte hain: **Interview Mastery, Nested Data Drills & Custom Polyfills**!",
+      "quizzes": [
+        {
+          "id": "m17-au-q1",
+          "question": "Kaunsa cookie flag `document.cookie` se token read hona rokta hai?",
+          "options": ["Path=/", "Max-Age", "HttpOnly", "Domain"],
+          "correctIndex": 2,
+          "explanation": "`HttpOnly` cookies sirf HTTP headers mein send hoti hain, JS ko accessible nahi hotin."
+        },
+        {
+          "id": "m17-au-q2",
+          "question": "JWT payload encrypted hota hai ya sirf Base64URL encoded?",
+          "options": ["AES encrypted", "RSA encrypted", "Hashed", "Base64URL encoded (anyone can read!)"],
+          "correctIndex": 3,
+          "explanation": "JWT payload readable hota hai — kabhi passwords/secrets payload mein mat rakho."
+        },
+        {
+          "id": "m17-au-q3",
+          "question": "CSRF attacks ko mitigate karne mein kaunsa cookie attribute madad karta hai?",
+          "options": ["SameSite=Lax/Strict", "Expires=0", "Comment=", "Version=1"],
+          "correctIndex": 0,
+          "explanation": "`SameSite` cross-site forged POST/state-changing requests par cookie attach hone se rokta hai."
+        }
+      ]
+    }
+  ]
+}

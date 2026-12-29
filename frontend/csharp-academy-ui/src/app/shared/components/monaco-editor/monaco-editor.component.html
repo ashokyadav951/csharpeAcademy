@@ -1,3 +1,15 @@
 <div class="monaco-wrapper" [style.height]="height()">
-  <div #editorHost class="monaco-host"></div>
+  @if (fallbackMode()) {
+    <textarea
+      class="monaco-fallback"
+      [readonly]="readOnly()"
+      [ngModel]="value()"
+      (ngModelChange)="onFallbackInput($event)"
+      (keydown)="onFallbackKeydown($event)"
+      spellcheck="false"
+      aria-label="Code editor"
+    ></textarea>
+  } @else {
+    <div #editorHost class="monaco-host"></div>
+  }
 </div>

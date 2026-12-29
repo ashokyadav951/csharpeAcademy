@@ -1,0 +1,682 @@
+{
+  "moduleCode": "M10",
+  "slug": "dom-manipulation-events",
+  "title": "DOM & Browser Interaction",
+  "track": "intermediate",
+  "confidenceMilestone": {
+    "title": "DOM Selection, Manipulation, Events & Forms Mastered",
+    "understands": [
+      "How the browser parses HTML into the DOM tree and how `querySelector`, `closest`, and traversal properties locate nodes",
+      "Safe, XSS-resistant DOM updates using `createElement`, `textContent`, `classList`, and `DocumentFragment` batching",
+      "Event Bubbling, Capturing, `event.target` vs `event.currentTarget`, and single-listener Event Delegation",
+      "Client-side Form validation with `preventDefault()`, Constraint Validation API, and avoiding layout thrashing (reflow/repaint)"
+    ],
+    "canBuild": "Interactive shopping carts, dynamic filterable lists, validated signup forms, and responsive UI widgets without unsafe `innerHTML`.",
+    "reusedConcepts": [
+      "Functions & Callbacks",
+      "Objects & Arrays",
+      "Destructuring",
+      "Control Flow"
+    ],
+    "nextChallenge": "Master Timers (`setTimeout`/`setInterval`), Callbacks & Custom Error Handling in M11!"
+  },
+  "lessons": [
+    {
+      "slug": "dom-selection-and-traversal",
+      "moduleCode": "M10",
+      "moduleTitle": "DOM & Browser Interaction",
+      "orderIndex": 1,
+      "title": "DOM Selection and Traversal",
+      "summary": "ZIP DomHTML.html (`ducument` typo fixed!): Browser HTML ko DOM tree mein kaise badalta hai aur elements ko safely select & traverse kaise karein.",
+      "durationMinutes": 13,
+      "difficulty": "Intermediate",
+      "runtimeBadge": "Web API",
+      "executionMode": "dom",
+      "prerequisites": [
+        "Arrays & Objects (M07)",
+        "Functions & Scope (M05)"
+      ],
+      "diagramId": "dom-tree",
+      "learningObjectives": [
+        "Explain the difference between `document`, `Element`, and `Node` in the DOM tree.",
+        "Use `getElementById`, `querySelector`, and `querySelectorAll` accurately.",
+        "Distinguish live `HTMLCollection` from static `NodeList`.",
+        "Traverse safely using `parentElement`, `children`, `nextElementSibling`, and `closest()`."
+      ],
+      "realWorldProblem": "Agar page par 50 product cards hon aur aapko clicked card ka title, price aur parent container nikalna ho — har element ko alag ID dena impractical hai! Traversal (`closest`, `querySelector`) se code clean aur scalable banta hai.",
+      "whatIsIt": "**DOM (Document Object Model)** browser ka banaya hua HTML ka live **tree representation** hai jisme har tag, text aur attribute ek JavaScript object (node) ban jata hai.\n\n**Selection** ka matlab hai specific elements ko dhoondhna (`querySelector`, `getElementById`). **Traversal** ka matlab hai ek mil chuke element se uske **parent, child ya sibling** tak navigate karna.",
+      "whyWeNeedIt": "JavaScript bina DOM ke page par kuch bhi read ya change nahi kar sakti. Fast selectors aur safe traversal UI updates, menus, modals, tables aur validation ke base hain.",
+      "realWorldUse": "Accordion menus (clicked header se next panel kholna), shopping cart rows (button se parent row dhoondhna), navigation highlights, aur form field error labels.",
+      "dailyLifeAnalogy": "DOM ek **family tree** hai: `document` dada ji (root), `<body>` parent, `<section>` aur `<ul>` bacche, aur `<li>` grandchildren! `querySelector` phone directory search hai, aur `closest()` upar family member dhoondhne ka shortcut.",
+      "howItWorksInternally": "1. Browser HTML bytes ko parse karke DOM Tree banata hai.\n2. `getElementById()` browser ke internal ID hash map se fast lookup karta hai.\n3. `querySelector()`/`querySelectorAll()` CSS selector engine chalate hain.\n4. `children` & `getElementsByClassName()` **live `HTMLCollection`** dete hain (DOM change hote hi auto-update), jabki `querySelectorAll()` **static `NodeList`** deta hai (snapshot + `.forEach()` built-in!).\n5. Hamesha element-specific properties (`children`, `nextElementSibling`, `parentElement`) prefer karo taaki stray whitespace `#text` nodes bug na dein.",
+      "syntax": "const title = document.getElementById('pageTitle');\nconst firstCard = document.querySelector('.card');\nconst allCards = document.querySelectorAll('.card'); // static NodeList\nconst card = btn.closest('.card'); // climbs up ancestors\nconst nextItem = firstCard?.nextElementSibling;",
+      "basicExample": {
+        "title": "Select & Traverse Product Cards",
+        "description": "Notice karo `querySelectorAll` static NodeList deta hai aur `closest()` button se parent `.card` dhoondhta hai!",
+        "mode": "dom",
+        "runtimeBadge": "Web API",
+        "html": "<div id=\"shop\">\n  <h3 id=\"heading\">Tech Store</h3>\n  <article class=\"card\" data-sku=\"KB-1\"><span class=\"name\">Keyboard</span> <button class=\"pick\">Select</button></article>\n  <article class=\"card\" data-sku=\"MS-2\"><span class=\"name\">Mouse</span> <button class=\"pick\">Select</button></article>\n  <p id=\"status\">Ready</p>\n</div>",
+        "css": "body { font-family: system-ui, sans-serif; padding: 14px; margin: 0; background: #f8fafc; color: #0f172a; }\n.card { display: flex; justify-content: space-between; align-items: center; background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 12px; margin: 6px 0; }\nbutton { background: #4f46e5; color: #fff; border: 0; border-radius: 6px; padding: 5px 10px; cursor: pointer; }",
+        "code": "const heading = document.getElementById('heading');\nconst cards = document.querySelectorAll('.card');\nconst firstBtn = document.querySelector('.pick');\nconst ownerCard = firstBtn.closest('.card');\n\nconsole.log('Heading:', heading.textContent);\nconsole.log('Card count:', cards.length);\nconsole.log('First SKU:', ownerCard.dataset.sku);\nconsole.log('Next card:', ownerCard.nextElementSibling.querySelector('.name').textContent);\n\nconst names = Array.from(cards, (c) => c.querySelector('.name').textContent);\nconsole.log('All products:', names.join(', '));",
+        "expectedOutput": "Heading: Tech Store\nCard count: 2\nFirst SKU: KB-1\nNext card: Mouse\nAll products: Keyboard, Mouse"
+      },
+      "realWorldExample": {
+        "title": "Live HTMLCollection vs Static NodeList",
+        "description": "Ek naya `<li>` add karne par `children` (live) badh jata hai, jabki `querySelectorAll('li')` (static) purana count hi dikhata hai!",
+        "mode": "dom",
+        "runtimeBadge": "Web API",
+        "html": "<ul id=\"menu\"><li>Home</li><li>Docs</li></ul>",
+        "css": "body { font-family: system-ui, sans-serif; padding: 14px; margin: 0; }",
+        "code": "const menu = document.getElementById('menu');\nconst liveChildren = menu.children;\nconst staticList = menu.querySelectorAll('li');\n\nconst li = document.createElement('li');\nli.textContent = 'About';\nmenu.appendChild(li);\n\nconsole.log('Live count:', liveChildren.length);\nconsole.log('Static count:', staticList.length);\nconsole.log('Parent tag:', li.parentElement.tagName);",
+        "expectedOutput": "Live count: 3\nStatic count: 2\nParent tag: UL"
+      },
+      "stepByStepExecution": [
+        "`getElementById('menu')` `<ul>` element return karta hai.",
+        "`menu.children` ek **live `HTMLCollection`** reference rakhta hai (initial length = 2).",
+        "`menu.querySelectorAll('li')` ek **static `NodeList`** snapshot banata hai (length = 2).",
+        "Naya `<li>About</li>` append hote hi `liveChildren.length` **3** ho jata hai, par `staticList.length` **2** hi rehta hai.",
+        "`li.parentElement.tagName` uppercase `'UL'` print karta hai."
+      ],
+      "expectedOutput": "Live count: 3\nStatic count: 2\nParent tag: UL",
+      "commonMistakes": [
+        {
+          "title": "Spelling mistake jaise `ducument` (from ZIP `DomHTML.html`!)",
+          "explanation": "`document` ki spelling galat hone par `ReferenceError: ducument is not defined` aata hai.",
+          "wrongCode": "const el = ducument.getElementById('box');",
+          "fixedCode": "const el = document.getElementById('box');"
+        },
+        {
+          "title": "`childNodes` ya `nextSibling` se unexpected `#text` node milna",
+          "explanation": "HTML ke spaces/newlines text nodes ban jate hain. Hamesha element-only properties use karo.",
+          "wrongCode": "const next = card.nextSibling; // may be #text newline!",
+          "fixedCode": "const next = card.nextElementSibling;"
+        }
+      ],
+      "bestPractices": [
+        "Unique ID ke liye `getElementById()` aur complex selectors ke liye `querySelector()` / `querySelectorAll()` use karo.",
+        "Ancestor dhoondhne ke liye chained `parentElement.parentElement` ke bajay `closest('.selector')` use karo.",
+        "Repeatedly DOM query karne ke bajay selected element ko variable (`const el = ...`) mein cache karo."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "`HTMLCollection` aur `NodeList` mein key difference kya hai?",
+          "answer": "`HTMLCollection` hamesha live hota hai aur sirf Element nodes rakhta hai (`.forEach()` nahi hota). `querySelectorAll()` ka `NodeList` static snapshot hota hai aur `.forEach()` support karta hai.",
+          "difficulty": "Intermediate"
+        },
+        {
+          "question": "`element.closest(selector)` kab useful hota hai?",
+          "answer": "Jab clicked nested element (jaise button ke andar SVG icon) se nearest matching ancestor card/row/form safely find karna ho.",
+          "difficulty": "Intermediate"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m10-sel-ex1",
+          "title": "Traverse Active Item Price",
+          "difficulty": "Beginner",
+          "prompt": "`.active` item select karke uske andar `.price` ka `textContent` print karo:\n`Active Price: Rs.999`",
+          "mode": "dom",
+          "starterHtml": "<ul id=\"items\"><li><span>Bag</span> <span class=\"price\">Rs.499</span></li><li class=\"active\"><span>Shoes</span> <span class=\"price\">Rs.999</span></li></ul>",
+          "starterCode": "// Select .active .price and print Active Price: Rs.999\n",
+          "expectedOutput": "Active Price: Rs.999",
+          "hint": "`document.querySelector('.active .price').textContent` use karo.",
+          "solutionCode": "const price = document.querySelector('.active .price').textContent;\nconsole.log('Active Price:', price);",
+          "solutionExplanation": "Descendant CSS selector `.active .price` directly active list item ke price span ko target karta hai.",
+          "points": 15
+        },
+        {
+          "id": "m10-sel-ex2",
+          "title": "Count Matching Nodes",
+          "difficulty": "Beginner",
+          "prompt": "`#tasks` ke andar saare `li.done` items count karo aur print karo:\n`Completed: 2`",
+          "mode": "dom",
+          "starterHtml": "<ul id=\"tasks\"><li class=\"done\">HTML</li><li>CSS</li><li class=\"done\">DOM</li></ul>",
+          "starterCode": "// Count li.done elements\n",
+          "expectedOutput": "Completed: 2",
+          "hint": "`document.querySelectorAll('#tasks li.done').length` use karo.",
+          "solutionCode": "const count = document.querySelectorAll('#tasks li.done').length;\nconsole.log('Completed:', count);",
+          "solutionExplanation": "`querySelectorAll` static NodeList return karta hai jiski `.length` matching elements ka exact count batati hai.",
+          "points": 15
+        }
+      ],
+      "miniChallenge": {
+        "title": "Closest Parent Lookup",
+        "description": "`#deleteBtn` se `closest('.row')` nikal kar uska `data-user` attribute log karo.",
+        "requirements": [
+          "Use `closest('.row')`",
+          "Print `Deleting user: ananya`"
+        ],
+        "mode": "dom",
+        "starterHtml": "<div class=\"row\" data-user=\"ananya\"><span>Ananya</span> <button id=\"deleteBtn\">Delete</button></div>",
+        "starterCode": "const btn = document.getElementById('deleteBtn');\n// Find parent .row and print Deleting user: ananya\n",
+        "expectedOutput": "Deleting user: ananya",
+        "solutionCode": "const btn = document.getElementById('deleteBtn');\nconst row = btn.closest('.row');\nconsole.log('Deleting user:', row.dataset.user);"
+      },
+      "whatCanYouBuildNow": "Dynamic accordion selectors, card lookup helpers aur multi-row table finders bina fragile ID chains ke.",
+      "nextLessonConnection": "Elements select karna aa gaya — ab seekhte hain naye elements **safely banana, style karna aur batch render** karna!",
+      "quizzes": [
+        {
+          "id": "m10-sel-q1",
+          "question": "`querySelectorAll('.item')` kya return karta hai?",
+          "options": [
+            "Static NodeList",
+            "Live HTMLCollection",
+            "Single Element",
+            "Plain Array"
+          ],
+          "correctIndex": 0,
+          "explanation": "`querySelectorAll()` ek static `NodeList` snapshot return karta hai jisme `.forEach()` built-in hota hai."
+        },
+        {
+          "id": "m10-sel-q2",
+          "question": "Whitespace `#text` nodes se bachne ke liye sibling traversal mein kaunsi property best hai?",
+          "options": [
+            "nextSibling",
+            "nextElementSibling",
+            "childNodes[1]",
+            "previousSibling"
+          ],
+          "correctIndex": 1,
+          "explanation": "`nextElementSibling` sirf HTML Elements consider karta hai aur whitespace text nodes ko ignore karta hai."
+        },
+        {
+          "id": "m10-sel-q3",
+          "question": "Kisi button se upar nearest `.card` ancestor dhoondhne ka sabse clean tareeka?",
+          "options": [
+            "btn.querySelector('.card')",
+            "btn.children('.card')",
+            "btn.closest('.card')",
+            "document.getElementById('.card')"
+          ],
+          "correctIndex": 2,
+          "explanation": "`closest(selector)` element khud se start karke upar ancestors ki taraf search karta hai."
+        }
+      ]
+    },
+    {
+      "slug": "dom-manipulation-dynamic-elements",
+      "moduleCode": "M10",
+      "moduleTitle": "DOM & Browser Interaction",
+      "orderIndex": 2,
+      "title": "DOM Manipulation and Dynamic Elements",
+      "summary": "`createElement`, `textContent` (XSS-safe!), `classList`, `dataset`, aur `DocumentFragment` batching se fast dynamic UI banana.",
+      "durationMinutes": 13,
+      "difficulty": "Intermediate",
+      "runtimeBadge": "Web API",
+      "executionMode": "dom",
+      "prerequisites": [
+        "DOM Selection and Traversal"
+      ],
+      "learningObjectives": [
+        "Build and insert DOM nodes safely with `createElement`, `append`, and `replaceChildren`.",
+        "Explain why `textContent` protects against XSS compared to untrusted `innerHTML`.",
+        "Toggle visual states cleanly via `classList` and store metadata in `dataset`.",
+        "Batch multi-element insertions with `DocumentFragment` to minimize DOM work."
+      ],
+      "realWorldProblem": "API se 200 search results aate hain. Agar aap loop ke andar 200 baar seedha `innerHTML += ...` karo, to browser baar-baar poora DOM destroy/rebuild karega AND untrusted strings XSS attack la sakti hain!",
+      "whatIsIt": "**DOM Manipulation** matlab JavaScript se HTML elements **create, update, style, reorder ya remove** karna. Modern JS mein hum `document.createElement()`, `textContent`, `classList`, `dataset`, aur `DocumentFragment` use karte hain.",
+      "whyWeNeedIt": "Har interactive web app — notifications, chat messages, product grids, kanban boards — runtime par dynamic elements banati hai. Safe aur batched manipulation app ko fast aur secure rakhti hai.",
+      "realWorldUse": "Rendering API feeds, toast notifications, dynamic table rows, theme toggles (`classList.toggle('dark')`), aur skeleton loaders.",
+      "dailyLifeAnalogy": "Socho 50 chairs hall mein lagani hain. Ek-ek chair bahar se laakar setting bigaadne (`appendChild` in loop) se better hai pehle trolley par sab jama lo (`DocumentFragment`) aur **ek hi baar** hall mein place kar do!",
+      "howItWorksInternally": "1. `createElement()` ek detached node memory mein banata hai (0 screen redraw).\n2. `DocumentFragment` ek lightweight off-screen container hai — append hone par uske children live DOM mein move ho jate hain aur fragment khali ho jata hai.\n3. `textContent` HTML parser ko bypass karke raw text set karta hai (fast + XSS-safe).\n4. `innerHTML` string ko HTML parser se guzarta hai — `<script>`/`onerror` risk agar input untrusted ho.",
+      "syntax": "const frag = document.createDocumentFragment();\nitems.forEach((item) => {\n  const li = document.createElement('li');\n  li.textContent = item.name;\n  li.dataset.id = String(item.id);\n  li.classList.add('pill');\n  frag.appendChild(li);\n});\nlist.replaceChildren(frag);",
+      "basicExample": {
+        "title": "Batch Render Badges with DocumentFragment",
+        "description": "4 items ek off-screen `DocumentFragment` mein banakar single DOM insertion se render karo!",
+        "mode": "dom",
+        "runtimeBadge": "Web API",
+        "html": "<div id=\"app\"><h4>Skills</h4><ul id=\"skills\"></ul></div>",
+        "css": "body { font-family: system-ui, sans-serif; padding: 14px; margin: 0; background: #f8fafc; }\nul { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 8px 0 0; }\n.badge { background: #e0e7ff; color: #3730a3; padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; }\n.badge.highlight { background: #4f46e5; color: #fff; }",
+        "code": "const ul = document.getElementById('skills');\nconst skills = [\n  { name: 'HTML', core: true },\n  { name: 'CSS', core: false },\n  { name: 'JS', core: true },\n  { name: 'DOM', core: true }\n];\n\nconst frag = document.createDocumentFragment();\nfor (const s of skills) {\n  const li = document.createElement('li');\n  li.textContent = s.name;\n  li.classList.add('badge');\n  if (s.core) li.classList.add('highlight');\n  li.dataset.core = String(s.core);\n  frag.appendChild(li);\n}\nul.replaceChildren(frag);\n\nconsole.log('Rendered:', ul.children.length);\nconsole.log('Core count:', ul.querySelectorAll('.highlight').length);\nconsole.log('Fragment left:', frag.children.length);",
+        "expectedOutput": "Rendered: 4\nCore count: 3\nFragment left: 0"
+      },
+      "realWorldExample": {
+        "title": "Safe Rendering vs Malicious Input & classList",
+        "description": "Untrusted `<img onerror=...>` string ko `textContent` harmless plain text bana deta hai!",
+        "mode": "dom",
+        "runtimeBadge": "Web API",
+        "html": "<div id=\"comment\" class=\"box\"></div>",
+        "css": "body { font-family: system-ui, sans-serif; padding: 14px; margin: 0; }\n.box { padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1; }\n.verified { border-color: #16a34a; background: #f0fdf4; color: #166534; font-weight: 600; }",
+        "code": "const box = document.getElementById('comment');\nconst userInput = '<img src=x onerror=alert(1)> Hello!';\nbox.textContent = userInput;\nbox.classList.toggle('verified');\nbox.dataset.status = 'safe';\n\nconsole.log('Text:', box.textContent);\nconsole.log('Img tags created:', box.querySelectorAll('img').length);\nconsole.log('Has verified:', box.classList.contains('verified'));",
+        "expectedOutput": "Text: <img src=x onerror=alert(1)> Hello!\nImg tags created: 0\nHas verified: true"
+      },
+      "stepByStepExecution": [
+        "`box.textContent = userInput` string ko HTML parse kiye bina literal text node bana deta hai.",
+        "`box.querySelectorAll('img').length` **0** aata hai — koi fake `<img>` tag create nahi hua!",
+        "`box.classList.toggle('verified')` CSS class safely attach karta hai.",
+        "`box.dataset.status = 'safe'` HTML attribute `data-status=\"safe\"` set karta hai."
+      ],
+      "expectedOutput": "Text: <img src=x onerror=alert(1)> Hello!\nImg tags created: 0\nHas verified: true",
+      "commonMistakes": [
+        {
+          "title": "Loop mein `container.innerHTML += ...` chalana",
+          "explanation": "Har iteration mein browser poora container dobara parse karta hai, existing event listeners delete ho jate hain aur XSS risk badhta hai.",
+          "wrongCode": "items.forEach(t => ul.innerHTML += `<li>${t}</li>`);",
+          "fixedCode": "const frag = document.createDocumentFragment();\nitems.forEach(t => { const li = document.createElement('li'); li.textContent = t; frag.append(li); });\nul.append(frag);"
+        },
+        {
+          "title": "Inline `element.style` har property par hardcode karna",
+          "explanation": "CSS classes (`classList`) maintainable, theme-friendly aur easy to animate hoti hain.",
+          "wrongCode": "el.style.color = 'red'; el.style.background = '#fee';",
+          "fixedCode": "el.classList.add('error-banner');"
+        }
+      ],
+      "bestPractices": [
+        "Always default to `textContent` for text and `createElement` + `append` for dynamic nodes.",
+        "Use `DocumentFragment` or `replaceChildren(...nodes)` when updating lists.",
+        "Keep styling rules in CSS and toggle semantic state classes using `classList`."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "`DocumentFragment` kyun fast hota hai?",
+          "answer": "Fragment main DOM tree ka part nahi hota, isliye usme 100 children add karne se layout recalculation nahi hota. Last mein single `append(frag)` sirf ek DOM insertion trigger karta hai.",
+          "difficulty": "Intermediate"
+        },
+        {
+          "question": "`element.remove()` vs `parent.removeChild(el)` mein difference?",
+          "answer": "Modern `element.remove()` directly element ko detach karta hai bina parent reference ke; dono compatible hain par `remove()` cleaner hai.",
+          "difficulty": "Beginner"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m10-dom-ex1",
+          "title": "Build Element with dataset",
+          "difficulty": "Beginner",
+          "prompt": "Ek `<button>` create karo jiska text `'Pay'` ho, `classList` mein `'primary'` add ho aur `dataset.amount = '500'`. `#host` mein append karke log karo:\n`Pay | primary | 500`",
+          "mode": "dom",
+          "starterHtml": "<div id=\"host\"></div>",
+          "starterCode": "const host = document.getElementById('host');\n// Create button, set text, class, dataset, append & log\n",
+          "expectedOutput": "Pay | primary | 500",
+          "hint": "`btn.classList.add('primary')` aur `btn.dataset.amount = '500'` use karo.",
+          "solutionCode": "const host = document.getElementById('host');\nconst btn = document.createElement('button');\nbtn.textContent = 'Pay';\nbtn.classList.add('primary');\nbtn.dataset.amount = '500';\nhost.append(btn);\nconsole.log(`${btn.textContent} | ${btn.className} | ${btn.dataset.amount}`);",
+          "solutionExplanation": "Detached button create karke metadata/class set ki gayi aur phir single `append()` se DOM mein dala gaya.",
+          "points": 15
+        },
+        {
+          "id": "m10-dom-ex2",
+          "title": "Batch Insert Three Notes",
+          "difficulty": "Intermediate",
+          "prompt": "`DocumentFragment` use karke `['A', 'B', 'C']` ko `<li>` bana kar `#notes` mein daalo aur print karo:\n`Notes: 3 | Frag: 0`",
+          "mode": "dom",
+          "starterHtml": "<ul id=\"notes\"></ul>",
+          "starterCode": "const ul = document.getElementById('notes');\nconst notes = ['A', 'B', 'C'];\n// Use DocumentFragment\n",
+          "expectedOutput": "Notes: 3 | Frag: 0",
+          "hint": "`ul.appendChild(frag)` ke baad `frag.children.length` **0** ho jata hai.",
+          "solutionCode": "const ul = document.getElementById('notes');\nconst notes = ['A', 'B', 'C'];\nconst frag = document.createDocumentFragment();\nfor (const n of notes) {\n  const li = document.createElement('li');\n  li.textContent = n;\n  frag.appendChild(li);\n}\nul.appendChild(frag);\nconsole.log(`Notes: ${ul.children.length} | Frag: ${frag.children.length}`);",
+          "solutionExplanation": "Fragment ke saare children append hote hi live DOM mein transfer ho jate hain aur fragment khali ho jata hai.",
+          "points": 20
+        }
+      ],
+      "miniChallenge": {
+        "title": "Safe Search Pill Renderer",
+        "description": "`replaceChildren()` se `#pills` list update karo taaki purane items clean replace ho jayein.",
+        "requirements": [
+          "Use `createElement` + `textContent`",
+          "Print `Total pills: 2`"
+        ],
+        "mode": "dom",
+        "starterHtml": "<ul id=\"pills\"><li>Old Item</li></ul>",
+        "starterCode": "const ul = document.getElementById('pills');\nconst tags = ['Async', 'DOM'];\n// Replace old children safely\n",
+        "expectedOutput": "Total pills: 2",
+        "solutionCode": "const ul = document.getElementById('pills');\nconst tags = ['Async', 'DOM'];\nconst nodes = tags.map((t) => {\n  const li = document.createElement('li');\n  li.textContent = t;\n  return li;\n});\nul.replaceChildren(...nodes);\nconsole.log('Total pills:', ul.children.length);"
+      },
+      "whatCanYouBuildNow": "XSS-safe comment feeds, batched data lists, dynamic badges aur class-driven theme/state components.",
+      "nextLessonConnection": "Ab in dynamic elements ko **click/interaction smart** banate hain **Event Bubbling & Delegation** ke saath!",
+      "quizzes": [
+        {
+          "id": "m10-dom-q1",
+          "question": "`innerHTML` se `textContent` kyun safer hai?",
+          "options": [
+            "Faster CSS",
+            "JSON auto-parse hota hai",
+            "Images preload hoti hain",
+            "User HTML/script tags parse aur execute nahi hote (XSS protection)"
+          ],
+          "correctIndex": 3,
+          "explanation": "`textContent` input ko plain text treat karta hai, isliye malicious `<script>` ya `onerror` attributes execute nahi hote."
+        },
+        {
+          "id": "m10-dom-q2",
+          "question": "`document.body.appendChild(frag)` ke turant baad `frag.children.length` kitna hota hai?",
+          "options": [
+            "0",
+            "Original count",
+            "undefined",
+            "1"
+          ],
+          "correctIndex": 0,
+          "explanation": "Fragment ke saare child nodes live DOM mein move ho jate hain, isliye fragment empty (`0`) ho jata hai."
+        },
+        {
+          "id": "m10-dom-q3",
+          "question": "`data-user-id=\"42\"` ko JavaScript mein `dataset` se kaise padhein?",
+          "options": [
+            "el.dataset['user-id']",
+            "el.dataset.userId",
+            "el.data.userId",
+            "el.dataset.USER_ID"
+          ],
+          "correctIndex": 1,
+          "explanation": "HTML kebab-case `data-*` attributes `dataset` par camelCase (`userId`) ban jate hain."
+        }
+      ]
+    },
+    {
+      "slug": "dom-events-bubbling-delegation",
+      "moduleCode": "M10",
+      "moduleTitle": "DOM Manipulation & Events",
+      "orderIndex": 3,
+      "title": "Interactive DOM, Event Bubbling & Delegation",
+      "summary": "Preview lesson: Dekho ek live browser sandbox mein Event Bubbling aur Event Delegation real shopping cart list par kaise kaam karta hai.",
+      "durationMinutes": 15,
+      "difficulty": "Intermediate",
+      "runtimeBadge": "Web API",
+      "executionMode": "dom",
+      "prerequisites": [
+        "Functions, Scope & Hoisting (M05)",
+        "Arrays & Objects (M07)"
+      ],
+      "diagramId": "event-bubbling",
+      "whatIsIt": "Jab aap ek `<button>` click karte ho jo kisi `<div>` ke andar hai, to click event sirf button tak nahi rukta — woh **neeche se upar (parent → body → document)** travel karta hai. Isse **Event Bubbling** kehte hain.\n\n**Event Delegation** isi feature ka smart use hai: 100 buttons par 100 listeners lagane ke bajay, unke ek parent container par **sirf 1 listener** lagao!",
+      "whyWeNeedIt": "Dynamic lists (e-commerce products, todo items, table rows) mein naye items baad mein add hote rehte hain. Delegation se **kam memory** lagti hai aur naye elements automatically clickable hote hain.",
+      "realWorldUse": "Shopping cart item remove buttons, table action menus, tab bars, aur notification dismiss lists sabhi jagah Event Delegation use hota hai.",
+      "dailyLifeAnalogy": "Socho apartment building mein har flat mein alag security guard rakhne ke bajay, **main gate par 1 guard** rakha hai jo dekhta hai parcel kis flat (`event.target`) ke liye aaya hai!",
+      "howItWorksInternally": "Har DOM event 3 phases se guzarta hai:\n1. **Capturing Phase** (`document` → target ke paas)\n2. **Target Phase** (exact clicked element)\n3. **Bubbling Phase** (target → `document` wapas upar)",
+      "syntax": "list.addEventListener('click', (event) => {\n  const btn = event.target.closest('button[data-action=\"remove\"]');\n  if (!btn) return;\n  btn.closest('li').remove();\n});",
+      "basicExample": {
+        "title": "Live Shopping List with Event Delegation",
+        "description": "Items remove karo ya naye add karo — sirf 1 click listener poore list ko manage kar raha hai!",
+        "mode": "dom",
+        "runtimeBadge": "Web API",
+        "html": "<div class=\"app\">\n  <h3>Cart Items (1 Listener Only)</h3>\n  <div class=\"add-row\">\n    <input id=\"itemInput\" placeholder=\"Add item (e.g. USB Hub)\" />\n    <button id=\"addBtn\">Add</button>\n  </div>\n  <ul id=\"cartList\">\n    <li><span>Wireless Keyboard</span> <button data-remove=\"true\">Remove</button></li>\n    <li><span>Laptop Stand</span> <button data-remove=\"true\">Remove</button></li>\n  </ul>\n  <p id=\"count\">Items: 2</p>\n</div>",
+        "css": "body { font-family: system-ui, sans-serif; padding: 14px; margin: 0; background: #f8fafc; color: #0f172a; }\n.app { background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 16px; }\nh3 { margin: 0 0 10px; font-size: 1rem; }\n.add-row { display: flex; gap: 8px; margin-bottom: 12px; }\ninput { flex: 1; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 8px; }\nbutton { background: #4f46e5; color: #fff; border: 0; border-radius: 7px; padding: 6px 12px; cursor: pointer; font-weight: 600; }\nul { list-style: none; padding: 0; margin: 0 0 10px; }\nli { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 6px; }\nli button { background: #dc2626; font-size: 12px; padding: 4px 10px; }",
+        "code": "const list = document.getElementById('cartList');\nconst input = document.getElementById('itemInput');\nconst addBtn = document.getElementById('addBtn');\nconst countEl = document.getElementById('count');\n\nconst updateCount = () => {\n  countEl.textContent = 'Items: ' + list.children.length;\n};\n\n// Single delegated listener on parent <ul>\nlist.addEventListener('click', (event) => {\n  const removeBtn = event.target.closest('button[data-remove]');\n  if (!removeBtn) return;\n  const li = removeBtn.closest('li');\n  const label = li.querySelector('span').textContent;\n  li.remove();\n  updateCount();\n  console.log('Removed:', label);\n});\n\naddBtn.addEventListener('click', () => {\n  const name = input.value.trim();\n  if (!name) return;\n  const li = document.createElement('li');\n  const span = document.createElement('span');\n  span.textContent = name; // XSS-safe!\n  const btn = document.createElement('button');\n  btn.dataset.remove = 'true';\n  btn.textContent = 'Remove';\n  li.append(span, btn);\n  list.appendChild(li);\n  input.value = '';\n  updateCount();\n  console.log('Added safely:', name);\n});\n\nconsole.log('Delegation active on #cartList');",
+        "expectedOutput": "Delegation active on #cartList"
+      },
+      "realWorldExample": {
+        "title": "Observe Bubbling Order Live",
+        "description": "Inner button click karke console mein Dekho event parent tak kaise bubble hota hai.",
+        "mode": "dom",
+        "runtimeBadge": "Web API",
+        "html": "<div id=\"outer\" class=\"outer\">OUTER DIV<div id=\"middle\" class=\"middle\">MIDDLE DIV<button id=\"inner\">Click Inner Button</button></div></div>",
+        "css": "body { font-family: system-ui, sans-serif; padding: 14px; margin: 0; }\n.outer { background: #e0e7ff; padding: 16px; border-radius: 12px; font-weight: 700; color: #3730a3; }\n.middle { background: #c7d2fe; padding: 14px; border-radius: 10px; margin-top: 8px; }\nbutton { display: block; margin-top: 8px; background: #4f46e5; color: #fff; border: 0; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; }",
+        "code": "document.getElementById('outer').addEventListener('click', () => console.log('3. OUTER received click'));\ndocument.getElementById('middle').addEventListener('click', () => console.log('2. MIDDLE received click'));\ndocument.getElementById('inner').addEventListener('click', () => console.log('1. INNER button clicked'));\nconsole.log('Ready — click the Inner Button inside preview!');",
+        "expectedOutput": "Ready — click the Inner Button inside preview!"
+      },
+      "stepByStepExecution": [
+        "`click` event pehle target (`#inner`) par fire hota hai.",
+        "Phir bubble hokar `#middle` tak pahunchta hai.",
+        "Phir bubble hokar `#outer` aur upar `document` tak jata hai.",
+        "`event.target.closest(...)` se hum exact clicked button safely pehchaan lete hain."
+      ],
+      "expectedOutput": "Ready — click the Inner Button inside preview!",
+      "commonMistakes": [
+        {
+          "title": "User input ko seedha `innerHTML` mein daalna (XSS risk!)",
+          "explanation": "Agar user `<img src=x onerror=alert(1)>` type kar de, to `innerHTML` unsafe script execute kar sakta hai. Hamesha `textContent` use karo.",
+          "wrongCode": "li.innerHTML = `<span>${userText}</span>`;",
+          "fixedCode": "const span = document.createElement('span');\nspan.textContent = userText;"
+        }
+      ],
+      "bestPractices": [
+        "Dynamic list items ke liye hamesha Event Delegation use karein.",
+        "User-provided text render karne ke liye `textContent` prefer karein — `innerHTML` avoid karein.",
+        "Icon buttons par click handle karne ke liye `event.target.closest('button')` use karein."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "`event.target` aur `event.currentTarget` mein kya difference hai?",
+          "answer": "`event.target` woh actual element hai jis par user ne click kiya. `event.currentTarget` woh parent element hai jis par listener attach kiya gaya hai.",
+          "difficulty": "Intermediate"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m10-l1-ex1",
+          "title": "Safe Text Rendering",
+          "difficulty": "Intermediate",
+          "prompt": "`#output` element mein safely text `'<b>Safe Text</b>'` set karo using `textContent` (taaki HTML tags literally text ki tarah dikhein) aur log karo:\n`Rendered safely: <b>Safe Text</b>`",
+          "mode": "dom",
+          "starterHtml": "<div id=\"output\"></div>",
+          "starterCode": "const out = document.getElementById('output');\nconst input = '<b>Safe Text</b>';\n// Safe assignment + log\n",
+          "expectedOutput": "Rendered safely: <b>Safe Text</b>",
+          "hint": "`out.textContent = input;` use karo, `innerHTML` nahi.",
+          "solutionCode": "const out = document.getElementById('output');\nconst input = '<b>Safe Text</b>';\nout.textContent = input;\nconsole.log('Rendered safely:', out.textContent);",
+          "points": 20
+        },
+        {
+          "id": "m10-l1-ex2",
+          "title": "Explain Target vs CurrentTarget",
+          "difficulty": "Beginner",
+          "prompt": "Console mein sahi order print karo jis order mein events bubble hote hain:\n`inner -> middle -> outer`",
+          "mode": "js",
+          "starterCode": "// Print bubbling order\n",
+          "expectedOutput": "inner -> middle -> outer",
+          "hint": "`console.log('inner -> middle -> outer');`",
+          "solutionCode": "console.log('inner -> middle -> outer');",
+          "points": 10
+        }
+      ],
+      "miniChallenge": {
+        "title": "Filterable Badge Selector",
+        "description": "Ek delegated listener banao jo clicked button ka `data-tag` console mein print kare.",
+        "requirements": [
+          "Parent `#tags` par sirf 1 click listener lagao.",
+          "Load par `Tags ready` print karo."
+        ],
+        "mode": "dom",
+        "starterHtml": "<div id=\"tags\"><button data-tag=\"JS\">JS</button> <button data-tag=\"DOM\">DOM</button> <button data-tag=\"Async\">Async</button></div><p id=\"picked\">Picked: none</p>",
+        "starterCode": "const tags = document.getElementById('tags');\nconst picked = document.getElementById('picked');\nconsole.log('Tags ready');\n// Delegated click listener\n",
+        "expectedOutput": "Tags ready",
+        "solutionCode": "const tags = document.getElementById('tags');\nconst picked = document.getElementById('picked');\nconsole.log('Tags ready');\ntags.addEventListener('click', (e) => {\n  const btn = e.target.closest('button[data-tag]');\n  if (!btn) return;\n  picked.textContent = 'Picked: ' + btn.dataset.tag;\n  console.log('Selected:', btn.dataset.tag);\n});"
+      },
+      "quizzes": [
+        {
+          "id": "m10-l1-q1",
+          "question": "Event Bubbling kis direction mein hoti hai?",
+          "options": [
+            "Parent se Child",
+            "Child (Target) se upar Parent/Document tak",
+            "Sibling se Sibling",
+            "Sirf window par"
+          ],
+          "correctIndex": 1,
+          "explanation": "Bubbling mein event target element se upar parent containers aur document tak travel karta hai."
+        },
+        {
+          "id": "m10-l1-q2",
+          "question": "Event Delegation ka sabse bada fayda kya hai?",
+          "options": [
+            "CSS fast hota hai",
+            "Kam memory aur dynamic child elements automatically handle hote hain",
+            "Network speed double hoti hai",
+            "HTML compile hota hai"
+          ],
+          "correctIndex": 1,
+          "explanation": "Parent par single listener hone se memory bachti hai aur baad mein add kiye gaye items bhi kaam karte hain."
+        },
+        {
+          "id": "m10-l1-q3",
+          "question": "User input render karte waqt XSS attack se bachne ke liye kaunsa property safe hai?",
+          "options": [
+            "innerHTML",
+            "outerHTML",
+            "textContent",
+            "document.write"
+          ],
+          "correctIndex": 2,
+          "explanation": "`textContent` input ko plain text treat karta hai aur script tags ko execute nahi hone deta."
+        }
+      ]
+    },
+    {
+      "slug": "forms-validation-reflow-repaint",
+      "moduleCode": "M10",
+      "moduleTitle": "DOM & Browser Interaction",
+      "orderIndex": 4,
+      "title": "Forms, Validation and Browser Reflow/Repaint",
+      "summary": "ZIP `performance.html` + modern forms: `preventDefault()`, `FormData`, inline validation, aur layout thrashing (reflow/repaint) avoid karna.",
+      "durationMinutes": 14,
+      "difficulty": "Intermediate",
+      "runtimeBadge": "Web API",
+      "executionMode": "dom",
+      "prerequisites": [
+        "DOM Manipulation and Dynamic Elements",
+        "Event Bubbling & Delegation"
+      ],
+      "learningObjectives": [
+        "Handle form submission cleanly using `submit` event, `preventDefault()`, and `FormData`.",
+        "Validate inputs with clear error messages (and understand HTML5 Constraint Validation).",
+        "Differentiate **Reflow (Layout)** vs **Repaint (Paint)** vs **Composite**.",
+        "Avoid layout thrashing by separating DOM reads from DOM writes."
+      ],
+      "realWorldProblem": "Checkout form submit hote hi poora page reload ho kar user ka data gayab kar deta hai! Aur animations ya bulk UI updates mein read-write interleaving app ko laggy (janky) bana deti hai.",
+      "whatIsIt": "**Form Handling** mein hum `form.addEventListener('submit', ...)` se submission pakadte hain, `e.preventDefault()` se reload rokte hain, aur `FormData` se values read karte hain.\n\n**Reflow** = element geometry/positions dobara calculate karna (expensive!). **Repaint** = sirf color/visibility dobara draw karna. **Composite** (`transform`, `opacity`) = GPU par super-fast!",
+      "whyWeNeedIt": "Clean validation users ko instant feedback deta hai, aur reflow awareness 60fps smooth apps banati hai — khaaskar low-end phones par.",
+      "realWorldUse": "Login/signup forms, checkout validation, search filter bars, sticky headers, aur smooth slide/fade UI animations.",
+      "dailyLifeAnalogy": "**Reflow** = kamre mein sofa/bed ki jagah badalna (baaki sab furniture adjust karna padta hai). **Repaint** = sirf wall ka paint color badalna (furniture apni jagah par rehta hai)!",
+      "howItWorksInternally": "Browser Rendering Pipeline:\n**JS → Style → Layout (Reflow) → Paint (Repaint) → Composite**\nAgar aap loop mein `el.style.width = ...` (WRITE) likh kar turant `el.offsetHeight` (READ) padhoge, to browser ko har step mein forced synchronous reflow karna padega (**layout thrashing**).",
+      "syntax": "form.addEventListener('submit', (e) => {\n  e.preventDefault();\n  const data = Object.fromEntries(new FormData(form));\n  // validate data...\n});",
+      "basicExample": {
+        "title": "Signup Validation with FormData & preventDefault()",
+        "description": "Programmatically `FormData` aur custom validation rules run karo bina page reload hue!",
+        "mode": "dom",
+        "runtimeBadge": "Web API",
+        "html": "<form id=\"signup\">\n  <input name=\"name\" value=\"Riya\" placeholder=\"Name\" />\n  <input name=\"email\" value=\"riya@example.com\" placeholder=\"Email\" />\n  <input name=\"pass\" type=\"password\" value=\"123\" placeholder=\"Password\" />\n  <button type=\"submit\">Create Account</button>\n</form>\n<p id=\"msg\"></p>",
+        "css": "body { font-family: system-ui, sans-serif; padding: 14px; margin: 0; background: #f8fafc; }\nform { display: grid; gap: 8px; max-width: 280px; }\ninput { padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px; }\nbutton { background: #4f46e5; color: #fff; border: 0; padding: 8px; border-radius: 6px; cursor: pointer; font-weight: 600; }\n.err { color: #dc2626; font-weight: 600; }\n.ok { color: #16a34a; font-weight: 600; }",
+        "code": "const form = document.getElementById('signup');\nconst msg = document.getElementById('msg');\n\nfunction validate(f) {\n  const data = Object.fromEntries(new FormData(f));\n  const errors = [];\n  if (!data.name.trim()) errors.push('Name required');\n  if (!data.email.includes('@')) errors.push('Invalid email');\n  if (data.pass.length < 6) errors.push('Password min 6 chars');\n  return { data, errors };\n}\n\nform.addEventListener('submit', (e) => {\n  e.preventDefault();\n  const { data, errors } = validate(form);\n  if (errors.length) {\n    msg.className = 'err';\n    msg.textContent = errors.join(', ');\n    console.log('Blocked:', errors.join(', '));\n  } else {\n    msg.className = 'ok';\n    msg.textContent = 'Welcome ' + data.name;\n    console.log('Valid:', data.name);\n  }\n});\n\n// Demo initial validation check\nconst res = validate(form);\nmsg.className = 'err';\nmsg.textContent = res.errors.join(', ');\nconsole.log('Errors:', res.errors.join(' | '));",
+        "expectedOutput": "Errors: Password min 6 chars"
+      },
+      "realWorldExample": {
+        "title": "Batch Reads Before Writes (Avoid Layout Thrashing)",
+        "description": "Pehle saari widths READ karo, phir saare style WRITES ek saath apply karo!",
+        "mode": "dom",
+        "runtimeBadge": "Web API",
+        "html": "<div class=\"bar\">A</div><div class=\"bar\">B</div><div class=\"bar\">C</div>",
+        "css": "body { font-family: system-ui, sans-serif; padding: 14px; margin: 0; }\n.bar { background: #e0e7ff; margin: 4px 0; padding: 4px 8px; border-radius: 6px; }",
+        "code": "const bars = [...document.querySelectorAll('.bar')];\n\n// Phase 1: READ all layout measurements together\nconst heights = bars.map((el) => el.getBoundingClientRect().height);\n\n// Phase 2: WRITE all updates together (no thrashing!)\nbars.forEach((el, i) => {\n  el.dataset.measured = 'true';\n  el.style.transform = `translateX(${i * 8}px)`; // GPU composite!\n});\n\nconsole.log('Batched bars:', bars.length);\nconsole.log('First measured valid:', heights[0] > 0);",
+        "expectedOutput": "Batched bars: 3\nFirst measured valid: true"
+      },
+      "stepByStepExecution": [
+        "`FormData(form)` saare named inputs ko ek key-value iterable mein collect karta hai.",
+        "`validate()` client-side errors check karke bina page reload clear message dikhata hai.",
+        "Reflow demo mein pehle **all READS** (`getBoundingClientRect`) run kiye jate hain, phir **all WRITES** (`transform`).",
+        "`transform` aur `opacity` animations Layout/Paint skip karke GPU Composite stage use karte hain."
+      ],
+      "expectedOutput": "Batched bars: 3\nFirst measured valid: true",
+      "commonMistakes": [
+        {
+          "title": "Button `click` par listener lagana form `submit` ke bajay",
+          "explanation": "User input field mein `Enter` press kare to `submit` fire hota hai — `click` miss ho sakta hai!",
+          "wrongCode": "submitBtn.addEventListener('click', handleSave);",
+          "fixedCode": "form.addEventListener('submit', (e) => { e.preventDefault(); handleSave(); });"
+        },
+        {
+          "title": "Animation ke liye `top`/`left` change karna instead of `transform`",
+          "explanation": "`top`/`left` har frame par Reflow trigger karte hain; `transform: translate()` GPU-accelerated hai.",
+          "wrongCode": "box.style.left = x + 'px';",
+          "fixedCode": "box.style.transform = `translateX(${x}px)`;"
+        }
+      ],
+      "bestPractices": [
+        "Always listen to `submit` on `<form>` and call `e.preventDefault()` for SPA/JS validation.",
+        "Read input values via `new FormData(form)` and keep HTML `name` attributes explicit.",
+        "Separate DOM READS from DOM WRITES; animate `transform` and `opacity` for 60fps.",
+        "Client-side validation is UX; always re-validate on the backend server for security."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "Reflow aur Repaint mein kya difference hai?",
+          "answer": "Reflow (layout) elements ka size aur position recalculate karta hai (costly). Repaint sirf visual pixels (color, shadow, visibility) redraw karta hai bina geometry badle.",
+          "difficulty": "Intermediate"
+        },
+        {
+          "question": "Layout Thrashing kya hoti hai?",
+          "answer": "Loop mein DOM style write karne ke turant baad geometry property (`offsetHeight`, `getBoundingClientRect`) read karna — isse browser har iteration mein forced synchronous reflow karta hai.",
+          "difficulty": "Advanced"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m10-form-ex1",
+          "title": "Extract Values via FormData",
+          "difficulty": "Beginner",
+          "prompt": "`#profile` form se `FormData` use karke `name` aur `city` nikalo aur print karo:\n`Karan - Pune`",
+          "mode": "dom",
+          "starterHtml": "<form id=\"profile\"><input name=\"name\" value=\"Karan\" /><input name=\"city\" value=\"Pune\" /></form>",
+          "starterCode": "const form = document.getElementById('profile');\n// Read via FormData\n",
+          "expectedOutput": "Karan - Pune",
+          "hint": "`const fd = new FormData(form); console.log(fd.get('name') + ' - ' + fd.get('city'));`",
+          "solutionCode": "const form = document.getElementById('profile');\nconst fd = new FormData(form);\nconsole.log(`${fd.get('name')} - ${fd.get('city')}`);",
+          "solutionExplanation": "`FormData` automatically reads every named input inside the `<form>`.",
+          "points": 15
+        },
+        {
+          "id": "m10-form-ex2",
+          "title": "Render Pipeline Order",
+          "difficulty": "Intermediate",
+          "prompt": "Browser rendering pipeline ka sahi order print karo:\n`Style -> Layout -> Paint -> Composite`",
+          "mode": "js",
+          "starterCode": "// Print exact rendering order\n",
+          "expectedOutput": "Style -> Layout -> Paint -> Composite",
+          "hint": "Reflow = Layout, Repaint = Paint.",
+          "solutionCode": "console.log('Style -> Layout -> Paint -> Composite');",
+          "solutionExplanation": "Pehle CSS match hoti hai (Style), phir positions (Layout/Reflow), phir pixels (Paint), aur finally GPU layers (Composite).",
+          "points": 10
+        }
+      ],
+      "miniChallenge": {
+        "title": "Email Validator Function",
+        "description": "`checkEmail(str)` likho jo whitespace trim karke check kare `'@'` aur `'.'` hain ya nahi.",
+        "requirements": [
+          "Print `Valid: true | Invalid: false`"
+        ],
+        "mode": "js",
+        "starterCode": "function checkEmail(s) {\n  // return boolean\n}\nconsole.log(`Valid: ${checkEmail(' a@b.in ')} | Invalid: ${checkEmail('hello')}`);\n",
+        "expectedOutput": "Valid: true | Invalid: false",
+        "solutionCode": "function checkEmail(s) {\n  const clean = s.trim();\n  return clean.includes('@') && clean.includes('.') && !clean.includes(' ');\n}\nconsole.log(`Valid: ${checkEmail(' a@b.in ')} | Invalid: ${checkEmail('hello')}`);"
+      },
+      "whatCanYouBuildNow": "Complete validated signup/checkout forms aur smooth 60fps UI transitions bina layout jank ke.",
+      "nextLessonConnection": "Ab waqt hai async duniya mein kadam rakhne ka — M11 mein **Timers, Callbacks & Custom Errors**!",
+      "quizzes": [
+        {
+          "id": "m10-form-q1",
+          "question": "Form submit par default page reload rokne ke liye kya call karte hain?",
+          "options": [
+            "e.stopPropagation()",
+            "form.stop()",
+            "e.preventDefault()",
+            "return false"
+          ],
+          "correctIndex": 2,
+          "explanation": "`event.preventDefault()` browser ke default form navigation/reload behavior ko cancel karta hai."
+        },
+        {
+          "id": "m10-form-q2",
+          "question": "Smooth 60fps animation ke liye kaunsi CSS properties best hain (avoiding reflow & repaint)?",
+          "options": [
+            "width and height",
+            "top and left",
+            "margin and padding",
+            "transform and opacity"
+          ],
+          "correctIndex": 3,
+          "explanation": "`transform` aur `opacity` GPU Composite layer par run hote hain aur Layout/Paint stages skip karte hain."
+        },
+        {
+          "id": "m10-form-q3",
+          "question": "Client-side validation hone ke baad kya backend validation zaroori hai?",
+          "options": [
+            "Haan, kyunki client-side JS bypass kiya ja sakta hai",
+            "Nahi, frontend enough hai",
+            "Sirf mobile par",
+            "Sirf numbers ke liye"
+          ],
+          "correctIndex": 0,
+          "explanation": "Frontend validation UX improve karti hai; security aur data integrity ke liye server validation mandatory hai."
+        }
+      ]
+    }
+  ]
+}

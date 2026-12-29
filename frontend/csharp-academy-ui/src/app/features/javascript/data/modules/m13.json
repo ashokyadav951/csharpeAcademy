@@ -1,0 +1,663 @@
+{
+  "moduleCode": "M13",
+  "slug": "storage-modules-web-apis",
+  "title": "Browser Storage & Web APIs",
+  "track": "intermediate",
+  "confidenceMilestone": {
+    "title": "Browser Storage, Web APIs, Routing & Observers Mastered",
+    "understands": [
+      "Choosing between `localStorage`, `sessionStorage`, and Cookies, plus safe `JSON.stringify`/`JSON.parse` persistence with `try/catch`",
+      "Permission-aware async browser APIs: Clipboard API (`navigator.clipboard`) and Geolocation API with error callbacks",
+      "Structured query parsing and state URLs using `URL`, `URLSearchParams`, and the History API",
+      "Efficient reactive DOM monitoring using `MutationObserver`, `IntersectionObserver`, and `ResizeObserver`"
+    ],
+    "canBuild": "Persistent theme/cart stores, shareable filtered URLs, safe copy-to-clipboard buttons, lazy-loading feeds, and responsive components.",
+    "reusedConcepts": [
+      "Promises & async/await (M12)",
+      "DOM Selection & Manipulation (M10)",
+      "try/catch Error Handling (M11)"
+    ],
+    "nextChallenge": "Next up in M14 (upcoming phase): Deep dive into Execution Context, Call Stack & Event Loop!"
+  },
+  "lessons": [
+    {
+      "slug": "localstorage-sessionstorage-json",
+      "moduleCode": "M13",
+      "moduleTitle": "Browser Storage & Web APIs",
+      "orderIndex": 1,
+      "title": "localStorage, sessionStorage and JSON",
+      "summary": "ZIP StorageFile.js: Tab/browser reload ke baad data zinda rakho — safe JSON serialization, quota/security `try/catch`, aur Cookies comparison.",
+      "durationMinutes": 12,
+      "difficulty": "Intermediate",
+      "runtimeBadge": "Web API",
+      "executionMode": "js",
+      "prerequisites": [
+        "Objects & Arrays (M07)",
+        "try/catch & JSON (M11)"
+      ],
+      "diagramId": "storage-compare",
+      "learningObjectives": [
+        "Compare `localStorage`, `sessionStorage`, and Cookies (lifetime, scope, capacity, HTTP header).",
+        "Persist objects/arrays properly using `JSON.stringify()` and `JSON.parse()`.",
+        "Wrap storage access in `try/catch` for incognito/sandbox/quota safety.",
+        "Never store passwords, raw API secrets, or sensitive PII in `localStorage`."
+      ],
+      "realWorldProblem": "User ne dark mode select kiya ya cart mein 3 items dale — page refresh karte hi sab gayab! `localStorage` client-side preferences ko refresh aur browser restart ke across persist karta hai.",
+      "whatIsIt": "**`localStorage`** (~5MB) origin-scoped key-value store hai jo **expire nahi hota**.\n**`sessionStorage`** (~5MB) sirf **current browser tab** tak zinda rehta hai.\n**Cookies** (~4KB) chhote server-friendly pairs hain jo har HTTP request ke saath automatically send hote hain (`HttpOnly` secure tokens ke liye!).\n\nDono Web Storage APIs **sirf strings** store karte hain!",
+      "whyWeNeedIt": "Theme preference, language setting, draft forms, aur guest shopping carts ko bina server roundtrip ke instant save/restore karne ke liye.",
+      "realWorldUse": "Theme switcher (`csa-theme`), learning progress snapshots, multi-step wizard drafts, aur sidebar collapse state.",
+      "dailyLifeAnalogy": "`localStorage` = **ghar ki almari** (kal bhi wahi milega). `sessionStorage` = **hotel ka locker** (checkout/tab close karte hi khali!). `Cookie` = **ID card** jo har server visit par automatically dikhana padta hai.",
+      "howItWorksInternally": "1. Storage **same-origin** policy follow karta hai (protocol + host + port).\n2. `setItem('user', obj)` silently `obj.toString()` → `'[object Object]'` bana deta hai! Isliye `JSON.stringify(obj)` zaroori hai.\n3. Sandboxed iframes (`allow-scripts` without `allow-same-origin`) mein `localStorage` `SecurityError` throw karta hai — isliye production wrapper hamesha `try/catch` fallback rakhta hai!",
+      "syntax": "localStorage.setItem('cart', JSON.stringify([{ id: 1 }]));\nconst cart = JSON.parse(localStorage.getItem('cart') || '[]');\nlocalStorage.removeItem('cart');",
+      "basicExample": {
+        "title": "Safe JSON Storage Wrapper (Sandbox-Proof!)",
+        "description": "Real `localStorage` try karo; agar sandbox/incognito block kare to automatic in-memory fallback use karo!",
+        "mode": "js",
+        "runtimeBadge": "Web API",
+        "code": "function createSafeStore() {\n  const memory = new Map();\n  let storage = null;\n  try {\n    const t = '__test__';\n    globalThis.localStorage.setItem(t, '1');\n    globalThis.localStorage.removeItem(t);\n    storage = globalThis.localStorage;\n  } catch {\n    storage = null; // opaque iframe or quota blocked\n  }\n\n  return {\n    mode: storage ? 'localStorage' : 'memory-fallback',\n    setJson(key, value) {\n      const raw = JSON.stringify(value);\n      if (storage) storage.setItem(key, raw);\n      else memory.set(key, raw);\n    },\n    getJson(key, fallback) {\n      try {\n        const raw = storage ? storage.getItem(key) : memory.get(key);\n        return raw ? JSON.parse(raw) : fallback;\n      } catch {\n        return fallback;\n      }\n    }\n  };\n}\n\nconst store = createSafeStore();\nstore.setJson('prefs', { theme: 'dark', font: 16 });\nconst prefs = store.getJson('prefs', { theme: 'light' });\nconsole.log('Theme:', prefs.theme, '| Font:', prefs.font);",
+        "expectedOutput": "Theme: dark | Font: 16"
+      },
+      "realWorldExample": {
+        "title": "Why Direct Object Storage Fails vs JSON Fix",
+        "description": "Notice karo raw object `String(obj)` se `'[object Object]'` ban jata hai, jabki `JSON.stringify` exact data preserve karta hai!",
+        "mode": "js",
+        "runtimeBadge": "Web API",
+        "code": "const user = { name: 'Mohit', completed: 5 };\n\nconst wrong = String(user);\nconst saved = JSON.stringify(user);\nconst loaded = JSON.parse(saved);\n\nconsole.log('Wrong:', wrong);\nconsole.log('Loaded:', loaded.name, 'completed:', loaded.completed);",
+        "expectedOutput": "Wrong: [object Object]\nLoaded: Mohit completed: 5"
+      },
+      "stepByStepExecution": [
+        "`String(user)` JavaScript object ko unusable `'[object Object]'` bana deta hai.",
+        "`JSON.stringify(user)` valid JSON string `'{\"name\":\"Mohit\",\"completed\":5}'` banata hai.",
+        "`JSON.parse(saved)` exact JavaScript object wapas reconstruct kar deta hai.",
+        "`loaded.name` aur `loaded.completed` properly read hote hain."
+      ],
+      "expectedOutput": "Wrong: [object Object]\nLoaded: Mohit completed: 5",
+      "commonMistakes": [
+        {
+          "title": "Sensitive JWT/passwords ko `localStorage` mein rakhna",
+          "explanation": "Koi bhi XSS script `localStorage` padh sakti hai! Auth tokens ke liye **`HttpOnly` + `Secure` Cookies** better hote hain.",
+          "wrongCode": "localStorage.setItem('password', pwd);",
+          "fixedCode": "// Store UI prefs only; keep auth tokens in HttpOnly cookies."
+        },
+        {
+          "title": "Boolean `'false'` ko truthy samajhna",
+          "explanation": "`localStorage.getItem('flag')` string `'false'` deta hai jo JS mein **truthy** hai! Compare explicitly (`=== 'true'`).",
+          "wrongCode": "if (localStorage.getItem('dark')) { /* true for 'false'! */ }",
+          "fixedCode": "if (localStorage.getItem('dark') === 'true') { }"
+        }
+      ],
+      "bestPractices": [
+        "Always serialize objects with `JSON.stringify` and guard `JSON.parse` inside `try/catch`.",
+        "Wrap storage access so restricted iframes, Safari private mode, or `QuotaExceededError` never crash the app.",
+        "Prefix keys (`myapp_v1_theme`) to avoid collisions and make schema migrations easy."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "`localStorage` aur `sessionStorage` mein key difference?",
+          "answer": "`localStorage` tab/browser close hone ke baad bhi rehta hai; `sessionStorage` sirf usi specific browser tab session tak valid rehta hai.",
+          "difficulty": "Beginner"
+        },
+        {
+          "question": "Storage ke andar `'false'` string save karke `if (getItem())` karein to kya hoga?",
+          "answer": "True! Kyunki non-empty string `'false'` JavaScript mein truthy hoti hai.",
+          "difficulty": "Intermediate"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m13-st-ex1",
+          "title": "Round-Trip JSON Array",
+          "difficulty": "Beginner",
+          "prompt": "`['HTML', 'JS']` ko `JSON.stringify` se serialize karo, phir `JSON.parse` karke print karo:\n`Count: 2 | First: HTML`",
+          "mode": "js",
+          "starterCode": "const list = ['HTML', 'JS'];\n// stringify, parse, and log\n",
+          "expectedOutput": "Count: 2 | First: HTML",
+          "hint": "`const parsed = JSON.parse(JSON.stringify(list));`",
+          "solutionCode": "const list = ['HTML', 'JS'];\nconst raw = JSON.stringify(list);\nconst parsed = JSON.parse(raw);\nconsole.log(`Count: ${parsed.length} | First: ${parsed[0]}`);",
+          "solutionExplanation": "JSON round-trip exact string-safe serialization simulate karta hai.",
+          "points": 15
+        },
+        {
+          "id": "m13-st-ex2",
+          "title": "Parse Boolean String Safely",
+          "difficulty": "Beginner",
+          "prompt": "`raw = 'false'` ko actual boolean mein badal kar print karo:\n`isDark: false`",
+          "mode": "js",
+          "starterCode": "const raw = 'false';\nconst isDark = Boolean(raw); // BUG!\nconsole.log('isDark:', isDark);\n",
+          "expectedOutput": "isDark: false",
+          "hint": "`const isDark = raw === 'true';`",
+          "solutionCode": "const raw = 'false';\nconst isDark = raw === 'true';\nconsole.log('isDark:', isDark);",
+          "solutionExplanation": "Explicit comparison `'false' === 'true'` accurately `false` return karta hai.",
+          "points": 10
+        }
+      ],
+      "miniChallenge": {
+        "title": "Safe In-Memory Key Store",
+        "description": "`createStore()` banao jisme `set(k, v)` aur `get(k, fallback)` JSON handle karein.",
+        "requirements": [
+          "Print `Saved items: 3`"
+        ],
+        "mode": "js",
+        "starterCode": "function createStore() {\n  const map = new Map();\n  return {\n    set(k, v) { map.set(k, JSON.stringify(v)); },\n    get(k, fb) { /* parse or fallback */ }\n  };\n}\nconst s = createStore();\ns.set('cart', [1, 2, 3]);\nconsole.log('Saved items:', s.get('cart', []).length);\n",
+        "expectedOutput": "Saved items: 3",
+        "solutionCode": "function createStore() {\n  const map = new Map();\n  return {\n    set(k, v) { map.set(k, JSON.stringify(v)); },\n    get(k, fb) {\n      const raw = map.get(k);\n      if (!raw) return fb;\n      try { return JSON.parse(raw); } catch { return fb; }\n    }\n  };\n}\nconst s = createStore();\ns.set('cart', [1, 2, 3]);\nconsole.log('Saved items:', s.get('cart', []).length);"
+      },
+      "whatCanYouBuildNow": "Crash-proof theme stores, draft auto-save helpers aur persistent preference managers.",
+      "nextLessonConnection": "Ab seekhte hain permission-based hardware/system APIs: **Clipboard API & Geolocation API**!",
+      "quizzes": [
+        {
+          "id": "m13-st-q1",
+          "question": "`localStorage` mein values kis data type mein store hoti hain?",
+          "options": [
+            "Any JS type",
+            "Sirf strings",
+            "Binary only",
+            "Objects"
+          ],
+          "correctIndex": 1,
+          "explanation": "Web Storage sirf string keys & values store karta hai — objects ke liye `JSON.stringify` zaroori hai."
+        },
+        {
+          "id": "m13-st-q2",
+          "question": "Sensitive auth tokens store karne ke liye kaunsa option sabse safe hai?",
+          "options": [
+            "localStorage",
+            "sessionStorage",
+            "HttpOnly + Secure Cookie",
+            "URL query param"
+          ],
+          "correctIndex": 2,
+          "explanation": "`HttpOnly` cookies JavaScript (`document.cookie`) ko accessible nahi hotin, isliye XSS se protected rehti hain."
+        },
+        {
+          "id": "m13-st-q3",
+          "question": "`localStorage.getItem('enabled')` jab `'false'` return kare to `Boolean(val)` kya dega?",
+          "options": [
+            "false",
+            "undefined",
+            "null",
+            "true"
+          ],
+          "correctIndex": 3,
+          "explanation": "Har non-empty string JavaScript mein truthy hoti hai."
+        }
+      ]
+    },
+    {
+      "slug": "clipboard-and-geolocation-apis",
+      "moduleCode": "M13",
+      "moduleTitle": "Browser Storage & Web APIs",
+      "orderIndex": 2,
+      "title": "Clipboard API and Geolocation API",
+      "summary": "ZIP ClipboardAPI.html & GeolocationAPI.html (missing error callback & permission guards fixed!): Secure-context async browser APIs.",
+      "durationMinutes": 11,
+      "difficulty": "Intermediate",
+      "runtimeBadge": "Web API",
+      "executionMode": "js",
+      "prerequisites": [
+        "async/await & Error Handling (M12)",
+        "Callbacks (M11)"
+      ],
+      "learningObjectives": [
+        "Use `navigator.clipboard.writeText()` inside `try/catch` with HTTPS/permission feature detection.",
+        "Use `navigator.geolocation.getCurrentPosition(success, error, options)` **with mandatory error callback**!",
+        "Explain why browsers require **Secure Context (`https://` or `localhost`)** and user gesture/permission.",
+        "Handle permission-denied gracefully with clean UX fallbacks."
+      ],
+      "realWorldProblem": "Original ZIP `GeolocationAPI.html` mein agar user 'Block Location' click kar de to app silent fail ho jati thi! Aur `ClipboardAPI.html` bina `try/catch` permission error par crash ho jata tha.",
+      "whatIsIt": "**Clipboard API (`navigator.clipboard`)** Promise-based modern API hai jo text copy/paste karti hai (replacing deprecated `document.execCommand('copy')`).\n\n**Geolocation API (`navigator.geolocation`)** callback-based API hai jo user permission ke baad latitude/longitude provide karti hai.",
+      "whyWeNeedIt": "Code 'Copy' buttons, shareable invite links, delivery address autofill, aur nearby store locators.",
+      "realWorldUse": "Share buttons, OTP copy, coupon code copy, Swiggy/Zomato live location detection, aur weather dashboards.",
+      "dailyLifeAnalogy": "Ye APIs **locked bank rooms** hain: pehle security guard check karta hai ki connection safe hai (`HTTPS`), phir aapse permission mangta hai — aur aap mana kar do to app politely **error callback** se manual input offer karti hai!",
+      "howItWorksInternally": "1. **Feature detection:** `if (!globalThis.navigator?.clipboard)` checks older browsers/Node/sandbox.\n2. **Permissions Policy:** Sandboxed iframes/unfocused tabs reject `writeText()` with `NotAllowedError`.\n3. **Geolocation error codes:** `1` = `PERMISSION_DENIED`, `2` = `POSITION_UNAVAILABLE`, `3` = `TIMEOUT`.",
+      "syntax": "// Clipboard\nawait navigator.clipboard.writeText('Hello');\n\n// Geolocation (ALWAYS pass error callback!)\nnavigator.geolocation.getCurrentPosition(\n  (pos) => console.log(pos.coords.latitude),\n  (err) => console.log('Denied:', err.message),\n  { timeout: 5000 }\n);",
+      "basicExample": {
+        "title": "Permission-Safe Copy Helper (Fixed From ZIP!)",
+        "description": "Feature detection + `try/catch` taaki sandbox ya denied permission par clean fallback message mile!",
+        "mode": "js",
+        "runtimeBadge": "Web API",
+        "code": "async function safeCopy(text, clipApi) {\n  if (!clipApi?.writeText) {\n    return { copied: false, reason: 'Clipboard API unavailable' };\n  }\n  try {\n    await clipApi.writeText(text);\n    return { copied: true, reason: 'Copied: ' + text };\n  } catch (err) {\n    return { copied: false, reason: 'Permission blocked: ' + err.name };\n  }\n}\n\nconst allowedMock = { writeText: () => Promise.resolve() };\nconst blockedMock = { writeText: () => Promise.reject(Object.assign(new Error('Denied'), { name: 'NotAllowedError' })) };\n\nasync function demo() {\n  console.log((await safeCopy('SAVE20', allowedMock)).reason);\n  console.log((await safeCopy('SAVE20', blockedMock)).reason);\n  console.log((await safeCopy('SAVE20', null)).reason);\n}\ndemo();",
+        "expectedOutput": "Copied: SAVE20\nPermission blocked: NotAllowedError\nClipboard API unavailable"
+      },
+      "realWorldExample": {
+        "title": "Geolocation With Mandatory Error Callback (Fixed From ZIP!)",
+        "description": "Original ZIP mein error callback missing tha — ab codes `1/2/3` cleanly handle hote hain!",
+        "mode": "js",
+        "runtimeBadge": "Web API",
+        "code": "function formatGeoError(code) {\n  if (code === 1) return 'Location permission denied — enter city manually';\n  if (code === 2) return 'Location unavailable';\n  if (code === 3) return 'Location request timed out';\n  return 'Unknown location error';\n}\n\nfunction getLocation(geoApi, onOk, onErr) {\n  if (!geoApi?.getCurrentPosition) {\n    return onErr('Geolocation not supported');\n  }\n  geoApi.getCurrentPosition(\n    (pos) => onOk(`${pos.coords.latitude.toFixed(2)}, ${pos.coords.longitude.toFixed(2)}`),\n    (err) => onErr(formatGeoError(err.code)),\n    { timeout: 5000 }\n  );\n}\n\nconst okGeo = { getCurrentPosition: (ok) => ok({ coords: { latitude: 28.6139, longitude: 77.209 } }) };\nconst denyGeo = { getCurrentPosition: (_, err) => err({ code: 1 }) };\n\ngetLocation(okGeo, (loc) => console.log('Found:', loc), console.log);\ngetLocation(denyGeo, console.log, (msg) => console.log('Fallback:', msg));",
+        "expectedOutput": "Found: 28.61, 77.21\nFallback: Location permission denied — enter city manually"
+      },
+      "stepByStepExecution": [
+        "`getLocation` pehle API support verify karta hai.",
+        "`okGeo` success callback invoke karke rounded Delhi coordinates `'28.61, 77.21'` print karta hai.",
+        "`denyGeo` error callback code `1` bhejta hai jo user-friendly fallback message mein badal jata hai."
+      ],
+      "expectedOutput": "Found: 28.61, 77.21\nFallback: Location permission denied — enter city manually",
+      "commonMistakes": [
+        {
+          "title": "Geolocation ka error callback skip karna (ZIP bug!)",
+          "explanation": "Agar user Block kar de ya GPS off ho, to app hamesha loading spinner dikhati reh jayegi!",
+          "wrongCode": "navigator.geolocation.getCurrentPosition(showMap);",
+          "fixedCode": "navigator.geolocation.getCurrentPosition(showMap, showFallback, { timeout: 5000 });"
+        },
+        {
+          "title": "Deprecated `document.execCommand('copy')` use karna",
+          "explanation": "Modern async `navigator.clipboard.writeText()` cleaner aur standard hai.",
+          "wrongCode": "document.execCommand('copy');",
+          "fixedCode": "await navigator.clipboard.writeText(text);"
+        }
+      ],
+      "bestPractices": [
+        "Always check feature support AND handle `NotAllowedError` / permission denial gracefully.",
+        "Offer a manual input fallback whenever asking for Geolocation.",
+        "Test permission APIs on `https://` or `localhost` (Secure Context)."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "`navigator.clipboard` HTTP (non-HTTPS) production site par kyun fail hota hai?",
+          "answer": "Browser security policy ke mutabik sensitive APIs sirf **Secure Context (`https://` ya `localhost`)** par hi available hoti hain.",
+          "difficulty": "Intermediate"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m13-cg-ex1",
+          "title": "Map Geolocation Error Code",
+          "difficulty": "Beginner",
+          "prompt": "`geoMsg(code)` likho: `1` → `'Denied'`, `3` → `'Timeout'`, default → `'Error'`.\nLog:\n`Denied | Timeout`",
+          "mode": "js",
+          "starterCode": "function geoMsg(code) {\n  // return message\n}\nconsole.log(`${geoMsg(1)} | ${geoMsg(3)}`);\n",
+          "expectedOutput": "Denied | Timeout",
+          "hint": "`if (code === 1) return 'Denied'; if (code === 3) return 'Timeout'; return 'Error';`",
+          "solutionCode": "function geoMsg(code) {\n  if (code === 1) return 'Denied';\n  if (code === 3) return 'Timeout';\n  return 'Error';\n}\nconsole.log(`${geoMsg(1)} | ${geoMsg(3)}`);",
+          "solutionExplanation": "Standard error codes user-friendly recovery UI drive karte hain.",
+          "points": 10
+        },
+        {
+          "id": "m13-cg-ex2",
+          "title": "Guard Missing Clipboard API",
+          "difficulty": "Beginner",
+          "prompt": "Agar `nav` mein `clipboard` undefined ho to `'Fallback copy'` print karo.",
+          "mode": "js",
+          "starterCode": "const nav = {};\n// safely check nav.clipboard?.writeText\n",
+          "expectedOutput": "Fallback copy",
+          "hint": "`if (!nav?.clipboard?.writeText) console.log('Fallback copy');`",
+          "solutionCode": "const nav = {};\nif (!nav?.clipboard?.writeText) {\n  console.log('Fallback copy');\n}",
+          "solutionExplanation": "Feature detection TypeError crashes ko prevent karta hai.",
+          "points": 10
+        }
+      ],
+      "miniChallenge": {
+        "title": "Format Coordinates",
+        "description": "`fmtCoords({ latitude, longitude })` ko 2 decimal places ke saath print karo.",
+        "requirements": [
+          "Print `19.08, 72.88`"
+        ],
+        "mode": "js",
+        "starterCode": "function fmtCoords(c) {\n  // return formatted\n}\nconsole.log(fmtCoords({ latitude: 19.076, longitude: 72.8777 }));\n",
+        "expectedOutput": "19.08, 72.88",
+        "solutionCode": "function fmtCoords(c) {\n  return `${c.latitude.toFixed(2)}, ${c.longitude.toFixed(2)}`;\n}\nconsole.log(fmtCoords({ latitude: 19.076, longitude: 72.8777 }));"
+      },
+      "whatCanYouBuildNow": "Resilient Copy buttons aur permission-aware location pickers with manual fallbacks.",
+      "nextLessonConnection": "Ab seekhte hain clean URL parsing, filters aur SPA routing basics: **`URL`, `URLSearchParams` & History API**!",
+      "quizzes": [
+        {
+          "id": "m13-cg-q1",
+          "question": "Clipboard & Geolocation APIs kis context mein kaam karti hain?",
+          "options": [
+            "Secure Context (HTTPS ya localhost)",
+            "Sirf HTTP",
+            "Sirf FTP",
+            "Always even in blocked iframes"
+          ],
+          "correctIndex": 0,
+          "explanation": "Security ke liye browsers inhe HTTPS ya localhost par hi allow karte hain."
+        },
+        {
+          "id": "m13-cg-q2",
+          "question": "Geolocation error code `1` ka matlab kya hai?",
+          "options": [
+            "Timeout",
+            "Permission Denied",
+            "GPS Accurate",
+            "Offline"
+          ],
+          "correctIndex": 1,
+          "explanation": "`err.code === 1` (`PERMISSION_DENIED`) tab aata hai jab user location block kar deta hai."
+        },
+        {
+          "id": "m13-cg-q3",
+          "question": "`navigator.clipboard.writeText()` kya return karta hai?",
+          "options": [
+            "Boolean",
+            "String",
+            "Promise",
+            "Number"
+          ],
+          "correctIndex": 2,
+          "explanation": "Clipboard API async Promise-based hai, isliye `await` + `try/catch` use karo."
+        }
+      ]
+    },
+    {
+      "slug": "url-searchparams-history-api",
+      "moduleCode": "M13",
+      "moduleTitle": "Browser Storage & Web APIs",
+      "orderIndex": 3,
+      "title": "URL, URLSearchParams and History API",
+      "summary": "Manual string `.split('?')` chhodo! Structured `URL`, safe encoding via `URLSearchParams`, aur SPA `history.pushState()` navigation.",
+      "durationMinutes": 11,
+      "difficulty": "Intermediate",
+      "runtimeBadge": "Web API",
+      "executionMode": "js",
+      "prerequisites": [
+        "Strings (M06)",
+        "Objects (M07)"
+      ],
+      "learningObjectives": [
+        "Parse `origin`, `pathname`, `search`, and `hash` reliably using `new URL()`.",
+        "Build, read, update, and safely URL-encode query strings with `URLSearchParams`.",
+        "Explain how SPA routers (like Angular Router!) use `history.pushState` / `replaceState` and `popstate`.",
+        "Validate URL protocols (`https:` / `http:`) to block `javascript:` XSS links."
+      ],
+      "realWorldProblem": "Search filters (`?q=c# &sort=new&page=2`) ko manual string concat se banane par `#` aur spaces URL tod dete hain! Aur SPAs bina page reload ke address bar update karna chahti hain.",
+      "whatIsIt": "**`URL`** kisi web address ko structured parts (`protocol`, `hostname`, `pathname`, `searchParams`, `hash`) mein todta hai.\n**`URLSearchParams`** query params ko safely read/set/encode karta hai.\n**History API** (`pushState`, `replaceState`, `popstate`) bina full page reload URL change karne deta hai.",
+      "whyWeNeedIt": "Shareable filtered pages, pagination links, clean API query builders, aur safe link sanitization.",
+      "realWorldUse": "E-commerce filters, Angular/React client-side routing, UTM campaign tracking, aur REST API query builders.",
+      "dailyLifeAnalogy": "URL ek **postal address** hai: `protocol` = courier type, `hostname` = city/building, `pathname` = flat number, `searchParams` = delivery instructions (`?ring=no&floor=3`)!",
+      "howItWorksInternally": "`URLSearchParams` automatically special characters (`space` → `+`/`%20`, `&` → `%26`, `#` → `%23`) encode karta hai taaki query string corrupt na ho. Note: `history.pushState` same-origin enforcement rakhta hai (opaque iframe mein `SecurityError` throw karta hai — guard with `try/catch`!).",
+      "syntax": "const u = new URL('https://academy.dev/courses?track=js&page=1');\nu.searchParams.set('page', '2');\nu.searchParams.set('q', 'async & await');\nconsole.log(u.toString());",
+      "basicExample": {
+        "title": "Parse & Safely Build URLs with URLSearchParams",
+        "description": "Dekho `&` aur spaces automatically safely encode ho jate hain — zero manual concatenation bugs!",
+        "mode": "js",
+        "runtimeBadge": "Web API",
+        "code": "const url = new URL('https://academy.dev/learn/javascript?page=1#intro');\nconsole.log('Host:', url.hostname);\nconsole.log('Path:', url.pathname);\nconsole.log('Hash:', url.hash);\n\nurl.searchParams.set('page', '2');\nurl.searchParams.set('q', 'async & await');\n\nconsole.log('Page:', url.searchParams.get('page'));\nconsole.log('Decoded q:', url.searchParams.get('q'));\nconsole.log('Full:', url.toString());",
+        "expectedOutput": "Host: academy.dev\nPath: /learn/javascript\nHash: #intro\nPage: 2\nDecoded q: async & await\nFull: https://academy.dev/learn/javascript?page=2&q=async+%26+await#intro"
+      },
+      "realWorldExample": {
+        "title": "Safe URL Protocol Check + Guarded pushState Concept",
+        "description": "`javascript:` malicious URLs ko block karo aur `history.pushState` safely wrap karo!",
+        "mode": "js",
+        "runtimeBadge": "Web API",
+        "code": "function isSafeLink(raw) {\n  try {\n    const u = new URL(raw);\n    return u.protocol === 'https:' || u.protocol === 'http:';\n  } catch {\n    return false;\n  }\n}\n\nconsole.log('HTTPS ok:', isSafeLink('https://angular.dev'));\nconsole.log('JS XSS blocked:', isSafeLink('javascript:alert(1)'));\n\nfunction buildFilterQuery(filters) {\n  const params = new URLSearchParams();\n  for (const [k, v] of Object.entries(filters)) {\n    if (v !== '' && v != null) params.set(k, String(v));\n  }\n  return '?' + params.toString();\n}\nconsole.log('Query:', buildFilterQuery({ level: 'pro', tag: '', page: 3 }));",
+        "expectedOutput": "HTTPS ok: true\nJS XSS blocked: false\nQuery: ?level=pro&page=3"
+      },
+      "stepByStepExecution": [
+        "`new URL('javascript:alert(1)')` parse hota hai `protocol: 'javascript:'` ke saath.",
+        "Allowlist check sirf `https:` aur `http:` ko pass karta hai — XSS link blocked (`false`)!",
+        "`buildFilterQuery` empty values skip karke clean `'?level=pro&page=3'` banata hai."
+      ],
+      "expectedOutput": "HTTPS ok: true\nJS XSS blocked: false\nQuery: ?level=pro&page=3",
+      "commonMistakes": [
+        {
+          "title": "Manual string concat `'api?q=' + userQuery`",
+          "explanation": "Agar user `'C# & JS'` search kare to `&` aur `#` query string tod dete hain! Hamesha `URLSearchParams` use karo.",
+          "wrongCode": "const url = '/search?q=' + query;",
+          "fixedCode": "const url = '/search?' + new URLSearchParams({ q: query });"
+        }
+      ],
+      "bestPractices": [
+        "Always validate user-supplied hrefs against `['http:', 'https:']` using `new URL()`.",
+        "Use `URLSearchParams` for reading/building query strings instead of regex or `.split('&')`.",
+        "Use `replaceState` for filter updates (don't spam Back button history) and `pushState` for page navigations."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "`history.pushState()` aur `history.replaceState()` mein difference?",
+          "answer": "`pushState` browser history stack mein **naya entry** add karta hai (Back button pichhle URL par jata hai). `replaceState` current entry ko **overwrite** kar deta hai.",
+          "difficulty": "Intermediate"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m13-url-ex1",
+          "title": "Read Query Param",
+          "difficulty": "Beginner",
+          "prompt": "`'https://shop.in/items?cat=books&page=4'` se `cat` aur `page` print karo:\n`books | 4`",
+          "mode": "js",
+          "starterCode": "const u = new URL('https://shop.in/items?cat=books&page=4');\n// read params\n",
+          "expectedOutput": "books | 4",
+          "hint": "`u.searchParams.get('cat')` aur `u.searchParams.get('page')`",
+          "solutionCode": "const u = new URL('https://shop.in/items?cat=books&page=4');\nconsole.log(`${u.searchParams.get('cat')} | ${u.searchParams.get('page')}`);",
+          "solutionExplanation": "`searchParams.get()` decoded query value safely return karta hai.",
+          "points": 10
+        },
+        {
+          "id": "m13-url-ex2",
+          "title": "Build Encoded Query String",
+          "difficulty": "Beginner",
+          "prompt": "`{ q: 'c# tips' }` se `URLSearchParams` string print karo:\n`q=c%23+tips`",
+          "mode": "js",
+          "starterCode": "const qs = new URLSearchParams({ q: 'c# tips' });\nconsole.log(qs.toString());\n",
+          "expectedOutput": "q=c%23+tips",
+          "hint": "`URLSearchParams.toString()` automatically `#` ko `%23` aur space ko `+` encode karta hai!",
+          "solutionCode": "const qs = new URLSearchParams({ q: 'c# tips' });\nconsole.log(qs.toString());",
+          "solutionExplanation": "Automatic encoding URL corruption aur injection bugs rokta hai.",
+          "points": 10
+        }
+      ],
+      "miniChallenge": {
+        "title": "Block Unsafe Redirect URL",
+        "description": "`safeRedirect(raw)` sirf `https:` URLs allow kare, warna `'/'` return kare.",
+        "requirements": [
+          "Print `https://ok.dev/ | /`"
+        ],
+        "mode": "js",
+        "starterCode": "function safeRedirect(raw) {\n  // allow https: only\n}\nconsole.log(`${safeRedirect('https://ok.dev')} | ${safeRedirect('javascript:void(0)')}`);\n",
+        "expectedOutput": "https://ok.dev/ | /",
+        "solutionCode": "function safeRedirect(raw) {\n  try {\n    const u = new URL(raw);\n    return u.protocol === 'https:' ? u.toString() : '/';\n  } catch {\n    return '/';\n  }\n}\nconsole.log(`${safeRedirect('https://ok.dev')} | ${safeRedirect('javascript:void(0)')}`);"
+      },
+      "whatCanYouBuildNow": "Shareable filter URLs, safe redirect guards aur clean API query builders.",
+      "nextLessonConnection": "Ab M13 ke final lesson mein seekhte hain modern reactive DOM monitoring: **MutationObserver, IntersectionObserver & ResizeObserver**!",
+      "quizzes": [
+        {
+          "id": "m13-url-q1",
+          "question": "Query parameters ko read/encode karne ka standard Web API kaunsa hai?",
+          "options": [
+            "String.split()",
+            "btoa()",
+            "JSON.parse",
+            "URLSearchParams"
+          ],
+          "correctIndex": 3,
+          "explanation": "`URLSearchParams` special chars automatically encode/decode karta hai."
+        },
+        {
+          "id": "m13-url-q2",
+          "question": "Filter change par Back button spam na ho iske liye kaunsa History method best hai?",
+          "options": [
+            "history.replaceState()",
+            "history.pushState()",
+            "location.reload()",
+            "history.go(-2)"
+          ],
+          "correctIndex": 0,
+          "explanation": "`replaceState` current URL update karta hai bina extra history entry banaye."
+        },
+        {
+          "id": "m13-url-q3",
+          "question": "`new URL('javascript:alert(1)').protocol` kya return karega?",
+          "options": [
+            "'https:'",
+            "'javascript:'",
+            "''",
+            "throws error"
+          ],
+          "correctIndex": 1,
+          "explanation": "Allowlist check (`=== 'https:' || === 'http:'`) malicious `javascript:` links ko block karta hai."
+        }
+      ]
+    },
+    {
+      "slug": "dom-observers-mutation-intersection-resize",
+      "moduleCode": "M13",
+      "moduleTitle": "Browser Storage & Web APIs",
+      "orderIndex": 4,
+      "title": "MutationObserver, IntersectionObserver and ResizeObserver",
+      "summary": "Scroll listeners aur polling band karo! Browser ke 3 high-performance observers + mandatory `.disconnect()` cleanup.",
+      "durationMinutes": 13,
+      "difficulty": "Intermediate",
+      "runtimeBadge": "Web API",
+      "executionMode": "dom",
+      "prerequisites": [
+        "DOM Manipulation (M10)",
+        "Callbacks (M11)"
+      ],
+      "diagramId": "observers-flow",
+      "learningObjectives": [
+        "Pick the right observer: `MutationObserver` (DOM tree changes), `IntersectionObserver` (viewport visibility), `ResizeObserver` (element size).",
+        "Watch live DOM mutations inside the sandbox with `MutationObserver`.",
+        "Explain why `IntersectionObserver` is far faster than `window.onscroll`.",
+        "Always call `.disconnect()` to prevent memory leaks!"
+      ],
+      "realWorldProblem": "Agar har scroll pixel par `getBoundingClientRect()` check karke lazy images load karo, to page lag karta hai! Browser ke native Observers off-the-main-thread optimize hoke sirf **exact change hone par** batate hain.",
+      "whatIsIt": "3 Specialized Browser Observers:\n1. **`MutationObserver`**: Jab kisi element ke **children ya attributes** badlein.\n2. **`IntersectionObserver`**: Jab koi element **viewport (screen) ke andar/bahar** aaye.\n3. **`ResizeObserver`**: Jab kisi specific **element ka size** badle (window nahi, *element*!).",
+      "whyWeNeedIt": "High-performance lazy loading, infinite scroll, responsive charts/sidebars, aur reacting to third-party DOM changes bina expensive polling ke.",
+      "realWorldUse": "Lazy-loading product images, infinite feed pagination, scroll-spy active TOC highlight, auto-resizing chart canvases, aur browser extensions.",
+      "dailyLifeAnalogy": "Har 2 second mein darwaze par jaakar dekhna (polling/scroll listener) vs **smart doorbell** lagana (Observer) jo sirf tabhi bajti hai jab koi *actually* aaye, badle ya size change kare!",
+      "howItWorksInternally": "`MutationObserver` callbacks **Microtask** batch mein fire hote hain (ek tick ke saare mutations ek `mutations[]` array mein!). `IntersectionObserver` aur `ResizeObserver` browser ke layout engine se directly coordinate karke asynchronous batched entries dete hain. **Cleanup:** `observer.disconnect()` mandatory hai!",
+      "syntax": "const mo = new MutationObserver((records) => console.log(records.length));\nmo.observe(target, { childList: true, attributes: true });\n// cleanup later:\nmo.disconnect();",
+      "basicExample": {
+        "title": "Live MutationObserver Watching DOM List & Attribute",
+        "description": "Dekho `#feed` mein naya item add hote hi `MutationObserver` batched mutation records log karta hai!",
+        "mode": "dom",
+        "runtimeBadge": "Web API",
+        "html": "<ul id=\"feed\"><li>Initial Post</li></ul>",
+        "css": "body { font-family: system-ui, sans-serif; padding: 14px; margin: 0; }",
+        "code": "const feed = document.getElementById('feed');\n\nconst observer = new MutationObserver((mutations) => {\n  const types = mutations.map((m) => m.type).join(', ');\n  console.log('Mutations:', mutations.length, '| Types:', types);\n  observer.disconnect(); // clean up when done!\n});\n\nobserver.observe(feed, { childList: true, attributes: true });\n\n// Trigger both a childList mutation and an attribute mutation\nconst li = document.createElement('li');\nli.textContent = 'New Post';\nfeed.appendChild(li);\nfeed.dataset.updated = 'true';\n\nconsole.log('Sync done, waiting for observer microtask...');",
+        "expectedOutput": "Sync done, waiting for observer microtask...\nMutations: 2 | Types: childList, attributes"
+      },
+      "realWorldExample": {
+        "title": "Feature-Safe IntersectionObserver & ResizeObserver Setup",
+        "description": "Real browser DOM mein teeno observer APIs ka clean setup & `.disconnect()` lifecycle check karo!",
+        "mode": "dom",
+        "runtimeBadge": "Web API",
+        "html": "<div id=\"card\" style=\"padding:12px;background:#e0e7ff;border-radius:8px;\">Observed Card</div>",
+        "css": "body { font-family: system-ui, sans-serif; padding: 14px; margin: 0; }",
+        "code": "const card = document.getElementById('card');\n\nconsole.log('MutationObserver:', typeof MutationObserver === 'function');\nconsole.log('IntersectionObserver:', typeof IntersectionObserver === 'function');\nconsole.log('ResizeObserver:', typeof ResizeObserver === 'function');\n\nconst io = new IntersectionObserver((entries) => {\n  const e = entries[0];\n  console.log('Visible in viewport:', e.isIntersecting);\n  io.disconnect();\n}, { threshold: 0.1 });\nio.observe(card);\n\nconst ro = new ResizeObserver((entries) => {\n  console.log('Width tracked:', entries[0].contentRect.width > 0);\n  ro.disconnect();\n});\nro.observe(card);",
+        "expectedOutput": "MutationObserver: true\nIntersectionObserver: true\nResizeObserver: true\nVisible in viewport: true\nWidth tracked: true"
+      },
+      "stepByStepExecution": [
+        "`MutationObserver` microtask batch mein `childList` aur `attributes` dono ek saath report karta hai.",
+        "`IntersectionObserver` viewport visibility (`e.isIntersecting`) track karta hai bina scroll event overhead ke.",
+        "`ResizeObserver` exact `#card` element ka `contentRect.width` report karta hai.",
+        "Har observer callback cleanup ke liye `.disconnect()` call karta hai."
+      ],
+      "expectedOutput": "MutationObserver: true\nIntersectionObserver: true\nResizeObserver: true\nVisible in viewport: true\nWidth tracked: true",
+      "commonMistakes": [
+        {
+          "title": "Observer ko `.disconnect()` karna bhool jana",
+          "explanation": "Detached elements ke saath active observer memory leaks aur useless callbacks chalata rehta hai.",
+          "wrongCode": "new ResizeObserver(redraw).observe(chart);",
+          "fixedCode": "const ro = new ResizeObserver(redraw);\nro.observe(chart);\n// On unmount: ro.disconnect();"
+        },
+        {
+          "title": "Lazy loading ke liye heavy `window.addEventListener('scroll')` lagana",
+          "explanation": "`scroll` har pixel par main thread par fire hota hai; `IntersectionObserver` native & efficient hai.",
+          "wrongCode": "window.addEventListener('scroll', checkImages);",
+          "fixedCode": "const io = new IntersectionObserver(loadVisible);\nimgs.forEach(img => io.observe(img));"
+        }
+      ],
+      "bestPractices": [
+        "Always call `observer.disconnect()` (or `unobserve(target)`) once the target is handled or unmounted.",
+        "For `MutationObserver`, keep options minimal (`childList`, `attributes`, `subtree` only when needed!).",
+        "Use `IntersectionObserver` for lazy-load, infinite scroll, and active TOC highlighting."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "Kaunsa observer tab use karoge jab kisi image ko viewport mein aate hi load karna ho?",
+          "answer": "`IntersectionObserver` — scroll listeners se kaafi zyada efficient hai.",
+          "difficulty": "Beginner"
+        },
+        {
+          "question": "`MutationObserver` callback synchronously fire hota hai ya asynchronously?",
+          "answer": "Asynchronously ek **microtask batch** mein, taaki ek saath hue kai DOM changes single callback array mein milein.",
+          "difficulty": "Intermediate"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m13-ob-ex1",
+          "title": "Count Added Nodes via MutationObserver",
+          "difficulty": "Intermediate",
+          "prompt": "`#box` mein 2 `<p>` nodes append karo aur `MutationObserver` se total `addedNodes` count print karo:\n`Added: 2`",
+          "mode": "dom",
+          "starterHtml": "<div id=\"box\"></div>",
+          "starterCode": "const box = document.getElementById('box');\n// Observe childList and log total addedNodes\n",
+          "expectedOutput": "Added: 2",
+          "hint": "`mutations.reduce((sum, m) => sum + m.addedNodes.length, 0)`",
+          "solutionCode": "const box = document.getElementById('box');\nconst mo = new MutationObserver((mutations) => {\n  const total = mutations.reduce((sum, m) => sum + m.addedNodes.length, 0);\n  console.log('Added:', total);\n  mo.disconnect();\n});\nmo.observe(box, { childList: true });\nbox.appendChild(document.createElement('p'));\nbox.appendChild(document.createElement('p'));",
+          "solutionExplanation": "Dono synchronous `appendChild` calls ek hi microtask batch mein deliver hoti hain.",
+          "points": 20
+        },
+        {
+          "id": "m13-ob-ex2",
+          "title": "Match Observer to Use Case",
+          "difficulty": "Beginner",
+          "prompt": "Lazy-load image, element resize aur DOM child change ke liye sahi observer names print karo:\n`IntersectionObserver | ResizeObserver | MutationObserver`",
+          "mode": "js",
+          "starterCode": "// Print exact mapping\n",
+          "expectedOutput": "IntersectionObserver | ResizeObserver | MutationObserver",
+          "hint": "Viewport = Intersection, Size = Resize, DOM tree = Mutation.",
+          "solutionCode": "console.log('IntersectionObserver | ResizeObserver | MutationObserver');",
+          "solutionExplanation": "Teeno observers distinct browser signals monitor karte hain.",
+          "points": 10
+        }
+      ],
+      "miniChallenge": {
+        "title": "Watch Attribute Toggle",
+        "description": "`#btn` ka `disabled` attribute set karne par `MutationObserver` se `'Changed: disabled'` log karo.",
+        "requirements": [
+          "Use `attributeFilter: ['disabled']`",
+          "Disconnect after first log"
+        ],
+        "mode": "dom",
+        "starterHtml": "<button id=\"btn\">Save</button>",
+        "starterCode": "const btn = document.getElementById('btn');\n// Observe disabled attribute change\n",
+        "expectedOutput": "Changed: disabled",
+        "solutionCode": "const btn = document.getElementById('btn');\nconst mo = new MutationObserver((recs) => {\n  console.log('Changed:', recs[0].attributeName);\n  mo.disconnect();\n});\nmo.observe(btn, { attributes: true, attributeFilter: ['disabled'] });\nbtn.setAttribute('disabled', '');"
+      },
+      "whatCanYouBuildNow": "Scroll-efficient lazy loaders, responsive chart containers aur leak-free DOM watchers.",
+      "nextLessonConnection": "M10–M13 complete! Agle phase (M14+) mein hum **Event Loop Internals, Memory/OOP & Debounce/Throttle** master karenge!",
+      "quizzes": [
+        {
+          "id": "m13-ob-q1",
+          "question": "Infinite scroll aur lazy-loading images ke liye kaunsa observer best hai?",
+          "options": [
+            "MutationObserver",
+            "ResizeObserver",
+            "IntersectionObserver",
+            "ScrollObserver"
+          ],
+          "correctIndex": 2,
+          "explanation": "`IntersectionObserver` batata hai element viewport mein visible hua ya nahi."
+        },
+        {
+          "id": "m13-ob-q2",
+          "question": "Kisi specific chart `<div>` ki width change detect karne ke liye kya use karein?",
+          "options": [
+            "window.onresize",
+            "setInterval",
+            "MutationObserver",
+            "ResizeObserver"
+          ],
+          "correctIndex": 3,
+          "explanation": "`ResizeObserver` individual element ke exact content size changes report karta hai."
+        },
+        {
+          "id": "m13-ob-q3",
+          "question": "Observer cleanup ke liye kaunsa method call karna chahiye?",
+          "options": [
+            "observer.disconnect()",
+            "observer.stop()",
+            "observer.close()",
+            "observer.clear()"
+          ],
+          "correctIndex": 0,
+          "explanation": "`observer.disconnect()` saare targets observe karna band karke memory leak rokta hai."
+        }
+      ]
+    }
+  ]
+}

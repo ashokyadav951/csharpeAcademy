@@ -1,0 +1,138 @@
+{
+  "moduleCode": "M10",
+  "slug": "dom-manipulation-events",
+  "title": "DOM Manipulation & Events",
+  "track": "intermediate",
+  "lessons": [
+    {
+      "slug": "dom-events-bubbling-delegation",
+      "moduleCode": "M10",
+      "moduleTitle": "DOM Manipulation & Events",
+      "orderIndex": 1,
+      "title": "Interactive DOM, Event Bubbling & Delegation",
+      "summary": "Preview lesson: Dekho ek live browser sandbox mein Event Bubbling aur Event Delegation real shopping cart list par kaise kaam karta hai.",
+      "durationMinutes": 15,
+      "difficulty": "Intermediate",
+      "runtimeBadge": "Web API",
+      "executionMode": "dom",
+      "prerequisites": ["Functions, Scope & Hoisting (M05)", "Arrays & Objects (M07)"],
+      "diagramId": "event-bubbling",
+      "whatIsIt": "Jab aap ek `<button>` click karte ho jo kisi `<div>` ke andar hai, to click event sirf button tak nahi rukta — woh **neeche se upar (parent → body → document)** travel karta hai. Isse **Event Bubbling** kehte hain.\n\n**Event Delegation** isi feature ka smart use hai: 100 buttons par 100 listeners lagane ke bajay, unke ek parent container par **sirf 1 listener** lagao!",
+      "whyWeNeedIt": "Dynamic lists (e-commerce products, todo items, table rows) mein naye items baad mein add hote rehte hain. Delegation se **kam memory** lagti hai aur naye elements automatically clickable hote hain.",
+      "realWorldUse": "Shopping cart item remove buttons, table action menus, tab bars, aur notification dismiss lists sabhi jagah Event Delegation use hota hai.",
+      "dailyLifeAnalogy": "Socho apartment building mein har flat mein alag security guard rakhne ke bajay, **main gate par 1 guard** rakha hai jo dekhta hai parcel kis flat (`event.target`) ke liye aaya hai!",
+      "howItWorksInternally": "Har DOM event 3 phases se guzarta hai:\n1. **Capturing Phase** (`document` → target ke paas)\n2. **Target Phase** (exact clicked element)\n3. **Bubbling Phase** (target → `document` wapas upar)",
+      "syntax": "list.addEventListener('click', (event) => {\n  const btn = event.target.closest('button[data-action=\"remove\"]');\n  if (!btn) return;\n  btn.closest('li').remove();\n});",
+      "basicExample": {
+        "title": "Live Shopping List with Event Delegation",
+        "description": "Items remove karo ya naye add karo — sirf 1 click listener poore list ko manage kar raha hai!",
+        "mode": "dom",
+        "runtimeBadge": "Web API",
+        "html": "<div class=\"app\">\n  <h3>Cart Items (1 Listener Only)</h3>\n  <div class=\"add-row\">\n    <input id=\"itemInput\" placeholder=\"Add item (e.g. USB Hub)\" />\n    <button id=\"addBtn\">Add</button>\n  </div>\n  <ul id=\"cartList\">\n    <li><span>Wireless Keyboard</span> <button data-remove=\"true\">Remove</button></li>\n    <li><span>Laptop Stand</span> <button data-remove=\"true\">Remove</button></li>\n  </ul>\n  <p id=\"count\">Items: 2</p>\n</div>",
+        "css": "body { font-family: system-ui, sans-serif; padding: 14px; margin: 0; background: #f8fafc; color: #0f172a; }\n.app { background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 16px; }\nh3 { margin: 0 0 10px; font-size: 1rem; }\n.add-row { display: flex; gap: 8px; margin-bottom: 12px; }\ninput { flex: 1; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 8px; }\nbutton { background: #4f46e5; color: #fff; border: 0; border-radius: 7px; padding: 6px 12px; cursor: pointer; font-weight: 600; }\nul { list-style: none; padding: 0; margin: 0 0 10px; }\nli { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 6px; }\nli button { background: #dc2626; font-size: 12px; padding: 4px 10px; }",
+        "code": "const list = document.getElementById('cartList');\nconst input = document.getElementById('itemInput');\nconst addBtn = document.getElementById('addBtn');\nconst countEl = document.getElementById('count');\n\nconst updateCount = () => {\n  countEl.textContent = 'Items: ' + list.children.length;\n};\n\n// Single delegated listener on parent <ul>\nlist.addEventListener('click', (event) => {\n  const removeBtn = event.target.closest('button[data-remove]');\n  if (!removeBtn) return;\n  const li = removeBtn.closest('li');\n  const label = li.querySelector('span').textContent;\n  li.remove();\n  updateCount();\n  console.log('Removed:', label);\n});\n\naddBtn.addEventListener('click', () => {\n  const name = input.value.trim();\n  if (!name) return;\n  const li = document.createElement('li');\n  const span = document.createElement('span');\n  span.textContent = name; // XSS-safe!\n  const btn = document.createElement('button');\n  btn.dataset.remove = 'true';\n  btn.textContent = 'Remove';\n  li.append(span, btn);\n  list.appendChild(li);\n  input.value = '';\n  updateCount();\n  console.log('Added safely:', name);\n});\n\nconsole.log('Delegation active on #cartList');",
+        "expectedOutput": "Delegation active on #cartList"
+      },
+      "realWorldExample": {
+        "title": "Observe Bubbling Order Live",
+        "description": "Inner button click karke console mein Dekho event parent tak kaise bubble hota hai.",
+        "mode": "dom",
+        "runtimeBadge": "Web API",
+        "html": "<div id=\"outer\" class=\"outer\">OUTER DIV<div id=\"middle\" class=\"middle\">MIDDLE DIV<button id=\"inner\">Click Inner Button</button></div></div>",
+        "css": "body { font-family: system-ui, sans-serif; padding: 14px; margin: 0; }\n.outer { background: #e0e7ff; padding: 16px; border-radius: 12px; font-weight: 700; color: #3730a3; }\n.middle { background: #c7d2fe; padding: 14px; border-radius: 10px; margin-top: 8px; }\nbutton { display: block; margin-top: 8px; background: #4f46e5; color: #fff; border: 0; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; }",
+        "code": "document.getElementById('outer').addEventListener('click', () => console.log('3. OUTER received click'));\ndocument.getElementById('middle').addEventListener('click', () => console.log('2. MIDDLE received click'));\ndocument.getElementById('inner').addEventListener('click', () => console.log('1. INNER button clicked'));\nconsole.log('Ready — click the Inner Button inside preview!');",
+        "expectedOutput": "Ready — click the Inner Button inside preview!"
+      },
+      "stepByStepExecution": [
+        "`click` event pehle target (`#inner`) par fire hota hai.",
+        "Phir bubble hokar `#middle` tak pahunchta hai.",
+        "Phir bubble hokar `#outer` aur upar `document` tak jata hai.",
+        "`event.target.closest(...)` se hum exact clicked button safely pehchaan lete hain."
+      ],
+      "expectedOutput": "Ready — click the Inner Button inside preview!",
+      "commonMistakes": [
+        {
+          "title": "User input ko seedha `innerHTML` mein daalna (XSS risk!)",
+          "explanation": "Agar user `<img src=x onerror=alert(1)>` type kar de, to `innerHTML` unsafe script execute kar sakta hai. Hamesha `textContent` use karo.",
+          "wrongCode": "li.innerHTML = `<span>${userText}</span>`;",
+          "fixedCode": "const span = document.createElement('span');\nspan.textContent = userText;"
+        }
+      ],
+      "bestPractices": [
+        "Dynamic list items ke liye hamesha Event Delegation use karein.",
+        "User-provided text render karne ke liye `textContent` prefer karein — `innerHTML` avoid karein.",
+        "Icon buttons par click handle karne ke liye `event.target.closest('button')` use karein."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "`event.target` aur `event.currentTarget` mein kya difference hai?",
+          "answer": "`event.target` woh actual element hai jis par user ne click kiya. `event.currentTarget` woh parent element hai jis par listener attach kiya gaya hai.",
+          "difficulty": "Intermediate"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m10-l1-ex1",
+          "title": "Safe Text Rendering",
+          "difficulty": "Intermediate",
+          "prompt": "`#output` element mein safely text `'<b>Safe Text</b>'` set karo using `textContent` (taaki HTML tags literally text ki tarah dikhein) aur log karo:\n`Rendered safely: <b>Safe Text</b>`",
+          "mode": "dom",
+          "starterHtml": "<div id=\"output\"></div>",
+          "starterCode": "const out = document.getElementById('output');\nconst input = '<b>Safe Text</b>';\n// Safe assignment + log\n",
+          "expectedOutput": "Rendered safely: <b>Safe Text</b>",
+          "hint": "`out.textContent = input;` use karo, `innerHTML` nahi.",
+          "solutionCode": "const out = document.getElementById('output');\nconst input = '<b>Safe Text</b>';\nout.textContent = input;\nconsole.log('Rendered safely:', out.textContent);",
+          "points": 20
+        },
+        {
+          "id": "m10-l1-ex2",
+          "title": "Explain Target vs CurrentTarget",
+          "difficulty": "Beginner",
+          "prompt": "Console mein sahi order print karo jis order mein events bubble hote hain:\n`inner -> middle -> outer`",
+          "mode": "js",
+          "starterCode": "// Print bubbling order\n",
+          "expectedOutput": "inner -> middle -> outer",
+          "hint": "`console.log('inner -> middle -> outer');`",
+          "solutionCode": "console.log('inner -> middle -> outer');",
+          "points": 10
+        }
+      ],
+      "miniChallenge": {
+        "title": "Filterable Badge Selector",
+        "description": "Ek delegated listener banao jo clicked button ka `data-tag` console mein print kare.",
+        "requirements": [
+          "Parent `#tags` par sirf 1 click listener lagao.",
+          "Load par `Tags ready` print karo."
+        ],
+        "mode": "dom",
+        "starterHtml": "<div id=\"tags\"><button data-tag=\"JS\">JS</button> <button data-tag=\"DOM\">DOM</button> <button data-tag=\"Async\">Async</button></div><p id=\"picked\">Picked: none</p>",
+        "starterCode": "const tags = document.getElementById('tags');\nconst picked = document.getElementById('picked');\nconsole.log('Tags ready');\n// Delegated click listener\n",
+        "expectedOutput": "Tags ready",
+        "solutionCode": "const tags = document.getElementById('tags');\nconst picked = document.getElementById('picked');\nconsole.log('Tags ready');\ntags.addEventListener('click', (e) => {\n  const btn = e.target.closest('button[data-tag]');\n  if (!btn) return;\n  picked.textContent = 'Picked: ' + btn.dataset.tag;\n  console.log('Selected:', btn.dataset.tag);\n});"
+      },
+      "quizzes": [
+        {
+          "id": "m10-l1-q1",
+          "question": "Event Bubbling kis direction mein hoti hai?",
+          "options": ["Parent se Child", "Child (Target) se upar Parent/Document tak", "Sibling se Sibling", "Sirf window par"],
+          "correctIndex": 1,
+          "explanation": "Bubbling mein event target element se upar parent containers aur document tak travel karta hai."
+        },
+        {
+          "id": "m10-l1-q2",
+          "question": "Event Delegation ka sabse bada fayda kya hai?",
+          "options": ["CSS fast hota hai", "Kam memory aur dynamic child elements automatically handle hote hain", "Network speed double hoti hai", "HTML compile hota hai"],
+          "correctIndex": 1,
+          "explanation": "Parent par single listener hone se memory bachti hai aur baad mein add kiye gaye items bhi kaam karte hain."
+        },
+        {
+          "id": "m10-l1-q3",
+          "question": "User input render karte waqt XSS attack se bachne ke liye kaunsa property safe hai?",
+          "options": ["innerHTML", "outerHTML", "textContent", "document.write"],
+          "correctIndex": 2,
+          "explanation": "`textContent` input ko plain text treat karta hai aur script tags ko execute nahi hone deta."
+        }
+      ]
+    }
+  ]
+}

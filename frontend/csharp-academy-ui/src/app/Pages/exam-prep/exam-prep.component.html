@@ -29,7 +29,7 @@
               @if (m.lessons.length > 0) {
                 <a [routerLink]="['/tutorials', m.lessons[0].slug]" class="btn btn-outline-primary btn-sm">Revise</a>
               }
-              <a routerLink="/quizzes" class="btn btn-primary btn-sm">Practice Quiz</a>
+              <a routerLink="/quizzes" [queryParams]="{ module: m.moduleCode }" class="btn csa-btn-brand btn-sm">Practice Quiz</a>
             </div>
           </div>
         </div>

@@ -1,0 +1,135 @@
+<div class="jsa-shell jsa-shell-bg">
+  <div class="container-xl py-4">
+    <div class="jsa-card p-4 mb-3 d-flex flex-wrap justify-content-between align-items-end gap-3">
+      <div>
+        <div class="tiny fw-bold text-uppercase text-jsa-primary mb-1">Hands-On Practice</div>
+        <h1 class="h2 fw-bold mb-1">Coding Exercises</h1>
+        <p class="small text-jsa-muted mb-2">Real browser sandbox mein code likho aur exact output auto-grade karo.</p>
+        <div class="d-flex align-items-center gap-2">
+          <div class="jsa-progress" style="width: 200px;">
+            <div class="jsa-progress-fill" [style.width.%]="allExercises().length ? (progress.completedExercises().length / allExercises().length) * 100 : 0"></div>
+          </div>
+          <span class="tiny fw-bold text-jsa-muted tabular-nums">{{ progress.completedExercises().length }} / {{ allExercises().length }} Passed</span>
+        </div>
+      </div>
+      <span class="badge rounded-pill passed-summary tabular-nums">
+        <i class="bi bi-check2-all me-1"></i>{{ progress.completedExercises().length }} Completed
+      </span>
+    </div>
+
+    @if (loading()) {
+      <div class="jsa-card p-5 text-center text-jsa-muted">Loading exercises...</div>
+    } @else {
+      <!-- Aligned Single-Arrow Filter Bar -->
+      <div class="jsa-filter-bar row g-2 align-items-center mb-3 mx-0">
+        <div class="col-12 col-md-4 px-1">
+          <select class="form-select form-select-sm jsa-select" aria-label="Filter by module" [ngModel]="selectedModule()" (ngModelChange)="selectedModule.set($event)">
+            <option value="ALL">All Published Modules ({{ allExercises().length }})</option>
+            @for (code of moduleCodes(); track code) {
+              <option [value]="code">Module {{ code }}</option>
+            }
+          </select>
+        </div>
+        <div class="col-12 col-md-8 px-1">
+          <input type="search" class="form-control form-control-sm jsa-input" placeholder="Search exercises by title or topic..." [ngModel]="searchQuery()" (ngModelChange)="searchQuery.set($event)" />
+        </div>
+      </div>
+
+      <!-- Mobile Picker -->
+      <div class="d-lg-none mb-3">
+        <select class="form-select form-select-sm jsa-select" aria-label="Select exercise" [ngModel]="activeExercise()?.id ?? ''" (ngModelChange)="onMobilePick($event)">
+          @for (ex of filtered(); track ex.id) {
+            <option [value]="ex.id">{{ ex.moduleCode }} — {{ ex.title }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="row g-3 align-items-start">
+        <!-- Scrollable Desktop List -->
+        <div class="col-lg-4 d-none d-lg-block">
+          <div class="jsa-card p-2 jsa-list-pane">
+            @for (ex of filtered(); track ex.id) {
+              <button
+                type="button"
+                class="jsa-list-item"
+                [class.active]="activeExercise()?.id === ex.id"
+                (click)="selectExercise(ex)"
+              >
+                <div class="d-flex justify-content-between align-items-start gap-2">
+                  <span class="small fw-bold">{{ ex.title }}</span>
+                  @if (progress.isExerciseCompleted(ex.id)) {
+                    <i class="bi bi-check-circle-fill flex-shrink-0" style="color: var(--jsa-teal);"></i>
+                  }
+                </div>
+                <div class="tiny text-jsa-muted mt-1">{{ ex.moduleCode }} • {{ ex.difficulty }} • {{ ex.points }} pts</div>
+              </button>
+            }
+          </div>
+        </div>
+
+        <!-- Active Exercise Workspace (Compact so Monaco stays above the fold!) -->
+        <div class="col-12 col-lg-8">
+          @if (activeExercise(); as ex) {
+            <div class="jsa-card p-3 p-md-4 mb-3">
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                  <span class="badge mod-pill">{{ ex.moduleCode }}</span>
+                  <span class="badge rounded-pill" [class.jsa-diff-beginner]="ex.difficulty === 'Beginner'" [class.jsa-diff-intermediate]="ex.difficulty === 'Intermediate'" [class.jsa-diff-advanced]="ex.difficulty === 'Advanced'" style="font-size: 0.68rem;">{{ ex.difficulty }}</span>
+                  <span class="tiny text-jsa-muted fw-semibold">{{ ex.points }} pts</span>
+                </div>
+                <a [routerLink]="['/learn/javascript/tutorials', ex.lessonSlug]" class="tiny fw-semibold text-decoration-none">Open Lesson <i class="bi bi-box-arrow-up-right ms-1"></i></a>
+              </div>
+              <h2 class="h5 fw-bold mb-1">{{ ex.title }}</h2>
+              <div class="small text-jsa-muted mb-2" [innerHTML]="ex.prompt | jsMarkdown"></div>
+              <details class="mb-3 expected-details">
+                <summary class="tiny fw-bold text-uppercase text-jsa-muted">Expected output (click to inspect)</summary>
+                <pre class="terminal-out mb-0 mt-2"><code>{{ ex.expectedOutput }}</code></pre>
+              </details>
+
+              <div class="d-flex flex-wrap gap-2">
+                <button type="button" class="btn btn-sm jsa-btn-primary" [disabled]="checking()" (click)="verify()">
+                  <i class="bi bi-check2-square me-1"></i>{{ checking() ? 'Verifying...' : 'Submit & Verify' }}
+                </button>
+                <button type="button" class="btn btn-sm jsa-btn-soft" (click)="showHint.set(!showHint())">
+                  <i class="bi bi-lightbulb me-1"></i>Hint
+                </button>
+                <button type="button" class="btn btn-sm jsa-btn-soft" (click)="showSolution.set(!showSolution())">
+                  <i class="bi bi-code-square me-1"></i>Solution
+                </button>
+                <button type="button" class="btn btn-sm jsa-btn-soft ms-auto" (click)="step(-1)"><i class="bi bi-chevron-left"></i> Prev</button>
+                <button type="button" class="btn btn-sm jsa-btn-soft" (click)="step(1)">Next <i class="bi bi-chevron-right"></i></button>
+              </div>
+
+              @if (showHint()) {
+                <div class="exp-box small mt-3 p-2 px-3 rounded-2" [innerHTML]="ex.hint | jsMarkdown"></div>
+              }
+              @if (showSolution()) {
+                <pre class="jsa-md-pre mt-3 mb-0"><code>{{ ex.solutionCode }}</code></pre>
+              }
+              @if (result(); as r) {
+                <div class="status-banner mt-3 small" [class.ok]="r.passed" [class.err]="!r.passed">
+                  <div class="fw-bold"><i class="bi me-1" [class.bi-check-circle-fill]="r.passed" [class.bi-exclamation-triangle-fill]="!r.passed"></i>{{ r.message }}</div>
+                  @if (r.output) {
+                    <div class="font-mono mt-1">Actual Output: {{ r.output }}</div>
+                  }
+                </div>
+              }
+            </div>
+
+            <app-js-playground-runner
+              [title]="ex.title"
+              [initialCode]="ex.starterCode"
+              [initialHtml]="ex.starterHtml ?? ''"
+              [initialCss]="ex.starterCss ?? ''"
+              [mode]="ex.mode"
+              [editorHeight]="'240px'"
+              (codeChanged)="currentCode.set($event)"
+            />
+          } @else {
+            <div class="jsa-card p-5 text-center text-jsa-muted">No exercises match your filter.</div>
+          }
+        </div>
+      </div>
+    }
+  </div>
+</div>

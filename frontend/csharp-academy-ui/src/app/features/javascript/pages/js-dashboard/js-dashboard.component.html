@@ -1,0 +1,251 @@
+<div class="jsa-shell jsa-shell-bg">
+  <div class="container-xl py-4 py-lg-5">
+    <!-- Hero Section -->
+    <section class="hero-card p-4 p-lg-5 mb-4">
+      <div class="row g-4 align-items-center">
+        <div class="col-12 col-lg-7">
+          <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+            <span class="hero-kicker"><i class="bi bi-lightning-charge-fill me-1"></i>Beginner to Professional</span>
+            <span class="jsa-badge-runtime jsa-badge-webapi"><i class="bi bi-shield-check"></i>Live Browser Sandbox</span>
+          </div>
+          <h1 class="display-6 fw-bold hero-title mb-3">
+            JavaScript Seekho Simple <span class="hero-accent">Hinglish</span> Mein — Real Code Run Karke.
+          </h1>
+          <p class="hero-desc text-jsa-muted mb-4">
+            Har concept ke peeche <strong>WHY</strong>, <strong>Internal Working</strong>, visual diagrams, live DOM preview, exercises aur interview Qs. Koi backend setup nahi — seedha browser mein practice karo.
+          </p>
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            @if (resumeLesson(); as next) {
+              <a [routerLink]="['/learn/javascript/tutorials', next.slug]" class="btn jsa-btn-primary px-4 py-2 d-inline-flex align-items-center gap-2">
+                <i class="bi bi-play-fill fs-5"></i>
+                <span>{{ progress.lastVisitedLessonSlug() ? 'Continue Lesson' : 'Start Learning Free' }}</span>
+              </a>
+            }
+            <a routerLink="/learn/javascript/playground" class="btn jsa-btn-soft px-3 py-2 d-inline-flex align-items-center gap-2">
+              <i class="bi bi-code-slash"></i>Playground
+            </a>
+            @if (resumeLesson(); as r) {
+              @if (r.slug !== 'dom-events-bubbling-delegation') {
+                <a routerLink="/learn/javascript/tutorials/dom-events-bubbling-delegation" class="btn jsa-btn-soft px-3 py-2 d-inline-flex align-items-center gap-2">
+                  <i class="bi bi-window-stack"></i>DOM Demo
+                </a>
+              }
+            }
+          </div>
+        </div>
+
+        <div class="col-12 col-lg-5">
+          <div class="hero-code-box">
+            <div class="d-flex align-items-center justify-content-between px-3 py-2 hero-code-head">
+              <div class="d-flex gap-1">
+                <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+              </div>
+              <span class="small font-mono text-white-50">cart-discount.js</span>
+              <span class="tiny font-mono text-success-emphasis opacity-75">ES2024</span>
+            </div>
+            <pre class="hero-code-pre font-mono mb-0"><code><span class="tk-kw">const</span> cart = [<span class="tk-num">499</span>, <span class="tk-num">999</span>, <span class="tk-num">250</span>];
+<span class="tk-kw">const</span> sum = cart.<span class="tk-fn">reduce</span>((a, b) => a + b, <span class="tk-num">0</span>);
+<span class="tk-kw">const</span> pay = (sum * <span class="tk-num">0.9</span>).<span class="tk-fn">toFixed</span>(<span class="tk-num">2</span>);
+
+console.<span class="tk-fn">log</span>(<span class="tk-str">`Total: Rs.${{ '{' }}pay{{ '}' }}`</span>);
+<span class="tk-cm">// → Total: Rs.1573.20</span></code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Continue Learning Spotlight -->
+    @if (resumeLesson(); as next) {
+      <section class="continue-banner jsa-card p-3 p-md-4 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div class="d-flex align-items-center gap-3 min-w-0">
+          <div class="continue-icon flex-shrink-0"><i class="bi bi-bookmark-star-fill"></i></div>
+          <div class="min-w-0">
+            <div class="tiny fw-bold text-uppercase text-jsa-primary">
+              {{ progress.lastVisitedLessonSlug() ? 'Pick up where you left off' : 'Recommended first step' }} • {{ next.moduleCode }}
+            </div>
+            <div class="fw-bold text-truncate">{{ next.title }}</div>
+            <div class="d-flex align-items-center gap-2 mt-1">
+              <div class="jsa-progress flex-grow-1" style="max-width: 180px;">
+                <div class="jsa-progress-fill" [style.width.%]="modulePct(next.moduleId)"></div>
+              </div>
+              <span class="tiny text-jsa-muted tabular-nums">{{ completedInModule(next.moduleId) }}/{{ moduleLessonCount(next.moduleId) }} done • {{ next.durationMinutes }} min</span>
+            </div>
+          </div>
+        </div>
+        <a [routerLink]="['/learn/javascript/tutorials', next.slug]" class="btn btn-sm jsa-btn-primary px-3 py-2 flex-shrink-0">
+          {{ progress.lastVisitedLessonSlug() ? 'Resume Now' : 'Open Lesson' }} <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+      </section>
+    }
+
+    <!-- Bento Learning Stats -->
+    <section class="row g-3 mb-4">
+      <div class="col-6 col-lg-3">
+        <div class="jsa-card stat-card p-3 h-100">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="small text-jsa-muted fw-semibold">Lessons Done</span>
+            <i class="bi bi-journal-check stat-ico text-jsa-primary"></i>
+          </div>
+          <div class="fs-3 fw-bold tabular-nums">{{ progress.completedLessons().length }}<span class="fs-6 text-jsa-muted fw-medium"> / {{ curriculum.totalPublishedLessons() }}</span></div>
+          <div class="jsa-progress mt-2">
+            <div class="jsa-progress-fill" [style.width.%]="overallPct()"></div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="jsa-card stat-card p-3 h-100">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="small text-jsa-muted fw-semibold">Exercises Passed</span>
+            <i class="bi bi-check2-all stat-ico" style="color: var(--jsa-teal);"></i>
+          </div>
+          <div class="fs-3 fw-bold tabular-nums">{{ progress.completedExercises().length }}<span class="fs-6 text-jsa-muted fw-medium"> / {{ curriculum.totalPublishedExercises() }}</span></div>
+          <div class="tiny text-jsa-muted mt-2">Auto-graded in sandbox</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="jsa-card stat-card p-3 h-100">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="small text-jsa-muted fw-semibold">Avg Quiz Score</span>
+            <i class="bi bi-patch-check stat-ico" style="color: var(--jsa-warning);"></i>
+          </div>
+          <div class="fs-3 fw-bold tabular-nums">{{ progress.avgQuizScore() }}%</div>
+          <div class="tiny text-jsa-muted mt-2">Instant Hinglish feedback</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="jsa-card stat-card p-3 h-100">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="small text-jsa-muted fw-semibold">Sandbox Runs</span>
+            <i class="bi bi-fire stat-ico" style="color: var(--jsa-warning);"></i>
+          </div>
+          <div class="fs-3 fw-bold tabular-nums">{{ progress.totalRuns() }}</div>
+          <div class="tiny text-jsa-muted mt-2">Streak: {{ progress.streakDays() }} day(s)</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Action Hubs -->
+    <section class="row g-3 mb-5">
+      <div class="col-12 col-sm-6 col-lg-3">
+        <a routerLink="/learn/javascript/tutorials" class="jsa-card jsa-card-hover p-3 h-100 d-flex flex-column text-decoration-none text-reset">
+          <div class="hub-icon mb-2"><i class="bi bi-book-half"></i></div>
+          <div class="fw-bold">20-Point Tutorials</div>
+          <div class="small text-jsa-muted mt-1">Hinglish analogy, internals, mistakes &amp; interview Qs.</div>
+        </a>
+      </div>
+      <div class="col-12 col-sm-6 col-lg-3">
+        <a routerLink="/learn/javascript/playground" class="jsa-card jsa-card-hover p-3 h-100 d-flex flex-column text-decoration-none text-reset">
+          <div class="hub-icon teal mb-2"><i class="bi bi-window-split"></i></div>
+          <div class="fw-bold">JS &amp; DOM Playground</div>
+          <div class="small text-jsa-muted mt-1">Pure JS console + live interactive HTML/CSS preview.</div>
+        </a>
+      </div>
+      <div class="col-12 col-sm-6 col-lg-3">
+        <a routerLink="/learn/javascript/exercises" class="jsa-card jsa-card-hover p-3 h-100 d-flex flex-column text-decoration-none text-reset">
+          <div class="hub-icon gold mb-2"><i class="bi bi-terminal"></i></div>
+          <div class="fw-bold">Graded Exercises</div>
+          <div class="small text-jsa-muted mt-1">Hints, solutions &amp; instant output verification.</div>
+        </a>
+      </div>
+      <div class="col-12 col-sm-6 col-lg-3">
+        <a routerLink="/learn/javascript/quizzes" class="jsa-card jsa-card-hover p-3 h-100 d-flex flex-column text-decoration-none text-reset">
+          <div class="hub-icon mb-2"><i class="bi bi-ui-checks-grid"></i></div>
+          <div class="fw-bold">Concept Quizzes</div>
+          <div class="small text-jsa-muted mt-1">{{ curriculum.totalPublishedQuizzes() }} questions with Hinglish explanations.</div>
+        </a>
+      </div>
+    </section>
+
+    <!-- Curriculum Tracks Preview -->
+    <section class="mb-5">
+      <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+        <div>
+          <h2 class="h4 fw-bold mb-1">{{ curriculum.modules().length }}-Module Learning Roadmap</h2>
+          <p class="small text-jsa-muted mb-0">
+            {{ curriculum.publishedModuleCount() }} live modules ({{ curriculum.totalPublishedLessons() }} interactive lessons ready) • {{ curriculum.catalog()?.totalPlannedLessons ?? 0 }} planned total
+          </p>
+        </div>
+        <a routerLink="/learn/javascript/roadmap" class="btn btn-sm jsa-btn-soft">View Full Roadmap <i class="bi bi-arrow-right ms-1"></i></a>
+      </div>
+
+      <div class="row g-3">
+        @for (track of tracks; track track.id) {
+          <div class="col-12 col-lg-6">
+            <div class="jsa-card p-3 p-md-4 h-100 d-flex flex-column">
+              <div class="d-flex justify-content-between align-items-center gap-2 mb-3 pb-2 border-bottom border-jsa">
+                <div class="fw-bold">{{ track.label }}</div>
+                <span class="tiny text-jsa-muted fw-semibold">{{ track.subtitle }}</span>
+              </div>
+              <div class="d-flex flex-column gap-2 flex-grow-1">
+                @for (mod of modulesByTrack(track.id); track mod.id) {
+                  <div class="mod-row p-2 px-3 rounded-3 d-flex align-items-center justify-content-between gap-3">
+                    <div class="min-w-0 flex-grow-1">
+                      <div class="d-flex align-items-center gap-2">
+                        <span class="mod-code-tag">{{ mod.code }}</span>
+                        <span class="small fw-bold text-truncate">{{ mod.title }}</span>
+                      </div>
+                      @if (mod.lessons.length > 0) {
+                        <div class="d-flex align-items-center gap-2 mt-1">
+                          <div class="jsa-progress flex-grow-1" style="max-width: 140px; height: 4px;">
+                            <div class="jsa-progress-fill" [style.width.%]="modulePct(mod.id)"></div>
+                          </div>
+                          <span class="tiny text-jsa-muted tabular-nums">{{ completedInModule(mod.id) }}/{{ mod.publishedLessonCount }} lessons</span>
+                        </div>
+                      } @else {
+                        <div class="tiny text-jsa-muted mt-1">{{ mod.plannedLessonCount }} lessons scheduled</div>
+                      }
+                    </div>
+                    @if (mod.lessons.length > 0) {
+                      <a [routerLink]="['/learn/javascript/tutorials', mod.lessons[0].slug]" class="btn btn-sm jsa-btn-soft py-1 px-2 tiny flex-shrink-0">
+                        {{ completedInModule(mod.id) > 0 ? 'Continue' : 'Start' }} <i class="bi bi-chevron-right"></i>
+                      </a>
+                    } @else {
+                      <span class="jsa-num-badge flex-shrink-0">Planned</span>
+                    }
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    </section>
+
+    <!-- Projects Showcase -->
+    <section>
+      <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+        <div>
+          <h2 class="h4 fw-bold mb-1">Practical Project Showcase</h2>
+          <p class="small text-jsa-muted mb-0">Har milestone ke baad ek real interactive browser app banao ({{ curriculum.projects().length }} projects total).</p>
+        </div>
+        <a routerLink="/learn/javascript/projects" class="btn btn-sm jsa-btn-soft">Browse All Projects <i class="bi bi-arrow-right ms-1"></i></a>
+      </div>
+      <div class="row g-3">
+        @for (proj of showcaseProjects(); track proj.id) {
+          <div class="col-12 col-md-4">
+            <div class="jsa-card jsa-card-hover p-4 h-100 d-flex flex-column" [class.proj-live-ring]="proj.status === 'ready'">
+              <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                <div class="d-flex align-items-center gap-2">
+                  <span class="jsa-num-badge">#{{ proj.number }}</span>
+                  <span class="badge rounded-pill" [class]="diffClass(proj.level)" style="font-size: 0.68rem;">{{ proj.level }}</span>
+                </div>
+                <span class="badge rounded-pill" [class.status-live-pill]="proj.status === 'ready'" [class.jsa-num-badge]="proj.status !== 'ready'">
+                  @if (proj.status === 'ready') {
+                    <i class="bi bi-broadcast me-1"></i>Live Sandbox
+                  } @else {
+                    Planned
+                  }
+                </span>
+              </div>
+              <h3 class="h6 fw-bold mb-1">{{ proj.title }}</h3>
+              <p class="small text-jsa-muted mb-3 flex-grow-1">{{ proj.description }}</p>
+              <a routerLink="/learn/javascript/projects" [queryParams]="{ project: proj.slug }" class="btn btn-sm w-100" [class.jsa-btn-primary]="proj.status === 'ready'" [class.jsa-btn-soft]="proj.status !== 'ready'">
+                {{ proj.status === 'ready' ? 'Launch Live Sandbox' : 'View Spec' }}
+              </a>
+            </div>
+          </div>
+        }
+      </div>
+    </section>
+  </div>
+</div>

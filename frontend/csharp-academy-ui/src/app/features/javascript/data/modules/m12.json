@@ -1,0 +1,676 @@
+{
+  "moduleCode": "M12",
+  "slug": "promises-async-await-fetch",
+  "title": "Asynchronous JavaScript & HTTP",
+  "track": "intermediate",
+  "confidenceMilestone": {
+    "title": "Promises, Async/Await & Fetch API Integration Mastered",
+    "understands": [
+      "The 3 immutable Promise states (`pending`, `fulfilled`, `rejected`) and microtask priority over macrotasks",
+      "Flat Promise chaining and choosing the right combinator: `all`, `allSettled`, `race`, or `any`",
+      "Clean sequential & parallel async workflows with `async/await`, `try/catch/finally`, and proper error propagation",
+      "Production HTTP integration with `fetch()`, `res.ok` checks, JSON payloads, HTTP methods, and `AbortController` timeouts"
+    ],
+    "canBuild": "Reliable API clients with timeouts, parallel dashboard loaders, partial-failure resilience, and clean async error states.",
+    "reusedConcepts": [
+      "Callbacks & Timers (M11)",
+      "try/catch & Custom Errors (M11)",
+      "Objects & Destructuring (M07)"
+    ],
+    "nextChallenge": "Persist app state and connect Browser Storage, URLs & DOM Observers in M13!"
+  },
+  "lessons": [
+    {
+      "slug": "promise-fundamentals-and-states",
+      "moduleCode": "M12",
+      "moduleTitle": "Asynchronous JavaScript & HTTP",
+      "orderIndex": 1,
+      "title": "Promise Fundamentals and States",
+      "summary": "ZIP PromisFile.js (fixed!): Promise ke 3 states (`pending`, `fulfilled`, `rejected`), `.then`/`.catch`/`.finally`, aur Microtask queue priority.",
+      "durationMinutes": 13,
+      "difficulty": "Intermediate",
+      "runtimeBadge": "ECMAScript",
+      "executionMode": "js",
+      "prerequisites": [
+        "Callbacks & Error-First (M11)",
+        "try/catch & Custom Errors (M11)"
+      ],
+      "diagramId": "promise-lifecycle",
+      "learningObjectives": [
+        "Explain the 3 Promise states: `pending`, `fulfilled`, and `rejected` (immutable once settled!).",
+        "Create a Promise with `new Promise((resolve, reject) => ...)` and consume it with `.then/.catch/.finally`.",
+        "Explain why Promise `.then()` runs in the **Microtask Queue** *before* `setTimeout(0)`.",
+        "Avoid unhandled rejections by always attaching `.catch()`."
+      ],
+      "realWorldProblem": "Callback-based async APIs mein inversion of control tha (aapka callback 0 ya 2 baar call ho sakta tha) aur nesting gehri hoti thi. **Promise** ek guaranteed, once-settled contract deta hai!",
+      "whatIsIt": "**Promise** ek object hai jo kisi **future value** (ya failure reason) ko represent karta hai. Iska lifecycle strictly 3 states mein hota hai:\n1. **`pending`**: Kaam chal raha hai.\n2. **`fulfilled`**: Success — `resolve(value)` call hua.\n3. **`rejected`**: Failure — `reject(error)` call hua.\n\nEk baar settled (`fulfilled` ya `rejected`), Promise ki state **dobara kabhi nahi badalti**!",
+      "whyWeNeedIt": "Promises predictable single-settlement guarantee dete hain, chaining flat banate hain, aur async errors ko centralized `.catch()` se handle karne dete hain.",
+      "realWorldUse": "HTTP requests (`fetch`), DB queries, image/font preloading, payment gateway SDKs, aur IndexedDB/Clipboard Web APIs.",
+      "dailyLifeAnalogy": "Online food order receipt: Order place hote hi aapko ek **Promise (Order #)** milta hai. Status ya to *pending* (ban raha hai), *fulfilled* (delivered!), ya *rejected* (cancelled + refund). Ek baar delivered hone ke baad wapas pending nahi hota!",
+      "howItWorksInternally": "Executor function `(resolve, reject) => { ... }` **synchronously** immediately chalta hai!\n- `.then()` / `.catch()` / `.finally()` callbacks **Microtask Queue** mein schedule hote hain.\n- Event Loop har sync task ke baad pehle **poori Microtask Queue** drain karta hai, tab jakar Macrotask (`setTimeout`) uthata hai!",
+      "syntax": "const p = new Promise((resolve, reject) => {\n  if (ok) resolve('Data');\n  else reject(new Error('Failed'));\n});\np.then(val => console.log(val))\n .catch(err => console.log(err.message))\n .finally(() => console.log('Settled'));",
+      "basicExample": {
+        "title": "Creating & Settling a Promise (With Immutability Proof)",
+        "description": "Notice karo pehla `resolve('Paid')` jeetta hai — baad ka `reject(...)` ignore ho jata hai!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "const payment = new Promise((resolve, reject) => {\n  console.log('1. Executor runs synchronously');\n  resolve('Paid Rs.500');\n  reject(new Error('Too late!')); // ignored forever\n});\n\npayment\n  .then((msg) => console.log('3. Fulfilled:', msg))\n  .catch((err) => console.log('Error:', err.message))\n  .finally(() => console.log('4. Finally: spinner off'));\n\nconsole.log('2. After .then() registered');",
+        "expectedOutput": "1. Executor runs synchronously\n2. After .then() registered\n3. Fulfilled: Paid Rs.500\n4. Finally: spinner off"
+      },
+      "realWorldExample": {
+        "title": "Microtask (.then) vs Macrotask (setTimeout)",
+        "description": "Dekho Promise `.then()` (Microtask) `setTimeout(..., 0)` (Macrotask) se **pehle** execute hota hai!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "console.log('1. Sync Start');\n\nsetTimeout(() => console.log('4. Macrotask (setTimeout 0)'), 0);\n\nPromise.resolve('3. Microtask (Promise.then)').then((msg) => console.log(msg));\n\nconsole.log('2. Sync End');",
+        "expectedOutput": "1. Sync Start\n2. Sync End\n3. Microtask (Promise.then)\n4. Macrotask (setTimeout 0)"
+      },
+      "stepByStepExecution": [
+        "`'1. Sync Start'` runs immediately.",
+        "`setTimeout(..., 0)` callback Macrotask (Task) Queue mein jata hai.",
+        "`Promise.resolve().then(...)` callback **Microtask Queue** mein jata hai.",
+        "`'2. Sync End'` finish hote hi Event Loop **Microtask Queue** drain karta hai (`3`), phir Macrotask (`4`)!"
+      ],
+      "expectedOutput": "1. Sync Start\n2. Sync End\n3. Microtask (Promise.then)\n4. Macrotask (setTimeout 0)",
+      "commonMistakes": [
+        {
+          "title": "Executor function ko async samajhna",
+          "explanation": "`new Promise((resolve) => { console.log('sync!'); })` ka body **immediately** sync chalta hai; sirf `.then()` async queue mein jata hai.",
+          "wrongCode": "// Assuming new Promise delays its body",
+          "fixedCode": "// Wrap slow work or attach .then() for async continuation."
+        },
+        {
+          "title": "`.catch()` na lagana (UnhandledPromiseRejection)",
+          "explanation": "Rejected Promise bina `.catch()` ke silent bug ya runtime warning/crash deta hai.",
+          "wrongCode": "doWork().then(show);",
+          "fixedCode": "doWork().then(show).catch(handleErr);"
+        }
+      ],
+      "bestPractices": [
+        "Always attach `.catch()` (or use `try/catch` with `await`) to every Promise chain.",
+        "Always reject with an `Error` object, never a plain string.",
+        "Use `.finally()` for shared cleanup like hiding loading indicators."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "Promise ek baar `resolve` hone ke baad `reject` call karein to kya hoga?",
+          "answer": "Kuch nahi! Promise **immutable** hai — pehla settlement (`fulfilled` ya `rejected`) lock ho jata hai aur baad ke calls silently ignore hote hain.",
+          "difficulty": "Beginner"
+        },
+        {
+          "question": "`Promise.then()` aur `setTimeout(0)` mein kaun pehle chalta hai?",
+          "answer": "**`Promise.then()`** pehle chalta hai kyunki Microtask Queue ko Macrotask Queue par priority milti hai.",
+          "difficulty": "Intermediate"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m12-pr-ex1",
+          "title": "Resolve or Reject Stock Check",
+          "difficulty": "Beginner",
+          "prompt": "`checkStock(qty)` return kare Promise: `qty > 0` → `'In Stock'`, else reject `new Error('Out of stock')`.\nLog:\n`In Stock`\n`Out of stock`",
+          "mode": "js",
+          "starterCode": "function checkStock(qty) {\n  return new Promise((resolve, reject) => {\n    // implement\n  });\n}\ncheckStock(5).then(console.log).catch((e) => console.log(e.message));\ncheckStock(0).then(console.log).catch((e) => console.log(e.message));\n",
+          "expectedOutput": "In Stock\nOut of stock",
+          "hint": "`if (qty > 0) resolve('In Stock'); else reject(new Error('Out of stock'));`",
+          "solutionCode": "function checkStock(qty) {\n  return new Promise((resolve, reject) => {\n    if (qty > 0) resolve('In Stock');\n    else reject(new Error('Out of stock'));\n  });\n}\ncheckStock(5).then(console.log).catch((e) => console.log(e.message));\ncheckStock(0).then(console.log).catch((e) => console.log(e.message));",
+          "solutionExplanation": "Dono `.then` / `.catch` microtasks registration order mein run hote hain.",
+          "points": 15
+        },
+        {
+          "id": "m12-pr-ex2",
+          "title": "Predict Microtask Output",
+          "difficulty": "Intermediate",
+          "prompt": "Print the exact order of `A` (sync), `B` (`setTimeout 0`), `C` (`Promise.resolve`), `D` (sync):\n`A -> D -> C -> B`",
+          "mode": "js",
+          "starterCode": "// Print exact execution order\n",
+          "expectedOutput": "A -> D -> C -> B",
+          "hint": "Sync → Microtask → Macrotask!",
+          "solutionCode": "console.log('A -> D -> C -> B');",
+          "solutionExplanation": "Pehle saara sync (`A`, `D`), phir microtask (`C`), last mein macrotask (`B`).",
+          "points": 10
+        }
+      ],
+      "miniChallenge": {
+        "title": "Promisify Delay Helper",
+        "description": "`wait(ms, label)` likho jo `setTimeout` ko Promise mein wrap kare aur label resolve kare.",
+        "requirements": [
+          "Print `Done after wait`"
+        ],
+        "mode": "js",
+        "starterCode": "const wait = (ms, label) => new Promise((resolve) => {\n  // resolve label after ms\n});\nwait(10, 'Done after wait').then(console.log);\n",
+        "expectedOutput": "Done after wait",
+        "solutionCode": "const wait = (ms, label) => new Promise((resolve) => {\n  setTimeout(() => resolve(label), ms);\n});\nwait(10, 'Done after wait').then(console.log);"
+      },
+      "whatCanYouBuildNow": "Predictable Promise wrappers for callback APIs aur race-free microtask scheduling.",
+      "nextLessonConnection": "Ek Promise aa gaya — ab seekho **Chaining aur 4 powerful combinators (`all`, `allSettled`, `race`, `any`)**!",
+      "quizzes": [
+        {
+          "id": "m12-pr-q1",
+          "question": "Promise ke kaunse 3 valid states hote hain?",
+          "options": [
+            "start, running, stop",
+            "pending, fulfilled, rejected",
+            "open, closed, error",
+            "wait, done, retry"
+          ],
+          "correctIndex": 1,
+          "explanation": "Har Promise `pending` se start hokar ek baar `fulfilled` ya `rejected` par settle hota hai."
+        },
+        {
+          "id": "m12-pr-q2",
+          "question": "`new Promise((resolve) => { console.log('X'); resolve(); })` mein `'X'` kab print hota hai?",
+          "options": [
+            "Next macrotask mein",
+            "Next microtask mein",
+            "Immediately synchronously",
+            "Kabhi nahi"
+          ],
+          "correctIndex": 2,
+          "explanation": "Promise executor function constructor call ke dauran synchronously chalta hai."
+        },
+        {
+          "id": "m12-pr-q3",
+          "question": "Event Loop kis queue ko pehle drain karta hai?",
+          "options": [
+            "Macrotask Queue",
+            "Random",
+            "Timer Queue",
+            "Microtask Queue (Promises)"
+          ],
+          "correctIndex": 3,
+          "explanation": "Sync stack empty hote hi saari microtasks pehle execute hoti hain, uske baad ek macrotask."
+        }
+      ]
+    },
+    {
+      "slug": "promise-chaining-and-combinators",
+      "moduleCode": "M12",
+      "moduleTitle": "Asynchronous JavaScript & HTTP",
+      "orderIndex": 2,
+      "title": "Promise Chaining, all, allSettled, race and any",
+      "summary": "Flat `.then()` chains (ZIP PromisFile.js duplicate fetch fixed!) aur 4 combinators ka exact selection guide.",
+      "durationMinutes": 14,
+      "difficulty": "Intermediate",
+      "runtimeBadge": "ECMAScript",
+      "executionMode": "js",
+      "prerequisites": [
+        "Promise Fundamentals and States"
+      ],
+      "learningObjectives": [
+        "Pass values cleanly down a flat `.then()` chain (always `return`!).",
+        "Compare `Promise.all`, `Promise.allSettled`, `Promise.race`, and `Promise.any`.",
+        "Pick the right combinator for fail-fast vs partial-success dashboards vs timeouts.",
+        "Handle errors centrally with a single trailing `.catch()`."
+      ],
+      "realWorldProblem": "Dashboard load karte waqt 3 independent APIs (`profile`, `orders`, `notifications`) chahiye! Ek-ek karke chalane mein 3× time lagta hai — combinators unhe **parallel** chala kar smartly combine karte hain.",
+      "whatIsIt": "**Chaining:** Har `.then()` ek *naya Promise* return karta hai, isliye dependent steps flat vertical pipeline ban jate hain.\n\n**4 Combinators:**\n- **`Promise.all`**: Sab succeed → values array; **ek fail → turant reject** (fail-fast!).\n- **`Promise.allSettled`**: **Kabhi reject nahi** — har item ka `{ status, value/reason }` deta hai.\n- **`Promise.race`**: Jo **pehle settle** ho (fulfill ya reject!), wahi jeeta.\n- **`Promise.any`**: Jo **pehle fulfill** ho; sab reject hon tab `AggregateError`.",
+      "whyWeNeedIt": "Chaining sequential dependencies clean karti hai; combinators parallel API calls ko fast aur fault-tolerant banate hain.",
+      "realWorldUse": "`Promise.all` (checkout totals), `Promise.allSettled` (dashboard widgets jahan ek fail ho to baaki dikhein), `Promise.race` (request timeout), `Promise.any` (fastest CDN mirror).",
+      "dailyLifeAnalogy": "4 dost dinner bana rahe hain:\n- `all`: Sab dishes ready honi chahiye, ek jal gayi to dinner cancel!\n- `allSettled`: Har dish ki report do (ready ya failed).\n- `race`: Pehla delivery rider jo pahunche (ya cancel message bheje).\n- `any`: Pehla successful rider jo khana lekar pahunche!",
+      "howItWorksInternally": "Combinators input iterable ko parallel trigger karte hain. `Promise.all` aur `Promise.allSettled` results ko **original input order** mein preserve karte hain — completion order mein nahi!",
+      "syntax": "await Promise.all([p1, p2]);        // fail-fast\nawait Promise.allSettled([p1, p2]); // never rejects\nawait Promise.race([p1, timeout]);  // first settled\nawait Promise.any([m1, m2]);        // first fulfilled",
+      "basicExample": {
+        "title": "Flat Promise Chaining (No Nesting!)",
+        "description": "Notice karo har `.then()` value `return` karta hai jo agle `.then()` ko milti hai!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "Promise.resolve(10)\n  .then((n) => {\n    console.log('Step 1:', n);\n    return n * 2;\n  })\n  .then((n) => {\n    console.log('Step 2:', n);\n    return n + 5;\n  })\n  .then((final) => {\n    console.log('Final:', final);\n  })\n  .catch((err) => console.log('Caught:', err.message));",
+        "expectedOutput": "Step 1: 10\nStep 2: 20\nFinal: 25"
+      },
+      "realWorldExample": {
+        "title": "Compare all, allSettled, race & any Side-by-Side",
+        "description": "Ek failing Promise aur 2 passing Promises par chaaron combinators ka exact behavior dekho!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "const ok1 = Promise.resolve('Profile');\nconst fail = Promise.reject(new Error('Ads blocked'));\nconst ok2 = Promise.resolve('Orders');\n\nPromise.all([ok1, ok2]).then((r) => console.log('all OK:', r.join(', ')));\nPromise.all([ok1, fail]).catch((e) => console.log('all FAIL:', e.message));\n\nPromise.allSettled([ok1, fail]).then((res) => {\n  console.log('allSettled:', res.map((x) => x.status).join(', '));\n});\n\nPromise.any([fail, ok2]).then((winner) => console.log('any winner:', winner));\nPromise.race([ok1, ok2]).then((first) => console.log('race first:', first));",
+        "expectedOutput": "all OK: Profile, Orders\nall FAIL: Ads blocked\nallSettled: fulfilled, rejected\nany winner: Orders\nrace first: Profile"
+      },
+      "stepByStepExecution": [
+        "`Promise.all([ok1, ok2])` dono values input order mein `'Profile, Orders'` deta hai.",
+        "`Promise.all([ok1, fail])` turant `'Ads blocked'` se reject hota hai (fail-fast).",
+        "`Promise.allSettled` reject nahi hota — `'fulfilled, rejected'` report deta hai.",
+        "`Promise.any` rejection skip karke pehle fulfilled `'Orders'` return karta hai.",
+        "`Promise.race` pehle settled `'Profile'` return karta hai."
+      ],
+      "expectedOutput": "all OK: Profile, Orders\nall FAIL: Ads blocked\nallSettled: fulfilled, rejected\nany winner: Orders\nrace first: Profile",
+      "commonMistakes": [
+        {
+          "title": "`.then()` ke andar `return` bhool jana",
+          "explanation": "Agar value/Promise return na karo to agle `.then()` ko `undefined` milta hai!",
+          "wrongCode": ".then(res => { res.json(); })",
+          "fixedCode": ".then(res => res.json())"
+        },
+        {
+          "title": "Nested `.then()` inside `.then()` (Promise Hell!)",
+          "explanation": "Promise chaining ka point flattening hai — nested `.then()` mat likho, return karo!",
+          "wrongCode": "a().then(x => b(x).then(y => console.log(y)));",
+          "fixedCode": "a().then(x => b(x)).then(y => console.log(y));"
+        }
+      ],
+      "bestPractices": [
+        "Use `Promise.allSettled` for dashboards where partial failure should not break the whole page.",
+        "Use `Promise.all` only when every result is strictly required (all-or-nothing).",
+        "Remember `Promise.all` preserves input order regardless of which request finishes first."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "`Promise.all` aur `Promise.allSettled` mein main difference?",
+          "answer": "`all` ek bhi reject hone par turant fail (reject) ho jata hai. `allSettled` sabke settle hone ka wait karta hai aur har entry ka `{status, value/reason}` array deta hai.",
+          "difficulty": "Intermediate"
+        },
+        {
+          "question": "`Promise.race` vs `Promise.any` mein difference?",
+          "answer": "`race` pehle *settled* (fulfill YA reject) ko pick karta hai. `any` pehle *fulfilled* ko pick karta hai aur rejections tab tak ignore karta hai jab tak sab fail na hon.",
+          "difficulty": "Intermediate"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m12-pc-ex1",
+          "title": "Fix Missing Return in Chain",
+          "difficulty": "Beginner",
+          "prompt": "Chain fix karo taaki `'Score: 30'` print ho.",
+          "mode": "js",
+          "starterCode": "Promise.resolve(10)\n  .then((n) => { n * 3; })\n  .then((res) => console.log('Score:', res));\n",
+          "expectedOutput": "Score: 30",
+          "hint": "Pehle `.then` mein `return n * 3;` add karo.",
+          "solutionCode": "Promise.resolve(10)\n  .then((n) => { return n * 3; })\n  .then((res) => console.log('Score:', res));",
+          "solutionExplanation": "Returned value automatically agle `.then()` ko forward hoti hai.",
+          "points": 10
+        },
+        {
+          "id": "m12-pc-ex2",
+          "title": "Count Fulfilled With allSettled",
+          "difficulty": "Intermediate",
+          "prompt": "`Promise.allSettled([okA, failB, okC])` se kitne fulfill hue count karo:\n`OK count: 2`",
+          "mode": "js",
+          "starterCode": "const tasks = [Promise.resolve(1), Promise.reject(new Error('x')), Promise.resolve(2)];\n// Use Promise.allSettled\n",
+          "expectedOutput": "OK count: 2",
+          "hint": "`results.filter(r => r.status === 'fulfilled').length`",
+          "solutionCode": "const tasks = [Promise.resolve(1), Promise.reject(new Error('x')), Promise.resolve(2)];\nPromise.allSettled(tasks).then((results) => {\n  const ok = results.filter((r) => r.status === 'fulfilled').length;\n  console.log('OK count:', ok);\n});",
+          "solutionExplanation": "`allSettled` partial failures ko bina crash kiye report deta hai.",
+          "points": 20
+        }
+      ],
+      "miniChallenge": {
+        "title": "Fastest Mirror With Promise.any",
+        "description": "Ek failing CDN aur 2 valid CDNs mein se first fulfilled mirror print karo.",
+        "requirements": [
+          "Print `Mirror: CDN-B`"
+        ],
+        "mode": "js",
+        "starterCode": "const mirrors = [\n  Promise.reject(new Error('CDN-A down')),\n  Promise.resolve('CDN-B')\n];\n// Use Promise.any\n",
+        "expectedOutput": "Mirror: CDN-B",
+        "solutionCode": "const mirrors = [\n  Promise.reject(new Error('CDN-A down')),\n  Promise.resolve('CDN-B')\n];\nPromise.any(mirrors).then((m) => console.log('Mirror:', m));"
+      },
+      "whatCanYouBuildNow": "Parallel dashboard loaders, mirror fallbacks aur flat multi-step Promise pipelines.",
+      "nextLessonConnection": "Ab in Promises ko bilkul readable synchronous-style code banate hain **`async / await`** ke saath!",
+      "quizzes": [
+        {
+          "id": "m12-pc-q1",
+          "question": "5 dashboard API calls mein agar 1 fail ho to baaki 4 dikhane ke liye kaunsa combinator best hai?",
+          "options": [
+            "Promise.allSettled",
+            "Promise.all",
+            "Promise.race",
+            "Promise.reject"
+          ],
+          "correctIndex": 0,
+          "explanation": "`allSettled` kabhi short-circuit reject nahi hota — har promise ka status return karta hai."
+        },
+        {
+          "id": "m12-pc-q2",
+          "question": "Agar sabhi promises reject ho jayein to `Promise.any()` kis error ke saath reject hota hai?",
+          "options": [
+            "TypeError",
+            "AggregateError",
+            "SyntaxError",
+            "RangeError"
+          ],
+          "correctIndex": 1,
+          "explanation": "`Promise.any()` sab fail hone par `AggregateError` deta hai jisme saare errors `.errors` array mein hote hain."
+        },
+        {
+          "id": "m12-pc-q3",
+          "question": "`Promise.all([slow, fast])` resolve hone par array order kya hoga?",
+          "options": [
+            "[fast, slow]",
+            "Random",
+            "[slow, fast]",
+            "Sirf fast"
+          ],
+          "correctIndex": 2,
+          "explanation": "`Promise.all` completion order nahi, balki **input array order** preserve karta hai."
+        }
+      ]
+    },
+    {
+      "slug": "async-await-and-error-handling",
+      "moduleCode": "M12",
+      "moduleTitle": "Asynchronous JavaScript & HTTP",
+      "orderIndex": 3,
+      "title": "async/await and Error Handling",
+      "summary": "Promises par readable syntactic sugar: `async/await`, `try/catch/finally`, aur sequential vs parallel (`Promise.all`) performance trap!",
+      "durationMinutes": 13,
+      "difficulty": "Intermediate",
+      "runtimeBadge": "ECMAScript",
+      "executionMode": "js",
+      "prerequisites": [
+        "Promise Chaining and Combinators",
+        "try/catch & Custom Errors (M11)"
+      ],
+      "diagramId": "event-loop",
+      "learningObjectives": [
+        "Explain that every `async` function **always returns a Promise**.",
+        "Pause cleanly inside an `async` function with `await` without blocking the main thread.",
+        "Handle async errors using `try / catch / finally`.",
+        "Avoid accidental waterfalls by running independent `await` calls in parallel via `Promise.all`."
+      ],
+      "realWorldProblem": "10 `.then()` steps padhna aur `if/else` branching karna tricky ho jata hai. `async/await` wahi Promise power deta hai par bilkul clean top-to-bottom synchronous style mein!",
+      "whatIsIt": "**`async`** kisi function ko mark karta hai ki woh **hamesha ek Promise return karega**. **`await`** sirf us function (ya ES module top-level) ke andar Promise settle hone tak *function ko pause* karta hai — poora browser block nahi hota!",
+      "whyWeNeedIt": "Readable code, natural `try/catch` error handling, aur easy `if/else` / loops inside async workflows.",
+      "realWorldUse": "Form submission handlers, service methods, Angular/React data loaders, Node API controllers, aur multi-step checkout transactions.",
+      "dailyLifeAnalogy": "Aap coffee counter par `await` karke khade ho — barista **coffee machine (Promise)** chalu karke doosre customers (Event Loop / UI clicks) ko serve karta rehta hai! Coffee ban kar aate hi aap apna next step (sugar add karna) karte ho.",
+      "howItWorksInternally": "JS engine `async/await` ko **Promises + Microtasks** ke upar execute karta hai:\n- `await expr` ke baad wala code effectively `.then()` callback ban kar Microtask Queue mein jata hai.\n- `try/catch` *rejected* Promises ko seamlessly catch kar leta hai!",
+      "syntax": "async function loadDashboard() {\n  try {\n    const [user, stats] = await Promise.all([getUser(), getStats()]);\n    return { user, stats };\n  } catch (err) {\n    console.error('Load failed:', err.message);\n  } finally {\n    console.log('Done');\n  }\n}",
+      "basicExample": {
+        "title": "async/await with try/catch/finally",
+        "description": "Notice karo `async` function value ko automatically Promise mein wrap karta hai aur `catch` rejected error pakadta hai!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "const getUser = (id) => id > 0\n  ? Promise.resolve({ id, name: 'Ananya' })\n  : Promise.reject(new Error('Invalid user ID'));\n\nasync function showUser(id) {\n  try {\n    const user = await getUser(id);\n    console.log('Loaded:', user.name);\n  } catch (err) {\n    console.log('Caught:', err.message);\n  } finally {\n    console.log('Spinner hidden');\n  }\n}\n\nshowUser(1).then(() => showUser(0));",
+        "expectedOutput": "Loaded: Ananya\nSpinner hidden\nCaught: Invalid user ID\nSpinner hidden"
+      },
+      "realWorldExample": {
+        "title": "Avoid Waterfall: Parallel await with Promise.all()",
+        "description": "Independent tasks ko sequential `await` karne ke bajay `Promise.all` se ek saath run karo!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "const task = (name, ms) => new Promise((r) => setTimeout(() => r(name), ms));\n\nasync function loadFast() {\n  const [profile, cart] = await Promise.all([\n    task('Profile OK', 15),\n    task('Cart OK', 15)\n  ]);\n  console.log('Parallel:', profile, '|', cart);\n}\n\nloadFast();",
+        "expectedOutput": "Parallel: Profile OK | Cart OK"
+      },
+      "stepByStepExecution": [
+        "`Promise.all([...])` dono `task()` calls **simultaneously** start karta hai.",
+        "`await` tab tak `loadFast()` ko pause karta hai jab tak dono settle na hon (UI blocked nahi hota).",
+        "Array destructuring `[profile, cart]` exact input order mein values deta hai.",
+        "`'Parallel: Profile OK | Cart OK'` print hota hai."
+      ],
+      "expectedOutput": "Parallel: Profile OK | Cart OK",
+      "commonMistakes": [
+        {
+          "title": "`await` bhool jana (`Promise { <pending> }` milna)",
+          "explanation": "Agar `const data = getUser()` likho bina `await` ke, to `data` user object nahi balki Promise object hoga!",
+          "wrongCode": "const user = getUser(1); console.log(user.name);",
+          "fixedCode": "const user = await getUser(1); console.log(user.name);"
+        },
+        {
+          "title": "Independent calls ko ek-ek karke `await` karna (waterfall!)",
+          "explanation": "2 unrelated 1s calls sequentially = 2s; `Promise.all` se = 1s!",
+          "wrongCode": "const a = await getA();\nconst b = await getB();",
+          "fixedCode": "const [a, b] = await Promise.all([getA(), getB()]);"
+        }
+      ],
+      "bestPractices": [
+        "Use `await Promise.all([...])` whenever multiple async calls don't depend on each other.",
+        "Always wrap risky `await` operations in `try/catch/finally` (or handle at the caller boundary).",
+        "Don't use `array.forEach(async () => ...)` when you need order or completion — use `for...of` or `Promise.all(arr.map(...))`!"
+      ],
+      "interviewQuestions": [
+        {
+          "question": "`async function f() { return 42; }` kya return karta hai?",
+          "answer": "Number `42` nahi, balki ek **fulfilled `Promise` resolving to `42`**!",
+          "difficulty": "Beginner"
+        },
+        {
+          "question": "`forEach` ke saath `async/await` kyun avoid karna chahiye?",
+          "answer": "`forEach` returned Promises ka wait nahi karta aur saare callbacks fire-and-forget chala deta hai. Sequential ke liye `for...of`, parallel ke liye `Promise.all(arr.map(...))` use karo.",
+          "difficulty": "Intermediate"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m12-aw-ex1",
+          "title": "Await Promise Result",
+          "difficulty": "Beginner",
+          "prompt": "`run()` async function complete karo taaki `'Role: Admin'` print ho.",
+          "mode": "js",
+          "starterCode": "const getRole = () => Promise.resolve('Admin');\nasync function run() {\n  const role = getRole(); // missing await!\n  console.log('Role:', role);\n}\nrun();\n",
+          "expectedOutput": "Role: Admin",
+          "hint": "`const role = await getRole();`",
+          "solutionCode": "const getRole = () => Promise.resolve('Admin');\nasync function run() {\n  const role = await getRole();\n  console.log('Role:', role);\n}\nrun();",
+          "solutionExplanation": "`await` unwraps the resolved string `'Admin'` from the Promise.",
+          "points": 10
+        },
+        {
+          "id": "m12-aw-ex2",
+          "title": "Handle Rejection With try/catch",
+          "difficulty": "Intermediate",
+          "prompt": "`login()` rejection ko `try/catch` mein pakad kar `'Error: Bad password'` print karo.",
+          "mode": "js",
+          "starterCode": "const login = () => Promise.reject(new Error('Bad password'));\nasync function start() {\n  // wrap await in try/catch\n}\nstart();\n",
+          "expectedOutput": "Error: Bad password",
+          "hint": "`try { await login(); } catch (e) { console.log('Error:', e.message); }`",
+          "solutionCode": "const login = () => Promise.reject(new Error('Bad password'));\nasync function start() {\n  try {\n    await login();\n  } catch (e) {\n    console.log('Error:', e.message);\n  }\n}\nstart();",
+          "solutionExplanation": "`await` rejected Promise ko throw ki tarah treat karta hai jise `catch` pakad leta hai.",
+          "points": 15
+        }
+      ],
+      "miniChallenge": {
+        "title": "Parallel Totals Loader",
+        "description": "`Promise.all` + `await` se `price (400)` aur `tax (72)` parallel load karke `'Total: 472'` print karo.",
+        "requirements": [
+          "Use `async/await` + `Promise.all`",
+          "Print `Total: 472`"
+        ],
+        "mode": "js",
+        "starterCode": "const getPrice = () => Promise.resolve(400);\nconst getTax = () => Promise.resolve(72);\nasync function calc() {\n  // await both in parallel\n}\ncalc();\n",
+        "expectedOutput": "Total: 472",
+        "solutionCode": "const getPrice = () => Promise.resolve(400);\nconst getTax = () => Promise.resolve(72);\nasync function calc() {\n  const [price, tax] = await Promise.all([getPrice(), getTax()]);\n  console.log('Total:', price + tax);\n}\ncalc();"
+      },
+      "whatCanYouBuildNow": "Clean, readable async workflows, safe `try/catch` API wrappers aur fast parallel loaders.",
+      "nextLessonConnection": "Ab real HTTP world mein chalte hain: **Fetch API, HTTP Methods, `res.ok` & `AbortController`**!",
+      "quizzes": [
+        {
+          "id": "m12-aw-q1",
+          "question": "`async function test() { return 'hi'; }` kya return karta hai?",
+          "options": [
+            "'hi'",
+            "null",
+            "undefined",
+            "Promise<'hi'>"
+          ],
+          "correctIndex": 3,
+          "explanation": "Har `async` function return value ko ek resolved Promise mein wrap karta hai."
+        },
+        {
+          "id": "m12-aw-q2",
+          "question": "3 independent API calls ko fastest tareeke se kaise `await` karein?",
+          "options": [
+            "await Promise.all([a(), b(), c()])",
+            "3 alag sequential await lines",
+            "forEach async",
+            "setTimeout wrapper"
+          ],
+          "correctIndex": 0,
+          "explanation": "`Promise.all` teeno requests ek saath parallel bhejta hai."
+        },
+        {
+          "id": "m12-aw-q3",
+          "question": "`await` keyword poora browser freeze karta hai ya sirf current async function ko pause?",
+          "options": [
+            "Poora browser freeze karta hai",
+            "Sirf us async function ko pause karta hai (main thread free rehta hai)",
+            "CPU stop karta hai",
+            "Network band karta hai"
+          ],
+          "correctIndex": 1,
+          "explanation": "`await` non-blocking hai; UI clicks aur animations smoothly chalte rehte hain."
+        }
+      ]
+    },
+    {
+      "slug": "fetch-api-http-abort-controller",
+      "moduleCode": "M12",
+      "moduleTitle": "Asynchronous JavaScript & HTTP",
+      "orderIndex": 4,
+      "title": "Fetch API, HTTP Methods, AbortController and API Integration",
+      "summary": "ZIP FetchAPI.js (`${response}` bug fixed!) + `res.ok`, `POST` JSON, aur `AbortController` timeout/cancellation! *(Offline-safe simulated fetch inside sandbox)*",
+      "durationMinutes": 15,
+      "difficulty": "Intermediate",
+      "runtimeBadge": "Web API",
+      "executionMode": "js",
+      "prerequisites": [
+        "async/await and Error Handling",
+        "JSON basics"
+      ],
+      "diagramId": "fetch-lifecycle",
+      "learningObjectives": [
+        "Use `fetch()` with `GET`, `POST`, `PUT`, `DELETE`, headers, and `JSON.stringify(body)`.",
+        "Always check **`if (!res.ok)`** — because `fetch()` does **NOT** reject on HTTP `404`/`500`!",
+        "Cancel stale or slow requests cleanly with **`AbortController`** + `signal`.",
+        "Log exact status (`res.status`) instead of `[object Response]` (fixing ZIP `FetchAPI.js`)."
+      ],
+      "realWorldProblem": "Do classic production bugs: (1) `fetch('/bad-url')` HTTP 404 par `catch` mein **nahi jata**! (2) User type karte hue purani slow search request late aakar naye results ko overwrite kar deti hai (`AbortController` isse rokta hai).",
+      "whatIsIt": "**Fetch API** browser ka modern Promise-based HTTP client hai (`GET`, `POST`, `PATCH`, `DELETE`). **`AbortController`** ek cancellation controller hai jiska `signal` request ko timeout ya user action par beech mein abort kar deta hai.\n\n*Sandbox note:* Hamara offline-safe iframe external network block karta hai (security!), isliye neeche runnable examples real `Response`/`AbortController` behavior wala `mockFetch()` use karte hain — syntax bilkul production `fetch()` jaisa hi hai!",
+      "whyWeNeedIt": "Frontend apps backend REST APIs (jaise hamara C# ASP.NET Core API!) se communicate karne ke liye `fetch()` + `AbortController` use karti hain.",
+      "realWorldUse": "Login POST requests, CRUD admin panels, autocomplete search cancellation, file uploads, aur request timeout protection.",
+      "dailyLifeAnalogy": "`fetch()` = courier parcel bhejna; **`res.ok`** check = box kholkar dekhna ki sahi item mila ya `'404 Item Missing'` slip aayi! **`AbortController`** = dispatch se pehle **order cancel** kar dena.",
+      "howItWorksInternally": "1. `fetch()` **2 async steps** leta hai: pehle headers/status aate hi `Response` resolve hota hai, phir `await res.json()` body stream ko parse karta hai.\n2. `fetch()` sirf **network failure** ya **abort** par reject karta hai — HTTP `404`/`500` par `res.ok === false` hota hai!\n3. `controller.abort()` `signal.aborted = true` set karta hai aur pending Promise ko `AbortError` ke saath reject karta hai.",
+      "syntax": "const controller = new AbortController();\nconst timer = setTimeout(() => controller.abort(), 5000);\ntry {\n  const res = await fetch('/api/users', {\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json' },\n    body: JSON.stringify({ name: 'Riya' }),\n    signal: controller.signal\n  });\n  if (!res.ok) throw new Error(`HTTP ${res.status}`);\n  const data = await res.json();\n} finally {\n  clearTimeout(timer);\n}",
+      "basicExample": {
+        "title": "GET & POST with res.ok Guard (ZIP Bug Fixed!)",
+        "description": "Original ZIP `FetchAPI.js` mein ``${response}`` se `[object Response]` print hota tha — ab `res.status` + `if (!res.ok)` guard!",
+        "mode": "js",
+        "runtimeBadge": "Web API",
+        "code": "// Offline-safe mock mirroring real browser fetch() contract\nfunction mockFetch(url, options = {}) {\n  const method = options.method || 'GET';\n  if (url === '/api/missing') {\n    return Promise.resolve({ ok: false, status: 404, json: async () => ({ error: 'Not found' }) });\n  }\n  if (method === 'POST') {\n    const body = JSON.parse(options.body || '{}');\n    return Promise.resolve({ ok: true, status: 201, json: async () => ({ id: 99, ...body }) });\n  }\n  return Promise.resolve({ ok: true, status: 200, json: async () => ({ name: 'Aarav' }) });\n}\n\nasync function demo() {\n  const created = await mockFetch('/api/users', {\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json' },\n    body: JSON.stringify({ name: 'Riya' })\n  });\n  console.log('POST status:', created.status, 'ok:', created.ok);\n  console.log('Created:', (await created.json()).name);\n\n  const missing = await mockFetch('/api/missing');\n  if (!missing.ok) {\n    console.log(`HTTP Error caught cleanly: ${missing.status}`);\n  }\n}\ndemo();",
+        "expectedOutput": "POST status: 201 ok: true\nCreated: Riya\nHTTP Error caught cleanly: 404"
+      },
+      "realWorldExample": {
+        "title": "Cancel Slow Request with AbortController",
+        "description": "Native `AbortController` use karke slow request ko timeout par clean `AbortError` se cancel karo!",
+        "mode": "js",
+        "runtimeBadge": "Web API",
+        "code": "function slowMockFetch(signal) {\n  return new Promise((resolve, reject) => {\n    const t = setTimeout(() => resolve({ ok: true, status: 200 }), 100);\n    signal?.addEventListener('abort', () => {\n      clearTimeout(t);\n      const err = new Error('Request aborted');\n      err.name = 'AbortError';\n      reject(err);\n    });\n  });\n}\n\nasync function runWithTimeout() {\n  const controller = new AbortController();\n  const timer = setTimeout(() => controller.abort(), 15);\n  try {\n    await slowMockFetch(controller.signal);\n    console.log('Completed');\n  } catch (err) {\n    console.log(err.name === 'AbortError' ? 'Cancelled safely: timeout' : err.message);\n  } finally {\n    clearTimeout(timer);\n  }\n}\nrunWithTimeout();",
+        "expectedOutput": "Cancelled safely: timeout"
+      },
+      "stepByStepExecution": [
+        "`new AbortController()` ek cancellation controller + `signal` banata hai.",
+        "`setTimeout(() => controller.abort(), 15)` 15ms timeout set karta hai.",
+        "Slow request (100ms) complete hone se pehle `abort` event fire hota hai.",
+        "`catch` mein `err.name === 'AbortError'` cleanly handle hota hai, aur `finally` timer clear karta hai!"
+      ],
+      "expectedOutput": "Cancelled safely: timeout",
+      "commonMistakes": [
+        {
+          "title": "`if (!res.ok)` check bhool jana (404/500 silent bug!)",
+          "explanation": "`fetch()` sirf network failure par reject hota hai, HTTP 404 ya 500 par resolve hota hai!",
+          "wrongCode": "const res = await fetch('/api/404');\nconst data = await res.json();",
+          "fixedCode": "if (!res.ok) throw new Error(`HTTP ${res.status}`);\nconst data = await res.json();"
+        },
+        {
+          "title": "``console.log(`Error: ${response}`)`` (from ZIP `FetchAPI.js`!)",
+          "explanation": "Response object string mein `[object Response]` print karta hai — `res.status` use karo.",
+          "wrongCode": "console.log(`HTTP ${res}`);",
+          "fixedCode": "console.log(`HTTP ${res.status}`);"
+        }
+      ],
+      "bestPractices": [
+        "Always check `if (!res.ok) throw new Error('HTTP ' + res.status)` before `res.json()`.",
+        "Set `Content-Type: application/json` header when sending `JSON.stringify(payload)`.",
+        "Attach `AbortController` `signal` (and clear timeout in `finally`) on searches and slow APIs."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "Kya `fetch()` HTTP 404 response par reject hota hai?",
+          "answer": "**Nahi!** `fetch()` sirf network errors ya abort par reject hota hai. 404/500 par Promise resolve hota hai `res.ok === false` ke saath.",
+          "difficulty": "Intermediate"
+        },
+        {
+          "question": "`AbortController` ka primary use kya hai?",
+          "answer": "Stale/outdated API calls cancel karna (jaise fast search typing), component unmount par requests stop karna, aur request timeouts implement karna.",
+          "difficulty": "Intermediate"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m12-ft-ex1",
+          "title": "Check res.ok Status Guard",
+          "difficulty": "Beginner",
+          "prompt": "`handleResponse(res)` likho: agar `!res.ok` ho to `'Failed: 500'` throw karo, warna `'OK: 200'` return karo.",
+          "mode": "js",
+          "starterCode": "function handleResponse(res) {\n  // check res.ok\n}\ntry {\n  console.log(handleResponse({ ok: true, status: 200 }));\n  handleResponse({ ok: false, status: 500 });\n} catch (e) {\n  console.log(e.message);\n}\n",
+          "expectedOutput": "OK: 200\nFailed: 500",
+          "hint": "`if (!res.ok) throw new Error('Failed: ' + res.status); return 'OK: ' + res.status;`",
+          "solutionCode": "function handleResponse(res) {\n  if (!res.ok) throw new Error('Failed: ' + res.status);\n  return 'OK: ' + res.status;\n}\ntry {\n  console.log(handleResponse({ ok: true, status: 200 }));\n  handleResponse({ ok: false, status: 500 });\n} catch (e) {\n  console.log(e.message);\n}",
+          "solutionExplanation": "Status guard 4xx/5xx HTTP errors ko clean exceptions mein convert karta hai.",
+          "points": 15
+        },
+        {
+          "id": "m12-ft-ex2",
+          "title": "Check AbortController Signal",
+          "difficulty": "Beginner",
+          "prompt": "`AbortController` create karo, `abort()` call karo, aur print karo:\n`Aborted: true`",
+          "mode": "js",
+          "starterCode": "const c = new AbortController();\n// abort and log signal.aborted\n",
+          "expectedOutput": "Aborted: true",
+          "hint": "`c.abort(); console.log('Aborted:', c.signal.aborted);`",
+          "solutionCode": "const c = new AbortController();\nc.abort();\nconsole.log('Aborted:', c.signal.aborted);",
+          "solutionExplanation": "`controller.abort()` `signal.aborted` ko `true` flip karta hai.",
+          "points": 10
+        }
+      ],
+      "miniChallenge": {
+        "title": "Build POST Request Config",
+        "description": "`createPostOptions(payload)` likho jo `method`, JSON header, aur stringified `body` return kare.",
+        "requirements": [
+          "Print `POST | application/json | {\"title\":\"JS\"}`"
+        ],
+        "mode": "js",
+        "starterCode": "function createPostOptions(payload) {\n  // return { method, headers, body }\n}\nconst opt = createPostOptions({ title: 'JS' });\nconsole.log(`${opt.method} | ${opt.headers['Content-Type']} | ${opt.body}`);\n",
+        "expectedOutput": "POST | application/json | {\"title\":\"JS\"}",
+        "solutionCode": "function createPostOptions(payload) {\n  return {\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json' },\n    body: JSON.stringify(payload)\n  };\n}\nconst opt = createPostOptions({ title: 'JS' });\nconsole.log(`${opt.method} | ${opt.headers['Content-Type']} | ${opt.body}`);"
+      },
+      "whatCanYouBuildNow": "Production-ready REST API clients with `res.ok` guards, JSON POST/PUT helpers, aur `AbortController` timeouts.",
+      "nextLessonConnection": "Data fetch ho gaya — ab M13 mein usse **Browser Storage, Clipboard/Geolocation, URL APIs & Observers** se connect karte hain!",
+      "quizzes": [
+        {
+          "id": "m12-ft-q1",
+          "question": "`fetch()` mein HTTP `404` status milne par kya check karna zaroori hai?",
+          "options": [
+            "res.error",
+            "res.isNull",
+            "if (!res.ok)",
+            "res.failed"
+          ],
+          "correctIndex": 2,
+          "explanation": "`res.ok` sirf 200–299 status par `true` hota hai; 404/500 par `false` hota hai."
+        },
+        {
+          "id": "m12-ft-q2",
+          "question": "JSON `POST` request mein kaunsa header bhejna chahiye?",
+          "options": [
+            "Content-Type: text/html",
+            "Cache-Control: json",
+            "Accept: xml",
+            "Content-Type: application/json"
+          ],
+          "correctIndex": 3,
+          "explanation": "`Content-Type: application/json` server ko batata hai ki body JSON format mein hai."
+        },
+        {
+          "id": "m12-ft-q3",
+          "question": "Pending `fetch()` request ko cancel karne ke liye `AbortController` ki kaunsi property pass hoti hai?",
+          "options": [
+            "controller.signal",
+            "controller.stop",
+            "controller.cancel",
+            "controller.token"
+          ],
+          "correctIndex": 0,
+          "explanation": "`fetch(url, { signal: controller.signal })` pass karke `controller.abort()` se cancel karte hain."
+        }
+      ]
+    }
+  ]
+}

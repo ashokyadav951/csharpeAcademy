@@ -1,0 +1,123 @@
+<div class="jsa-shell jsa-shell-bg">
+  <div class="container-xl py-4">
+    <div class="jsa-card p-4 mb-3 d-flex flex-wrap justify-content-between align-items-end gap-3">
+      <div>
+        <div class="tiny fw-bold text-uppercase text-jsa-primary mb-1">Concept Checks</div>
+        <h1 class="h2 fw-bold mb-1">Interactive Quizzes</h1>
+        <p class="small text-jsa-muted mb-2">Har topic ke concepts test karo instant Hinglish explanations ke saath.</p>
+        <div class="d-flex align-items-center gap-2">
+          <div class="jsa-progress" style="width: 200px;">
+            <div class="jsa-progress-fill" [style.width.%]="progress.avgQuizScore()"></div>
+          </div>
+          <span class="tiny fw-bold text-jsa-muted tabular-nums">Avg Score: {{ progress.avgQuizScore() }}%</span>
+        </div>
+      </div>
+      <span class="badge rounded-pill avg-pill tabular-nums">
+        <i class="bi bi-patch-check me-1"></i>{{ curriculum.totalPublishedQuizzes() }} Questions Live
+      </span>
+    </div>
+
+    @if (loading()) {
+      <div class="jsa-card p-5 text-center text-jsa-muted">Loading quizzes...</div>
+    } @else {
+      <!-- Aligned Single-Arrow Filter Bar -->
+      <div class="jsa-filter-bar row g-2 align-items-center mb-3 mx-0">
+        <div class="col-12 col-md-4 px-1">
+          <select class="form-select form-select-sm jsa-select" aria-label="Filter quizzes by module" [ngModel]="selectedModule()" (ngModelChange)="selectedModule.set($event)">
+            <option value="ALL">All Published Modules</option>
+            @for (code of moduleCodes(); track code) {
+              <option [value]="code">Module {{ code }}</option>
+            }
+          </select>
+        </div>
+        <div class="col-12 col-md-8 px-1">
+          <input type="search" class="form-control form-control-sm jsa-input" placeholder="Search quiz topics..." [ngModel]="searchQuery()" (ngModelChange)="searchQuery.set($event)" />
+        </div>
+      </div>
+
+      <div class="d-lg-none mb-3">
+        <select class="form-select form-select-sm jsa-select" aria-label="Select quiz" [ngModel]="activeLesson()?.slug ?? ''" (ngModelChange)="onMobileSelect($event)">
+          @for (l of filtered(); track l.slug) {
+            <option [value]="l.slug">{{ l.moduleCode }}.{{ l.orderIndex }} — {{ l.title }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="row g-3 align-items-start">
+        <div class="col-lg-4 d-none d-lg-block">
+          <div class="jsa-card p-2 jsa-list-pane">
+            @for (l of filtered(); track l.slug) {
+              <button type="button" class="jsa-list-item" [class.active]="activeLesson()?.slug === l.slug" (click)="selectLesson(l)">
+                <div class="d-flex justify-content-between align-items-start gap-2">
+                  <span class="small fw-bold">{{ l.moduleCode }}.{{ l.orderIndex }} {{ l.title }}</span>
+                  @if (progress.getQuizAttempt(l.slug); as attempt) {
+                    <span class="badge rounded-pill score-mini flex-shrink-0 tabular-nums">{{ attempt.percentage }}%</span>
+                  }
+                </div>
+                <div class="tiny text-jsa-muted mt-1">{{ l.quizzes.length }} Questions</div>
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="col-12 col-lg-8">
+          @if (activeLesson(); as l) {
+            <div class="jsa-card p-4">
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 pb-3 border-bottom border-jsa">
+                <div>
+                  <div class="tiny text-jsa-primary fw-bold text-uppercase">{{ l.moduleCode }} • {{ l.moduleTitle }}</div>
+                  <h2 class="h5 fw-bold mb-0">{{ l.title }}</h2>
+                </div>
+                <a [routerLink]="['/learn/javascript/tutorials', l.slug]" class="btn btn-sm jsa-btn-soft">Review Lesson <i class="bi bi-arrow-up-right ms-1"></i></a>
+              </div>
+
+              @if (scoreSummary(); as s) {
+                <div class="status-banner mb-4 fw-semibold" [class.ok]="s.pct >= 66" [class.warn]="s.pct < 66">
+                  <i class="bi me-1" [class.bi-trophy-fill]="s.pct >= 66" [class.bi-arrow-repeat]="s.pct < 66"></i>
+                  Result: {{ s.score }} / {{ s.total }} correct ({{ s.pct }}%)
+                </div>
+              }
+
+              @for (q of l.quizzes; track q.id; let qi = $index) {
+                <div class="mb-4 pb-3 border-bottom border-jsa">
+                  <div class="fw-semibold mb-2">{{ qi + 1 }}. {{ q.question }}</div>
+                  <div class="d-grid gap-2">
+                    @for (opt of q.options; track $index; let oi = $index) {
+                      <button
+                        type="button"
+                        class="opt-btn text-start"
+                        [class.selected]="!submitted() && answers()[q.id] === oi"
+                        [class.correct]="submitted() && oi === q.correctIndex"
+                        [class.wrong]="submitted() && answers()[q.id] === oi && oi !== q.correctIndex"
+                        (click)="pickOption(q.id, oi)"
+                      >
+                        <span class="opt-key">{{ ['A', 'B', 'C', 'D'][oi] }}</span>
+                        <span class="flex-grow-1">{{ opt }}</span>
+                        @if (submitted() && oi === q.correctIndex) {
+                          <i class="bi bi-check-circle-fill flex-shrink-0" style="color: var(--jsa-teal);"></i>
+                        } @else if (submitted() && answers()[q.id] === oi && oi !== q.correctIndex) {
+                          <i class="bi bi-x-circle-fill flex-shrink-0" style="color: var(--jsa-danger);"></i>
+                        }
+                      </button>
+                    }
+                  </div>
+                  @if (submitted()) {
+                    <div class="small mt-2 p-2 px-3 rounded-2 exp-box"><strong>Hinglish Explanation:</strong> {{ q.explanation }}</div>
+                  }
+                </div>
+              }
+
+              @if (!submitted()) {
+                <button type="button" class="btn jsa-btn-primary px-4" (click)="submit()">Submit Quiz</button>
+              } @else {
+                <button type="button" class="btn jsa-btn-soft px-4" (click)="retake()">Retake Quiz</button>
+              }
+            </div>
+          } @else {
+            <div class="jsa-card p-5 text-center text-jsa-muted">No quizzes found.</div>
+          }
+        </div>
+      </div>
+    }
+  </div>
+</div>

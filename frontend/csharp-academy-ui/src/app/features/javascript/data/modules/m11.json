@@ -1,0 +1,663 @@
+{
+  "moduleCode": "M11",
+  "slug": "timers-callbacks-errors",
+  "title": "Timers, Callbacks & Error Handling",
+  "track": "intermediate",
+  "confidenceMilestone": {
+    "title": "Timers, Callbacks & Defensive Error Handling Mastered",
+    "understands": [
+      "Non-blocking scheduling with `setTimeout`, `setInterval`, and preventing timer leaks using `clearTimeout` / `clearInterval`",
+      "How callback functions power delayed, reusable, and event-driven execution flows",
+      "Why deeply nested callbacks become Callback Hell and how Node-style error-first callbacks `(err, data)` standardize errors",
+      "Structured error recovery with `try / catch / finally`, `throw`, and domain-specific custom `Error` subclasses"
+    ],
+    "canBuild": "Countdown timers, OTP resend cooldowns, safe callback pipelines, and resilient custom error handlers.",
+    "reusedConcepts": [
+      "Functions & Closures (M05, M08)",
+      "Objects & Prototypes (M07, M09)",
+      "Control Flow (M03)"
+    ],
+    "nextChallenge": "Turn nested callbacks into clean Promises, `async/await` & Fetch API flows in M12!"
+  },
+  "lessons": [
+    {
+      "slug": "settimeout-and-setinterval",
+      "moduleCode": "M11",
+      "moduleTitle": "Timers, Callbacks & Error Handling",
+      "orderIndex": 1,
+      "title": "setTimeout and setInterval",
+      "summary": "ZIP Timer.js: Non-blocking delayed & repeating tasks schedule karna — aur memory leaks rokne ke liye `clearTimeout`/`clearInterval` cleanup!",
+      "durationMinutes": 12,
+      "difficulty": "Intermediate",
+      "runtimeBadge": "Web API",
+      "executionMode": "js",
+      "prerequisites": [
+        "Functions & Arrow Functions (M05)",
+        "Closures (M08)"
+      ],
+      "diagramId": "timer-flow",
+      "learningObjectives": [
+        "Schedule one-time delayed execution with `setTimeout` and repeating tasks with `setInterval`.",
+        "Explain why `setTimeout(fn, 0)` still runs **after** synchronous code.",
+        "Cancel active timers cleanly using `clearTimeout` and `clearInterval`.",
+        "Pass arguments cleanly without accidentally invoking the callback immediately."
+      ],
+      "realWorldProblem": "Agar toast notification 3 second baad hide karni ho ya OTP resend countdown chalana ho, to JavaScript main thread ko freeze nahi kar sakte (warna poora UI hang ho jayega!). Timers ye kaam background Web API ko de dete hain.",
+      "whatIsIt": "**`setTimeout(fn, delay)`** ek callback ko minimum `delay` ms baad **ek baar** chalata hai.\n\n**`setInterval(fn, delay)`** us callback ko har `delay` ms ke baad **baar-baar** chalata hai jab tak aap `clearInterval(id)` call na karo.",
+      "whyWeNeedIt": "Auto-save drafts, toast auto-dismiss, polling dashboards, debounce search, aur countdown clocks sabhi timers se bante hain.",
+      "realWorldUse": "OTP 'Resend in 30s' button, session timeout warning modal, digital clock, slideshow autoplay, aur splash banners.",
+      "dailyLifeAnalogy": "`setTimeout` = **kitchen microwave timer** (5 min baad 1 baar beep). `setInterval` = **har ghante paani peene ka alarm** (band na karo to bajta hi rahega!).",
+      "howItWorksInternally": "`setTimeout`/`setInterval` **ECMAScript language ka part nahi, balki Web API / Node runtime timer API** hain.\n1. Call Stack timer register karke turant aage badh jata hai (non-blocking).\n2. Delay poora hone par callback **Task (Macrotask) Queue** mein jata hai.\n3. Jab Call Stack **poori tarah khali** hota hai, Event Loop us callback ko execute karta hai — isliye `delay` *minimum* wait time hai, exact guarantee nahi!",
+      "syntax": "const timeoutId = setTimeout((name) => console.log('Hi', name), 200, 'Riya');\nclearTimeout(timeoutId); // cancel if needed\n\nconst intervalId = setInterval(() => { /* repeat */ }, 1000);\nclearInterval(intervalId); // ALWAYS clear when done!",
+      "basicExample": {
+        "title": "Non-Blocking setTimeout & Zero-Delay Order",
+        "description": "Dekho `setTimeout(..., 0)` bhi saara synchronous code khatam hone ke **baad** chalta hai!",
+        "mode": "js",
+        "runtimeBadge": "Web API",
+        "code": "console.log('1. Sync start');\n\nsetTimeout(() => {\n  console.log('4. Timer 30ms done');\n}, 30);\n\nsetTimeout(() => {\n  console.log('3. Timer 0ms done');\n}, 0);\n\nconsole.log('2. Sync end');",
+        "expectedOutput": "1. Sync start\n2. Sync end\n3. Timer 0ms done\n4. Timer 30ms done"
+      },
+      "realWorldExample": {
+        "title": "Countdown Timer with Proper clearInterval()",
+        "description": "Countdown 3 → 2 → 1 → Done! Notice karo 0 par `clearInterval(id)` call karna mandatory hai warna leak hoga.",
+        "mode": "js",
+        "runtimeBadge": "Web API",
+        "code": "let left = 3;\nconsole.log('Countdown start:', left);\n\nconst id = setInterval(() => {\n  left--;\n  if (left > 0) {\n    console.log('Tick:', left);\n  } else {\n    clearInterval(id);\n    console.log('Countdown done!');\n  }\n}, 20);",
+        "expectedOutput": "Countdown start: 3\nTick: 2\nTick: 1\nCountdown done!"
+      },
+      "stepByStepExecution": [
+        "`console.log('Countdown start:', 3)` immediately Call Stack par chalta hai.",
+        "`setInterval` runtime timer ko register karke numeric/handle `id` return karta hai.",
+        "Har 20ms baad callback Task Queue se run hota hai: `Tick: 2`, phir `Tick: 1`.",
+        "`left === 0` par `clearInterval(id)` timer stop kar deta hai aur `'Countdown done!'` log hota hai."
+      ],
+      "expectedOutput": "Countdown start: 3\nTick: 2\nTick: 1\nCountdown done!",
+      "commonMistakes": [
+        {
+          "title": "Function reference ke bajay turant call (`fn()`) pass kar dena",
+          "explanation": "`setTimeout(greet(), 1000)` turant run ho jayega aur uska return value (`undefined`) timeout ko milega!",
+          "wrongCode": "setTimeout(showToast(), 1000);",
+          "fixedCode": "setTimeout(showToast, 1000); // OR () => showToast()"
+        },
+        {
+          "title": "`clearInterval()` bhool jana (memory & CPU leak)",
+          "explanation": "Component close hone ke baad bhi un-cleared interval background mein forever chalta rehta hai.",
+          "wrongCode": "setInterval(fetchStatus, 2000);",
+          "fixedCode": "const id = setInterval(fetchStatus, 2000);\n// On cleanup: clearInterval(id);"
+        }
+      ],
+      "bestPractices": [
+        "Always store timer IDs and clear them on unmount/cancel/completion.",
+        "Never pass a string to `setTimeout('code()', 100)` (acts like `eval`, security risk!).",
+        "For heavy repeating async tasks, prefer recursive `setTimeout` after task completion so calls never overlap."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "`setTimeout(fn, 0)` immediately kyun nahi chalta?",
+          "answer": "Callback ko pehle Task Queue mein daala jata hai. Event Loop tabhi usse Call Stack par bhejta hai jab poora current synchronous script khatam ho chuka ho.",
+          "difficulty": "Intermediate"
+        },
+        {
+          "question": "`setTimeout` ka delay exact guarantee hota hai ya minimum?",
+          "answer": "**Minimum** delay! Agar main thread busy hai to callback delay se late chal sakta hai.",
+          "difficulty": "Intermediate"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m11-tm-ex1",
+          "title": "Predict Sync + Timer Order",
+          "difficulty": "Beginner",
+          "prompt": "`A`, `setTimeout(() => B, 0)`, `C` ka actual execution order log karo:\n`A -> C -> B`",
+          "mode": "js",
+          "starterCode": "// Print exact order\n",
+          "expectedOutput": "A -> C -> B",
+          "hint": "Sync code (`A`, `C`) hamesha `setTimeout(0)` (`B`) se pehle chalta hai.",
+          "solutionCode": "console.log('A -> C -> B');",
+          "solutionExplanation": "Timer callbacks Call Stack empty hone ke baad hi Event Loop se execute hote hain.",
+          "points": 10
+        },
+        {
+          "id": "m11-tm-ex2",
+          "title": "Cancel Pending Timeout",
+          "difficulty": "Intermediate",
+          "prompt": "Ek timeout schedule karo jo `'Boom'` print karta, par turant `clearTimeout()` se cancel karo aur `'Cancelled safely'` log karo.",
+          "mode": "js",
+          "starterCode": "const id = setTimeout(() => console.log('Boom'), 50);\n// Cancel timeout and log Cancelled safely\n",
+          "expectedOutput": "Cancelled safely",
+          "hint": "`clearTimeout(id);` call karo.",
+          "solutionCode": "const id = setTimeout(() => console.log('Boom'), 50);\nclearTimeout(id);\nconsole.log('Cancelled safely');",
+          "solutionExplanation": "`clearTimeout(id)` timer callback ko Task Queue mein jaane se pehle hi remove kar deta hai.",
+          "points": 15
+        }
+      ],
+      "miniChallenge": {
+        "title": "3-Step Repeater with Stop",
+        "description": "`setInterval` se `'Ping 1'`, `'Ping 2'`, `'Ping 3'` print karke khud ko stop karo.",
+        "requirements": [
+          "Use `setInterval` & `clearInterval`",
+          "Stop after 3 pings"
+        ],
+        "mode": "js",
+        "starterCode": "let count = 0;\n// Start interval and stop at 3\n",
+        "expectedOutput": "Ping 1\nPing 2\nPing 3",
+        "solutionCode": "let count = 0;\nconst id = setInterval(() => {\n  count++;\n  console.log('Ping', count);\n  if (count === 3) clearInterval(id);\n}, 15);"
+      },
+      "whatCanYouBuildNow": "Auto-dismiss toasts, OTP countdown buttons, digital clocks aur safe polling loops.",
+      "nextLessonConnection": "Timers ke andar jo function pass kiya woh tha ek **Callback** — agle lesson mein callbacks ko deeply master karte hain!",
+      "quizzes": [
+        {
+          "id": "m11-tm-q1",
+          "question": "`setTimeout(fn, 0)` kab run hota hai?",
+          "options": [
+            "Turant sync line se pehle",
+            "Current sync Call Stack khali hone ke baad",
+            "Never runs",
+            "Always after 1 second"
+          ],
+          "correctIndex": 1,
+          "explanation": "Zero delay bhi Task Queue ke through Event Loop ke agle turn par run hota hai."
+        },
+        {
+          "id": "m11-tm-q2",
+          "question": "Running `setInterval` ko stop karne ka sahi function kaunsa hai?",
+          "options": [
+            "stopInterval(id)",
+            "cancelTimer(id)",
+            "clearInterval(id)",
+            "delete id"
+          ],
+          "correctIndex": 2,
+          "explanation": "`setInterval()` ke return kiye ID ko `clearInterval(id)` mein pass karne se interval band hota hai."
+        },
+        {
+          "id": "m11-tm-q3",
+          "question": "`setTimeout(greet(), 500)` mein kya bug hai?",
+          "options": [
+            "Delay kam hai",
+            "Koi bug nahi",
+            "SyntaxError aata hai",
+            "`greet()` turant execute ho jata hai delay se pehle"
+          ],
+          "correctIndex": 3,
+          "explanation": "Function reference `greet` (ya arrow `() => greet()`) pass karna chahiye, invoked result nahi."
+        }
+      ]
+    },
+    {
+      "slug": "callback-functions-and-flow",
+      "moduleCode": "M11",
+      "moduleTitle": "Timers, Callbacks & Error Handling",
+      "orderIndex": 2,
+      "title": "Callback Functions and Callback Flow",
+      "summary": "ZIP CallBack.js: Synchronous vs Asynchronous callbacks, reusable action injection, aur callbacks kab/kaise invoke hote hain.",
+      "durationMinutes": 11,
+      "difficulty": "Intermediate",
+      "runtimeBadge": "ECMAScript",
+      "executionMode": "js",
+      "prerequisites": [
+        "Higher-Order Functions (M08)",
+        "setTimeout and setInterval"
+      ],
+      "learningObjectives": [
+        "Explain what a callback function is and how HOFs invoke it.",
+        "Distinguish **synchronous callbacks** (`map`, `filter`, `sort`) from **asynchronous callbacks** (`setTimeout`, DOM events).",
+        "Trace execution order accurately when callbacks execute later.",
+        "Guard optional callbacks safely (`if (typeof cb === 'function')`)."
+      ],
+      "realWorldProblem": "Ek `processOrder(amount, onSuccess)` utility banao jo payment ke baad kabhi email bheje, kabhi SMS, kabhi receipt print kare — bina function ke andar 10 `if/else` likhe!",
+      "whatIsIt": "Jab aap ek function (`callback`) ko doosre function ke **argument** ki tarah pass karte ho taaki woh baad mein call kiya ja sake, usse **Callback Function** kehte hain.",
+      "whyWeNeedIt": "Callbacks logic ko decoupled aur reusable banate hain — ek outer flow fixed rehta hai, aur custom step caller decide karta hai.",
+      "realWorldUse": "Array methods (`items.filter(cb)`), DOM event listeners (`btn.addEventListener('click', cb)`), timers, aur custom middleware hooks.",
+      "dailyLifeAnalogy": "Restaurant mein table wait karte waqt apna phone number de dena: *'Table ready hote hi mujhe **call back** kar dena!'* — aap counter par khade rehkar block nahi hote.",
+      "howItWorksInternally": "JavaScript mein functions **first-class values** hain (number/object ki tarah pass kiye ja sakte hain).\n- **Sync callback:** Outer function apna return karne se **pehle** callback chala deta hai (`[1,2].map(cb)`).\n- **Async callback:** Outer function callback ko Web API/queue ko hand over karke return kar jata hai; callback future turn mein chalta hai.",
+      "syntax": "function calculate(a, b, operation) {\n  return operation(a, b);\n}\nconst sum = calculate(10, 5, (x, y) => x + y);",
+      "basicExample": {
+        "title": "Reusable Sync Callback (From ZIP CallBack.js!)",
+        "description": "Same `processPayment` function alag-alag notification callbacks ke saath reuse hota hai!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "function processPayment(amount, onComplete) {\n  console.log('Charging Rs.' + amount);\n  if (typeof onComplete === 'function') {\n    onComplete({ amount, status: 'PAID' });\n  }\n}\n\nprocessPayment(500, (receipt) => {\n  console.log('SMS sent for', receipt.status, 'Rs.' + receipt.amount);\n});\n\nprocessPayment(1200, (receipt) => {\n  console.log('Invoice PDF generated:', receipt.amount);\n});",
+        "expectedOutput": "Charging Rs.500\nSMS sent for PAID Rs.500\nCharging Rs.1200\nInvoice PDF generated: 1200"
+      },
+      "realWorldExample": {
+        "title": "Sync vs Async Callback Execution Flow",
+        "description": "Dekho `forEach` ka callback **immediately** chalta hai, jabki `setTimeout` callback baad mein!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "console.log('Start');\n\n[1, 2].forEach((n) => console.log('Sync cb:', n));\n\nsetTimeout(() => console.log('Async cb: timer finished'), 10);\n\nconsole.log('End');",
+        "expectedOutput": "Start\nSync cb: 1\nSync cb: 2\nEnd\nAsync cb: timer finished"
+      },
+      "stepByStepExecution": [
+        "`'Start'` print hota hai.",
+        "`forEach` callback **synchronously** dono items ke liye run karta hai (`1`, `2`).",
+        "`setTimeout` async callback ko schedule karke immediately return karta hai.",
+        "`'End'` print hone ke baad Event Loop async callback execute karta hai."
+      ],
+      "expectedOutput": "Start\nSync cb: 1\nSync cb: 2\nEnd\nAsync cb: timer finished",
+      "commonMistakes": [
+        {
+          "title": "Callback na milne par crash (`TypeError: cb is not a function`)",
+          "explanation": "Optional callback invoke karne se pehle type check ya optional call `cb?.()` karo.",
+          "wrongCode": "function run(cb) { cb(); }",
+          "fixedCode": "function run(cb) { cb?.(); }"
+        },
+        {
+          "title": "Ye maan lena ki har callback async hota hai",
+          "explanation": "`map`, `filter`, `reduce`, `forEach` aur `sort` ke callbacks **100% synchronous** hote hain!",
+          "wrongCode": "// Thinking map runs in background",
+          "fixedCode": "// Array callbacks block & return immediately; timers/events are async."
+        }
+      ],
+      "bestPractices": [
+        "Keep callback functions short and named (`handleSave`, `onUserLoaded`) for readable stack traces.",
+        "Never assume a callback is async — check documentation/implementation.",
+        "Use `cb?.(data)` when the callback argument is optional."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "Synchronous aur Asynchronous callback mein difference kya hai?",
+          "answer": "Sync callback outer function ke execution ke dauran hi immediately chalta hai (`arr.map`). Async callback kisi external event/timer/I/O ke complete hone ke baad Queue se chalta hai.",
+          "difficulty": "Beginner"
+        },
+        {
+          "question": "Inversion of Control (IoC) callbacks mein kya risk laata hai?",
+          "answer": "Jab aap apna callback kisi 3rd-party function ko dete ho, to aap uske call count (0, 1, ya 2 baar) aur timing par control kho dete ho — Promises isi risk ko solve karte hain.",
+          "difficulty": "Advanced"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m11-cb-ex1",
+          "title": "Custom Formatter Callback",
+          "difficulty": "Beginner",
+          "prompt": "`formatUser(name, formatter)` likho jo formatter ka result return kare aur `'MOHIT'` print kare.",
+          "mode": "js",
+          "starterCode": "function formatUser(name, formatter) {\n  // call formatter\n}\nconsole.log(formatUser('mohit', (s) => s.toUpperCase()));\n",
+          "expectedOutput": "MOHIT",
+          "hint": "`return formatter(name);`",
+          "solutionCode": "function formatUser(name, formatter) {\n  return formatter(name);\n}\nconsole.log(formatUser('mohit', (s) => s.toUpperCase()));",
+          "solutionExplanation": "`formatUser` generic hai; exact transformation caller ka passed callback decide karta hai.",
+          "points": 15
+        },
+        {
+          "id": "m11-cb-ex2",
+          "title": "Safe Optional Callback",
+          "difficulty": "Beginner",
+          "prompt": "`save(item, cb)` bina error ke chale jab `cb` pass na kiya jaye aur print kare:\n`Saved: Notes`",
+          "mode": "js",
+          "starterCode": "function save(item, cb) {\n  console.log('Saved:', item);\n  cb(); // crashes when omitted!\n}\nsave('Notes');\n",
+          "expectedOutput": "Saved: Notes",
+          "hint": "`cb?.();` ya `if (typeof cb === 'function') cb();` use karo.",
+          "solutionCode": "function save(item, cb) {\n  console.log('Saved:', item);\n  cb?.();\n}\nsave('Notes');",
+          "solutionExplanation": "Optional chaining call `cb?.()` sirf tab invoke karta hai jab `cb` null/undefined na ho.",
+          "points": 10
+        }
+      ],
+      "miniChallenge": {
+        "title": "Mini Filter Callback",
+        "description": "`pick(arr, predicate)` banao bina `.filter()` use kiye jo even numbers return kare.",
+        "requirements": [
+          "Print `2,4`"
+        ],
+        "mode": "js",
+        "starterCode": "function pick(arr, predicate) {\n  const out = [];\n  // loop & call predicate(item)\n  return out;\n}\nconsole.log(pick([1, 2, 3, 4], (n) => n % 2 === 0).join(','));\n",
+        "expectedOutput": "2,4",
+        "solutionCode": "function pick(arr, predicate) {\n  const out = [];\n  for (const item of arr) {\n    if (predicate(item)) out.push(item);\n  }\n  return out;\n}\nconsole.log(pick([1, 2, 3, 4], (n) => n % 2 === 0).join(','));"
+      },
+      "whatCanYouBuildNow": "Pluggable validation hooks, customizable formatters aur event-driven helper functions.",
+      "nextLessonConnection": "Jab 4 async callbacks ek ke andar ek nest ho jayein — tab kya musibat aati hai? Dekho **Callback Hell & Error-First Patterns**!",
+      "quizzes": [
+        {
+          "id": "m11-cb-q1",
+          "question": "Inmein se kaunsa callback **synchronous** hai?",
+          "options": [
+            "Array.prototype.map callback",
+            "button click listener",
+            "setTimeout callback",
+            "fetch response handler"
+          ],
+          "correctIndex": 0,
+          "explanation": "`map()` array ke saare elements par immediately synchronously callback run karta hai."
+        },
+        {
+          "id": "m11-cb-q2",
+          "question": "Optional callback `cb` ko safely invoke karne ka clean syntax kya hai?",
+          "options": [
+            "cb()",
+            "cb?.()",
+            "new cb()",
+            "cb.safe()"
+          ],
+          "correctIndex": 1,
+          "explanation": "`cb?.()` agar `cb` undefined/null ho to `TypeError` throw kiye bina skip kar deta hai."
+        },
+        {
+          "id": "m11-cb-q3",
+          "question": "Callbacks ka main fayda kya hai?",
+          "options": [
+            "Memory double karna",
+            "HTML compile karna",
+            "Code reusability & deferred execution",
+            "Synchronous API ko network call banana"
+          ],
+          "correctIndex": 2,
+          "explanation": "Callbacks outer workflow ko generic aur caller-customizable banate hain."
+        }
+      ]
+    },
+    {
+      "slug": "callback-hell-and-error-first",
+      "moduleCode": "M11",
+      "moduleTitle": "Timers, Callbacks & Error Handling",
+      "orderIndex": 3,
+      "title": "Callback Hell and Error-First Patterns",
+      "summary": "Pyramid of Doom ko samjho, named functions se flatten karo, aur Node.js-style **error-first `(err, data)`** callback contract master karo.",
+      "durationMinutes": 12,
+      "difficulty": "Intermediate",
+      "runtimeBadge": "ECMAScript",
+      "executionMode": "js",
+      "prerequisites": [
+        "Callback Functions and Callback Flow"
+      ],
+      "learningObjectives": [
+        "Recognize **Callback Hell (Pyramid of Doom)** and why it harms readability & debugging.",
+        "Flatten nested callbacks by extracting named step functions.",
+        "Implement and consume **Error-First Callbacks**: `(err, data)`.",
+        "Explain why Promises (M12) eventually replaced deep callback chains."
+      ],
+      "realWorldProblem": "Order place flow: Login → Fetch Cart → Charge Payment → Send Email. Har step pichhle step ke result par depend karta hai — seedha nested likhne se code right-side triangle ban jata hai aur har level par error handling duplicate hoti hai!",
+      "whatIsIt": "**Callback Hell** (Pyramid of Doom) tab hota hai jab kai async callbacks ek doosre ke andar deeply nest ho jayein.\n\n**Error-First Pattern** (Node.js convention): Har async callback ka **pehle parameter `err`** hota hai aur **doosra `data`**. Success par `cb(null, result)`, failure par `cb(new Error('...'))`!",
+      "whyWeNeedIt": "Legacy Node libraries, streams aur event APIs aaj bhi error-first callbacks use karti hain. Inhe padhna aur refactor karna har JS developer ke liye zaroori hai.",
+      "realWorldUse": "Node.js `fs.readFile(path, (err, data) => ...)`, database drivers, legacy SDK integrations, aur sequential step pipelines.",
+      "dailyLifeAnalogy": "Socho 4 friends ko relay race mein chitthi deni ho, par aap har friend ke andar baith kar next instructions likh do — koi ek galat mud gaya to poora chain debug karna nightmare ban jata hai!",
+      "howItWorksInternally": "Async callback `try/catch` ke bahar run hota hai (kyunki outer stack frame khatam ho chuka hota hai!). Isliye error `throw` karne ke bajay **`cb(error, null)`** ke through explicitly caller tak bheja jata hai.",
+      "syntax": "function loadUser(id, cb) {\n  setTimeout(() => {\n    if (id <= 0) return cb(new Error('Invalid ID'), null);\n    cb(null, { id, name: 'Riya' });\n  }, 10);\n}",
+      "basicExample": {
+        "title": "Error-First Callback Pattern in Action",
+        "description": "Notice karo failure par `err` first argument hai, success par `null` first argument hai!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "function fetchOrder(orderId, cb) {\n  setTimeout(() => {\n    if (orderId <= 0) {\n      return cb(new Error('Order ID must be positive'), null);\n    }\n    cb(null, { orderId, item: 'Headphones' });\n  }, 10);\n}\n\nfetchOrder(101, (err, order) => {\n  if (err) return console.log('Error:', err.message);\n  console.log('Success:', order.item);\n});\n\nfetchOrder(-5, (err, order) => {\n  if (err) return console.log('Handled:', err.message);\n  console.log('Success:', order.item);\n});",
+        "expectedOutput": "Success: Headphones\nHandled: Order ID must be positive"
+      },
+      "realWorldExample": {
+        "title": "Flattening Nested Callbacks with Named Functions",
+        "description": "Right-ward pyramid ke bajay clean vertical flow using named step functions!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "function step1(cb) {\n  setTimeout(() => cb(null, 'User#1'), 5);\n}\nfunction step2(user, cb) {\n  setTimeout(() => cb(null, user + ' -> Cart(2)'), 5);\n}\nfunction step3(cart, cb) {\n  setTimeout(() => cb(null, cart + ' -> Paid'), 5);\n}\n\nfunction onPaid(err, summary) {\n  if (err) return console.log('Fail:', err.message);\n  console.log('Flow:', summary);\n}\nfunction onCart(err, cart) {\n  if (err) return onPaid(err);\n  step3(cart, onPaid);\n}\nfunction onUser(err, user) {\n  if (err) return onPaid(err);\n  step2(user, onCart);\n}\n\nstep1(onUser);",
+        "expectedOutput": "Flow: User#1 -> Cart(2) -> Paid"
+      },
+      "stepByStepExecution": [
+        "`step1(onUser)` start hota hai aur 5ms baad `onUser(null, 'User#1')` call karta hai.",
+        "`onUser` error check karke `step2('User#1', onCart)` chalata hai.",
+        "`onCart` `step3(..., onPaid)` call karta hai.",
+        "`onPaid` final summary `'Flow: User#1 -> Cart(2) -> Paid'` print karta hai — zero deep nesting!"
+      ],
+      "expectedOutput": "Flow: User#1 -> Cart(2) -> Paid",
+      "commonMistakes": [
+        {
+          "title": "`cb(err)` ke baad `return` lagana bhool jana",
+          "explanation": "Agar `return` na lagao to error ke baad neeche wali success line bhi chal sakti hai (double callback bug!).",
+          "wrongCode": "if (err) console.log(err);\nconsole.log(data.name); // crashes!",
+          "fixedCode": "if (err) return console.log(err.message);\nconsole.log(data.name);"
+        }
+      ],
+      "bestPractices": [
+        "Always check `if (err) return ...` as the very first line inside an error-first callback.",
+        "Always pass `null` as the first argument on success (`cb(null, data)`).",
+        "Extract named handlers or migrate to Promises / `async/await` (M12) for 3+ dependent steps."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "Node-style error-first callback mein pehla parameter hamesha `err` kyun hota hai?",
+          "answer": "Consistent convention enforce karta hai taaki har caller error ko pehle handle kare, aur async `throw` jo `try/catch` mein nahi pakda ja sakta usse safely propagate kiya ja sake.",
+          "difficulty": "Intermediate"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m11-ch-ex1",
+          "title": "Write Error-First Divider",
+          "difficulty": "Intermediate",
+          "prompt": "`safeDivide(a, b, cb)` likho: `b === 0` ho to `cb(new Error('Divide by zero'))`, warna `cb(null, a / b)`.\nLog:\n`Result: 5`\n`Error: Divide by zero`",
+          "mode": "js",
+          "starterCode": "function safeDivide(a, b, cb) {\n  // implement error-first pattern\n}\nsafeDivide(10, 2, (err, res) => console.log(err ? 'Error: ' + err.message : 'Result: ' + res));\nsafeDivide(10, 0, (err, res) => console.log(err ? 'Error: ' + err.message : 'Result: ' + res));\n",
+          "expectedOutput": "Result: 5\nError: Divide by zero",
+          "hint": "`if (b === 0) return cb(new Error('Divide by zero')); cb(null, a / b);`",
+          "solutionCode": "function safeDivide(a, b, cb) {\n  if (b === 0) return cb(new Error('Divide by zero'));\n  cb(null, a / b);\n}\nsafeDivide(10, 2, (err, res) => console.log(err ? 'Error: ' + err.message : 'Result: ' + res));\nsafeDivide(10, 0, (err, res) => console.log(err ? 'Error: ' + err.message : 'Result: ' + res));",
+          "solutionExplanation": "`return` prevents calling `cb` twice when `b === 0`.",
+          "points": 15
+        },
+        {
+          "id": "m11-ch-ex2",
+          "title": "Guard Early Return",
+          "difficulty": "Beginner",
+          "prompt": "Fix the bug so error case prints ONLY `'Stopped: Missing token'`.",
+          "mode": "js",
+          "starterCode": "function handle(err, data) {\n  if (err) console.log('Stopped:', err.message);\n  console.log('Data:', data.user);\n}\nhandle(new Error('Missing token'), null);\n",
+          "expectedOutput": "Stopped: Missing token",
+          "hint": "`if (err) return console.log(...);`",
+          "solutionCode": "function handle(err, data) {\n  if (err) return console.log('Stopped:', err.message);\n  console.log('Data:', data.user);\n}\nhandle(new Error('Missing token'), null);",
+          "solutionExplanation": "Early `return` null dereference crash ko rokta hai.",
+          "points": 10
+        }
+      ],
+      "miniChallenge": {
+        "title": "Two-Step Named Pipeline",
+        "description": "Named callbacks se `double(4)` → `addOne(8)` chain karke `'Final: 9'` print karo.",
+        "requirements": [
+          "Use error-first `(err, val)`",
+          "Print `Final: 9`"
+        ],
+        "mode": "js",
+        "starterCode": "function double(n, cb) { cb(null, n * 2); }\nfunction addOne(n, cb) { cb(null, n + 1); }\n// Connect without nesting > 1 level\n",
+        "expectedOutput": "Final: 9",
+        "solutionCode": "function double(n, cb) { cb(null, n * 2); }\nfunction addOne(n, cb) { cb(null, n + 1); }\nfunction onDone(err, res) {\n  if (err) return console.log(err.message);\n  console.log('Final:', res);\n}\nfunction onDoubled(err, val) {\n  if (err) return onDone(err);\n  addOne(val, onDone);\n}\ndouble(4, onDoubled);"
+      },
+      "whatCanYouBuildNow": "Maintainable legacy-compatible callback utilities aur safe error-first APIs.",
+      "nextLessonConnection": "Ab synchronous aur custom errors ko clean tareeke se handle karte hain **`try/catch`, `throw` & Custom Errors** ke saath!",
+      "quizzes": [
+        {
+          "id": "m11-ch-q1",
+          "question": "Error-first callback mein success ke waqt pehla argument kya pass hota hai?",
+          "options": [
+            "true",
+            "'OK'",
+            "data",
+            "null"
+          ],
+          "correctIndex": 3,
+          "explanation": "Success case mein `cb(null, result)` pass kiya jata hai taaki `if (err)` false rahe."
+        },
+        {
+          "id": "m11-ch-q2",
+          "question": "Callback Hell ka doosra popular naam kya hai?",
+          "options": [
+            "Pyramid of Doom",
+            "Stack Frame",
+            "Temporal Zone",
+            "Deadlock"
+          ],
+          "correctIndex": 0,
+          "explanation": "Deeply nested callbacks right-side triangle banate hain jise Pyramid of Doom kehte hain."
+        },
+        {
+          "id": "m11-ch-q3",
+          "question": "`if (err) { log(err); }` mein `return` miss karne se kya bug aa sakta hai?",
+          "options": [
+            "SyntaxError",
+            "Error ke baad success branch bhi execute hokar crash ho sakta hai",
+            "Memory double nahi hoti",
+            "Koi risk nahi"
+          ],
+          "correctIndex": 1,
+          "explanation": "Early `return` na hone par function aage badh kar `data` access kar sakta hai jo `null`/`undefined` hota hai."
+        }
+      ]
+    },
+    {
+      "slug": "try-catch-throw-custom-errors",
+      "moduleCode": "M11",
+      "moduleTitle": "Timers, Callbacks & Error Handling",
+      "orderIndex": 4,
+      "title": "try/catch, throw and Custom Errors",
+      "summary": "App crash hone se bachao: `try/catch/finally`, `throw new Error()`, aur structured domain errors (`ValidationError`, `AuthError`).",
+      "durationMinutes": 13,
+      "difficulty": "Intermediate",
+      "runtimeBadge": "ECMAScript",
+      "executionMode": "js",
+      "prerequisites": [
+        "Callback Hell and Error-First Patterns",
+        "Prototypes / Constructors (M09)"
+      ],
+      "learningObjectives": [
+        "Catch runtime exceptions gracefully with `try`, `catch`, and cleanup in `finally`.",
+        "Raise meaningful errors using `throw new Error('...')`.",
+        "Create custom `Error` subclasses with `name`, `statusCode`, and `instanceof` checks.",
+        "Explain why `try/catch` around `setTimeout` does **not** catch async timer throws."
+      ],
+      "realWorldProblem": "Agar `JSON.parse(corruptText)` crash ho jaye ya user negative withdrawal enter kare — poora UI white-screen ban jata hai! Defensive error handling graceful fallback aur exact debugging message deti hai.",
+      "whatIsIt": "**`try`** risky code chalata hai, **`catch (err)`** error pakad kar recover karta hai, aur **`finally`** hamesha chalta hai (success ho ya error!).\n\n**Custom Errors** (`class ValidationError extends Error`) error ko category aur metadata (`code`, `field`, `statusCode`) dete hain.",
+      "whyWeNeedIt": "Har real app ko bad JSON, invalid input, missing permissions aur network outages survive karne padte hain.",
+      "realWorldUse": "Safe `JSON.parse`, API error interceptors, payment validation, file/DB cleanup in `finally`, aur user-friendly error banners.",
+      "dailyLifeAnalogy": "`try` = trapeze stunt perform karna; `catch` = neeche **safety net** jo girne par bachata hai; `finally` = show ke baad **lights band karna** (chahe stunt pass hua ya fail!).",
+      "howItWorksInternally": "Jab `throw` execute hota hai, JS current Call Stack unwind karta hai jab tak nearest matching `catch` na mil jaye. `Error` object ke paas `name`, `message`, aur `stack` trace hota hai. **Important:** Async `setTimeout` callback ek *new* stack frame par chalta hai, isliye bahar wala `try/catch` usse nahi pakad sakta!",
+      "syntax": "class ValidationError extends Error {\n  constructor(message, field) {\n    super(message);\n    this.name = 'ValidationError';\n    this.field = field;\n  }\n}\ntry { /* risky */ } catch (err) { /* handle */ } finally { /* cleanup */ }",
+      "basicExample": {
+        "title": "Safe JSON Parsing with try/catch/finally",
+        "description": "Corrupt JSON se crash hone ke bajay graceful fallback return karo + `finally` cleanup verify karo!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "function parseConfig(raw) {\n  try {\n    const data = JSON.parse(raw);\n    console.log('Loaded theme:', data.theme);\n    return data;\n  } catch (err) {\n    console.log('Fallback used:', err.name);\n    return { theme: 'light' };\n  } finally {\n    console.log('Cleanup done');\n  }\n}\n\nparseConfig('{\"theme\":\"dark\"}');\nparseConfig('{broken-json}');",
+        "expectedOutput": "Loaded theme: dark\nCleanup done\nFallback used: SyntaxError\nCleanup done"
+      },
+      "realWorldExample": {
+        "title": "Custom Error Class + instanceof Dispatch",
+        "description": "ValidationError aur AuthError ko alag-alag HTTP status code ke saath handle karo!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "class ValidationError extends Error {\n  constructor(message, field) {\n    super(message);\n    this.name = 'ValidationError';\n    this.field = field;\n    this.statusCode = 400;\n  }\n}\n\nfunction withdraw(amount, balance) {\n  if (amount <= 0) throw new ValidationError('Amount must be > 0', 'amount');\n  if (amount > balance) throw new ValidationError('Insufficient balance', 'amount');\n  return balance - amount;\n}\n\ntry {\n  withdraw(-100, 500);\n} catch (err) {\n  if (err instanceof ValidationError) {\n    console.log(`${err.name} (${err.statusCode}) on ${err.field}: ${err.message}`);\n  } else {\n    throw err; // re-throw unexpected bugs!\n  }\n}",
+        "expectedOutput": "ValidationError (400) on amount: Amount must be > 0"
+      },
+      "stepByStepExecution": [
+        "`withdraw(-100, 500)` condition fail karke `ValidationError` throw karta hai.",
+        "`catch (err)` mein `err instanceof ValidationError` **true** hota hai.",
+        "Formatted message `'ValidationError (400) on amount: Amount must be > 0'` print hota hai.",
+        "Unexpected errors ko silent swallow karne ke bajay `else { throw err; }` se re-throw kiya jata hai."
+      ],
+      "expectedOutput": "ValidationError (400) on amount: Amount must be > 0",
+      "commonMistakes": [
+        {
+          "title": "Empty `catch (err) {}` se errors chhupa dena",
+          "explanation": "Silent catch debugging impossible bana deta hai — log karo, fallback do, ya re-throw karo.",
+          "wrongCode": "try { risky(); } catch (e) {}",
+          "fixedCode": "try { risky(); } catch (e) { console.error(e.message); }"
+        },
+        {
+          "title": "`throw 'Something broke'` (plain string) instead of `Error`",
+          "explanation": "Plain string mein `.stack` trace aur `.name` nahi hota! Hamesha `new Error(...)` throw karo.",
+          "wrongCode": "throw 'Invalid age';",
+          "fixedCode": "throw new Error('Invalid age');"
+        }
+      ],
+      "bestPractices": [
+        "Always throw `Error` instances (or custom subclasses), never raw strings.",
+        "Use `finally` to release resources (hide spinners, close streams, clear flags).",
+        "Handle known error types cleanly; re-throw unknown programmer bugs."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "Kya `try { setTimeout(() => { throw new Error('x'); }, 10); } catch (e) {}` error pakad lega?",
+          "answer": "**Nahi!** `setTimeout` callback future turn mein alag Call Stack par chalta hai jab bahar wala `try` already finish ho chuka hota hai. `try/catch` ko callback ke *andar* likhna padta hai.",
+          "difficulty": "Intermediate"
+        },
+        {
+          "question": "Agar `try` mein `return` ho, to kya `finally` phir bhi chalta hai?",
+          "answer": "**Haan!** `finally` block `return` execute hone se pehle zaroor chalta hai.",
+          "difficulty": "Intermediate"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m11-err-ex1",
+          "title": "Safe JSON Helper",
+          "difficulty": "Beginner",
+          "prompt": "`safeParse(str)` likho jo invalid JSON par `null` return kare.\nPrint:\n`1 | null`",
+          "mode": "js",
+          "starterCode": "function safeParse(str) {\n  // try JSON.parse, catch return null\n}\nconsole.log(`${safeParse('{\"ok\":1}').ok} | ${safeParse('bad')}`);\n",
+          "expectedOutput": "1 | null",
+          "hint": "`try { return JSON.parse(str); } catch { return null; }`",
+          "solutionCode": "function safeParse(str) {\n  try {\n    return JSON.parse(str);\n  } catch {\n    return null;\n  }\n}\nconsole.log(`${safeParse('{\"ok\":1}').ok} | ${safeParse('bad')}`);",
+          "solutionExplanation": "Optional catch binding (`catch {}`) bina unused variable ke clean fallback deta hai.",
+          "points": 15
+        },
+        {
+          "id": "m11-err-ex2",
+          "title": "Custom AgeError Class",
+          "difficulty": "Intermediate",
+          "prompt": "`AgeError extends Error` banao aur `age < 18` par throw karo.\nPrint:\n`AgeError: Must be 18+`",
+          "mode": "js",
+          "starterCode": "class AgeError extends Error {\n  constructor(msg) { super(msg); this.name = 'AgeError'; }\n}\n// Throw and catch for age = 15\n",
+          "expectedOutput": "AgeError: Must be 18+",
+          "hint": "`try { if (15 < 18) throw new AgeError('Must be 18+'); } catch (e) { console.log(`${e.name}: ${e.message}`); }`",
+          "solutionCode": "class AgeError extends Error {\n  constructor(msg) { super(msg); this.name = 'AgeError'; }\n}\ntry {\n  const age = 15;\n  if (age < 18) throw new AgeError('Must be 18+');\n} catch (e) {\n  console.log(`${e.name}: ${e.message}`);\n}",
+          "solutionExplanation": "`super(msg)` parent `Error` properties set karta hai aur `this.name` custom identity deta hai.",
+          "points": 20
+        }
+      ],
+      "miniChallenge": {
+        "title": "finally Runs Even On Return",
+        "description": "Ek function likho jo `try` se `'OK'` return kare aur `finally` mein `'Always runs'` log kare.",
+        "requirements": [
+          "Print `Always runs` then `Result: OK`"
+        ],
+        "mode": "js",
+        "starterCode": "function run() {\n  try {\n    return 'OK';\n  } finally {\n    // log here\n  }\n}\nconsole.log('Result:', run());\n",
+        "expectedOutput": "Always runs\nResult: OK",
+        "solutionCode": "function run() {\n  try {\n    return 'OK';\n  } finally {\n    console.log('Always runs');\n  }\n}\nconsole.log('Result:', run());"
+      },
+      "whatCanYouBuildNow": "Crash-proof parsers, structured validation error classes aur clean cleanup handlers.",
+      "nextLessonConnection": "Callbacks aur errors solid ho gaye! Ab M12 mein chalte hain **Promises, `async/await` & Fetch API** par!",
+      "quizzes": [
+        {
+          "id": "m11-err-q1",
+          "question": "`finally` block kab execute hota hai?",
+          "options": [
+            "Sirf jab error aaye",
+            "Sirf jab error na aaye",
+            "Hamesha — error aaye ya return ho",
+            "Sirf async code mein"
+          ],
+          "correctIndex": 2,
+          "explanation": "`finally` cleanup ke liye hota hai aur har outcome par run karta hai."
+        },
+        {
+          "id": "m11-err-q2",
+          "question": "Custom error class `extends Error` ke constructor mein sabse pehle kya call karna zaroori hai?",
+          "options": [
+            "this.init()",
+            "Object.freeze()",
+            "Error.create()",
+            "super(message)"
+          ],
+          "correctIndex": 3,
+          "explanation": "Subclass constructor mein `this` access karne se pehle `super(message)` call karna mandatory hai."
+        },
+        {
+          "id": "m11-err-q3",
+          "question": "`try { setTimeout(() => { throw Error('x'); }, 0); } catch (e) {}` kya karta hai?",
+          "options": [
+            "Error catch nahi karta (async stack alag hai)",
+            "Error catch kar leta hai",
+            "Timeout cancel karta hai",
+            "SyntaxError deta hai"
+          ],
+          "correctIndex": 0,
+          "explanation": "`setTimeout` callback future turn mein run hota hai jab bahar wala `try` block finish ho chuka hota hai."
+        }
+      ]
+    }
+  ]
+}

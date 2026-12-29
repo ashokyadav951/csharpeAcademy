@@ -1,0 +1,90 @@
+<div class="jsa-shell jsa-shell-bg">
+  <div class="container-xl py-4 py-lg-5">
+    <!-- Header -->
+    <div class="jsa-card p-4 mb-4 d-flex flex-wrap justify-content-between align-items-end gap-3">
+      <div>
+        <div class="tiny fw-bold text-uppercase text-jsa-primary mb-1">Structured Learning Journey</div>
+        <h1 class="h2 fw-bold mb-1">{{ curriculum.modules().length }}-Module JavaScript Roadmap</h1>
+        <p class="small text-jsa-muted mb-2">
+          {{ curriculum.publishedModuleCount() }} published modules • {{ curriculum.totalPublishedLessons() }} live lessons • {{ curriculum.catalog()?.totalPlannedLessons ?? 0 }} planned lessons total
+        </p>
+        <div class="d-flex align-items-center gap-2">
+          <div class="jsa-progress" style="width: 220px;">
+            <div class="jsa-progress-fill" [style.width.%]="overallPct()"></div>
+          </div>
+          <span class="tiny fw-bold text-jsa-muted tabular-nums">{{ overallPct() }}% Complete</span>
+        </div>
+      </div>
+      <div class="d-flex flex-wrap gap-1">
+        <button type="button" class="btn btn-sm" [class.jsa-btn-primary]="trackFilter() === 'all'" [class.jsa-btn-soft]="trackFilter() !== 'all'" (click)="trackFilter.set('all')">All</button>
+        <button type="button" class="btn btn-sm" [class.jsa-btn-primary]="trackFilter() === 'beginner'" [class.jsa-btn-soft]="trackFilter() !== 'beginner'" (click)="trackFilter.set('beginner')">Beginner</button>
+        <button type="button" class="btn btn-sm" [class.jsa-btn-primary]="trackFilter() === 'intermediate'" [class.jsa-btn-soft]="trackFilter() !== 'intermediate'" (click)="trackFilter.set('intermediate')">Intermediate</button>
+        <button type="button" class="btn btn-sm" [class.jsa-btn-primary]="trackFilter() === 'advanced'" [class.jsa-btn-soft]="trackFilter() !== 'advanced'" (click)="trackFilter.set('advanced')">Advanced</button>
+        <button type="button" class="btn btn-sm" [class.jsa-btn-primary]="trackFilter() === 'professional'" [class.jsa-btn-soft]="trackFilter() !== 'professional'" (click)="trackFilter.set('professional')">Professional</button>
+      </div>
+    </div>
+
+    <!-- Stages -->
+    @for (stage of visibleStages(); track stage.id) {
+      <section class="stage-block mb-5">
+        <div class="stage-header d-flex align-items-center gap-3 mb-3">
+          <div class="stage-icon" [attr.data-stage]="stage.id"><i class="bi" [class]="stage.icon"></i></div>
+          <div>
+            <h2 class="h5 fw-bold mb-0">{{ stage.title }}</h2>
+            <p class="small text-jsa-muted mb-0">{{ stage.subtitle }}</p>
+          </div>
+        </div>
+
+        <div class="stage-rail">
+          <div class="row g-3">
+            @for (mod of modulesForStage(stage.id); track mod.id) {
+              <div class="col-12 col-md-6">
+                <div class="jsa-card jsa-card-hover p-4 h-100 d-flex flex-column" [class.mod-planned]="mod.status === 'planned'">
+                  <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                    <div class="d-flex align-items-center gap-2">
+                      <span class="badge code-pill">{{ mod.code }}</span>
+                      @if (mod.runtimeTags.length > 0) {
+                        <span class="tiny text-jsa-muted fw-semibold">{{ mod.runtimeTags.join(' • ') }}</span>
+                      }
+                    </div>
+                    @if (mod.status === 'published') {
+                      <span class="badge rounded-pill live-pill tabular-nums">Published • {{ completedInModule(mod.id) }}/{{ mod.publishedLessonCount }}</span>
+                    } @else if (mod.status === 'preview') {
+                      <span class="badge rounded-pill preview-pill tabular-nums">Preview • {{ mod.publishedLessonCount }}/{{ mod.plannedLessonCount }}</span>
+                    } @else {
+                      <span class="jsa-num-badge">Planned</span>
+                    }
+                  </div>
+
+                  <h3 class="h6 fw-bold mb-1">{{ mod.title }}</h3>
+                  <p class="small text-jsa-muted mb-2">{{ mod.description }}</p>
+                  <div class="tiny text-jsa-muted mb-3">
+                    <i class="bi bi-dot"></i>{{ mod.topics.join(' • ') }}
+                  </div>
+
+                  @if (mod.lessons.length > 0) {
+                    <div class="mt-auto">
+                      <div class="jsa-progress mb-3">
+                        <div class="jsa-progress-fill" [style.width.%]="modulePct(mod)"></div>
+                      </div>
+                      <div class="d-flex flex-wrap gap-2">
+                        <a [routerLink]="['/learn/javascript/tutorials', mod.lessons[0].slug]" class="btn btn-sm jsa-btn-primary">
+                          {{ completedInModule(mod.id) > 0 ? 'Continue Module' : (mod.status === 'preview' ? 'Open Preview' : 'Start Module') }}
+                        </a>
+                        <a routerLink="/learn/javascript/quizzes" [queryParams]="{ module: mod.code }" class="btn btn-sm jsa-btn-soft">Quiz</a>
+                      </div>
+                    </div>
+                  } @else {
+                    <div class="mt-auto tiny text-jsa-muted">
+                      <i class="bi bi-hourglass-split me-1"></i>{{ mod.plannedLessonCount }} lessons scheduled
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      </section>
+    }
+  </div>
+</div>

@@ -1,0 +1,114 @@
+<section class="pg-hub">
+  <div class="pg-hub-inner">
+    <header class="pg-hub-hero">
+      <div class="pg-hero-left">
+        <div class="pg-eyebrow">
+          <i class="bi bi-rocket-takeoff-fill"></i>
+          <span>Guided JavaScript Playground</span>
+        </div>
+        <h1 class="pg-title">4 Progressive JavaScript Projects</h1>
+        <p class="pg-subtitle">
+          Basic se Advanced tak <strong>12 hands-on levels</strong> — pehle Basic complete karo, phir Intermediate aur Advanced unlock hoga. Har level safe sandbox aur Monaco Editor mein real execute hota hai.
+        </p>
+      </div>
+
+      <div class="pg-hero-right">
+        <div class="pg-overall-card">
+          <div class="pg-overall-top">
+            <span>Overall Progress</span>
+            <strong>{{ totalCompletedLevels }} / 12 levels ({{ overallProjectPct }}%)</strong>
+          </div>
+          <div class="pg-progress-track">
+            <div class="pg-progress-fill" [style.width.%]="overallProjectPct"></div>
+          </div>
+          <span class="pg-overall-note">Saved separately in JavaScript progress (C# unaffected).</span>
+        </div>
+
+        <button type="button" class="pg-free-btn" (click)="openSandbox.emit()">
+          <i class="bi bi-terminal-plus"></i>
+          <span>Open Free Sandbox</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Exactly 4 Major Project Cards -->
+    <div class="pg-grid" role="list" aria-label="Four progressive JavaScript projects">
+      @for (proj of projects; track proj.id) {
+        @let stats = statsFn(proj.id);
+        <article class="pg-card" role="listitem" [style.--proj-accent]="proj.accentColor">
+          <div class="pg-card-head">
+            <div class="pg-card-icon" aria-hidden="true">
+              <i class="bi" [class]="proj.icon"></i>
+            </div>
+            <div class="min-w-0 flex-grow-1">
+              <div class="pg-card-kicker">
+                <span>Project {{ proj.number }}</span>
+                <span class="pg-dot-sep">•</span>
+                <span>{{ proj.difficultyRange }}</span>
+              </div>
+              <h2 class="pg-card-title">{{ proj.title }}</h2>
+            </div>
+          </div>
+
+          <p class="pg-card-desc">{{ proj.shortDescription }}</p>
+
+          <div class="pg-topic-row">
+            @for (topic of proj.topicsPreview; track topic) {
+              <span class="pg-topic-tag">{{ topic }}</span>
+            }
+          </div>
+
+          <div class="pg-level-strip" aria-label="Level status">
+            @for (lm of levelMeta; track lm.id) {
+              @let st = statusFn(proj.id, lm.id);
+              <button
+                type="button"
+                class="pg-lvl-pill"
+                [attr.data-status]="st"
+                [disabled]="st === 'locked'"
+                [title]="st === 'locked' ? lm.label + ' (Locked)' : 'Open ' + lm.label"
+                (click)="openProject.emit({ projectId: proj.id, levelId: lm.id })"
+              >
+                @if (st === 'completed') {
+                  <i class="bi bi-check-circle-fill"></i>
+                } @else if (st === 'locked') {
+                  <i class="bi bi-lock-fill"></i>
+                } @else if (st === 'in_progress') {
+                  <i class="bi bi-play-circle-fill"></i>
+                } @else {
+                  <i class="bi bi-circle"></i>
+                }
+                <span>{{ lm.label }}</span>
+              </button>
+            }
+          </div>
+
+          <div class="pg-card-progress">
+            <div class="pg-card-prog-meta">
+              <span>{{ stats.completed }} / {{ stats.total }} levels completed</span>
+              <strong>{{ stats.pct }}%</strong>
+            </div>
+            <div class="pg-progress-track sm">
+              <div class="pg-progress-fill" [style.width.%]="stats.pct"></div>
+            </div>
+          </div>
+
+          <div class="pg-card-foot">
+            <button
+              type="button"
+              class="pg-start-btn"
+              (click)="openProject.emit({ projectId: proj.id })"
+            >
+              <span>
+                @if (stats.completed === 0) { Start Project }
+                @else if (stats.completed < stats.total) { Continue ({{ stats.nextLevelId }}) }
+                @else { Revisit Project }
+              </span>
+              <i class="bi bi-arrow-right"></i>
+            </button>
+          </div>
+        </article>
+      }
+    </div>
+  </div>
+</section>

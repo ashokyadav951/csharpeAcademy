@@ -1,0 +1,1836 @@
+{
+  "version": "2.0.0",
+  "title": "JavaScript Learning Academy",
+  "totalPlannedModules": 20,
+  "totalPlannedLessons": 80,
+  "modules": [
+    {
+      "id": "m01",
+      "code": "M01",
+      "slug": "js-intro-environment",
+      "title": "JS Intro & Environment Setup",
+      "track": "beginner",
+      "description": "JavaScript kya hai, browser engine aur Web APIs kaise kaam karte hain, DevTools console, Debugger breakpoints aur modern script loading.",
+      "topics": [
+        "What is JS",
+        "JS vs Web API vs Node.js",
+        "Browser DevTools & Debugger",
+        "<script> defer & module"
+      ],
+      "diagramId": "runtime-layers",
+      "status": "published",
+      "plannedLessonCount": 4,
+      "publishedLessonCount": 4,
+      "runtimeTags": [
+        "ECMAScript",
+        "Web API",
+        "Node.js"
+      ],
+      "lessons": [
+        {
+          "slug": "what-is-javascript",
+          "title": "What is JavaScript? (Zero se Start)",
+          "durationMinutes": 10,
+          "difficulty": "Beginner",
+          "runtimeBadge": "ECMAScript",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "js-engine-vs-web-api-vs-node",
+          "title": "JS Engine vs Browser Web APIs vs Node.js",
+          "durationMinutes": 12,
+          "difficulty": "Beginner",
+          "runtimeBadge": "Web API",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "browser-devtools-and-console",
+          "title": "Browser DevTools & Console Mastery",
+          "durationMinutes": 10,
+          "difficulty": "Beginner",
+          "runtimeBadge": "Web API",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "script-loading-defer-async-module",
+          "title": "Connecting JS to HTML: defer, async & module",
+          "durationMinutes": 12,
+          "difficulty": "Beginner",
+          "runtimeBadge": "Web API",
+          "executionMode": "dom",
+          "exerciseCount": 2,
+          "quizCount": 3
+        }
+      ]
+    },
+    {
+      "id": "m02",
+      "code": "M02",
+      "slug": "variables-types-coercion",
+      "title": "Variables, Data Types & Memory",
+      "track": "beginner",
+      "description": "var, let, const, primitives vs reference, Stack vs Heap memory, type conversion aur truthy/falsy values.",
+      "topics": [
+        "var / let / const",
+        "Primitives & typeof",
+        "Reference Types",
+        "Stack vs Heap",
+        "Type Conversion & Truthy/Falsy"
+      ],
+      "diagramId": "memory-stack",
+      "status": "published",
+      "plannedLessonCount": 5,
+      "publishedLessonCount": 5,
+      "runtimeTags": [
+        "ECMAScript"
+      ],
+      "lessons": [
+        {
+          "slug": "var-let-const-scope",
+          "title": "Variables: var, let & const (Block vs Function Scope)",
+          "durationMinutes": 12,
+          "difficulty": "Beginner",
+          "runtimeBadge": "ECMAScript",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "primitive-data-types",
+          "title": "Primitive Data Types & typeof Quirks",
+          "durationMinutes": 11,
+          "difficulty": "Beginner",
+          "runtimeBadge": "ECMAScript",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "reference-data-types",
+          "title": "Reference Data Types: Objects, Arrays & Functions",
+          "durationMinutes": 10,
+          "difficulty": "Beginner",
+          "runtimeBadge": "ECMAScript",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "stack-vs-heap-memory",
+          "title": "Stack vs Heap Memory (Copy by Value vs Reference)",
+          "durationMinutes": 10,
+          "difficulty": "Beginner",
+          "runtimeBadge": "ECMAScript",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "type-conversion-truthy-falsy",
+          "title": "Type Conversion, Coercion & Truthy / Falsy Values",
+          "durationMinutes": 12,
+          "difficulty": "Beginner",
+          "runtimeBadge": "ECMAScript",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        }
+      ]
+    },
+    {
+      "id": "m03",
+      "code": "M03",
+      "slug": "operators-control-flow",
+      "title": "Operators & Control Flow",
+      "track": "beginner",
+      "description": "Arithmetic, == vs ===, logical short-circuiting, if/else, switch, ternary, optional chaining (?.) aur nullish coalescing (??).",
+      "topics": [
+        "Arithmetic & Logical",
+        "== vs === & Assignment",
+        "if/else, switch & Ternary",
+        "?. & ??"
+      ],
+      "status": "published",
+      "plannedLessonCount": 4,
+      "publishedLessonCount": 4,
+      "runtimeTags": [
+        "ECMAScript"
+      ],
+      "lessons": [
+        {
+          "slug": "arithmetic-and-logical-operators",
+          "title": "Arithmetic & Logical Operators (&&, ||, !)",
+          "durationMinutes": 10,
+          "difficulty": "Beginner",
+          "runtimeBadge": "ECMAScript",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "comparison-and-assignment-operators",
+          "title": "Comparison (== vs ===) & Assignment Operators",
+          "durationMinutes": 10,
+          "difficulty": "Beginner",
+          "runtimeBadge": "ECMAScript",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "if-else-switch-ternary",
+          "title": "Control Flow: if/else, switch & Ternary Operator",
+          "durationMinutes": 11,
+          "difficulty": "Beginner",
+          "runtimeBadge": "ECMAScript",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "optional-chaining-nullish-coalescing",
+          "title": "Optional Chaining (?.) & Nullish Coalescing (??)",
+          "durationMinutes": 10,
+          "difficulty": "Beginner",
+          "runtimeBadge": "ECMAScript",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        }
+      ]
+    },
+    {
+      "id": "m04",
+      "code": "M04",
+      "slug": "loops-iteration",
+      "title": "Loops & Iteration",
+      "track": "beginner",
+      "description": "for, for...in, for...of, while, do...while, break/continue aur nested loops.",
+      "topics": [
+        "for / for...in / for...of",
+        "while & do...while",
+        "break & continue",
+        "Nested Loops & Patterns"
+      ],
+      "status": "published",
+      "plannedLessonCount": 4,
+      "publishedLessonCount": 4,
+      "runtimeTags": [
+        "ECMAScript"
+      ],
+      "lessons": [
+        {
+          "slug": "for-for-in-for-of-loops",
+          "title": "for, for...in & for...of Loops",
+          "durationMinutes": 11,
+          "difficulty": "Beginner",
+          "runtimeBadge": "ECMAScript",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "while-and-do-while-loops",
+          "title": "while & do...while Loops (Infinite Loop Safety)",
+          "durationMinutes": 10,
+          "difficulty": "Beginner",
+          "runtimeBadge": "ECMAScript",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "break-continue-loop-control",
+          "title": "break & continue — Smart Loop Control",
+          "durationMinutes": 9,
+          "difficulty": "Beginner",
+          "runtimeBadge": "ECMAScript",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "nested-loops-and-patterns",
+          "title": "Nested Loops & Grid / Pattern Logic",
+          "durationMinutes": 10,
+          "difficulty": "Beginner",
+          "runtimeBadge": "ECMAScript",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        }
+      ]
+    },
+    {
+      "id": "m05",
+      "code": "M05",
+      "slug": "functions-scope-hoisting",
+      "title": "Functions, Scope & Hoisting",
+      "track": "beginner",
+      "description": "Function declarations, expressions, arrow functions, default/rest parameters, scope chain, hoisting & TDZ.",
+      "topics": [
+        "Arrow vs Regular",
+        "Default & Rest Params",
+        "Scope Chain",
+        "Hoisting & TDZ"
+      ],
+      "status": "published",
+      "plannedLessonCount": 4,
+      "publishedLessonCount": 4,
+      "runtimeTags": [
+        "ECMAScript"
+      ],
+      "lessons": [
+        {
+          "slug": "function-declaration-expression-arrow",
+          "title": "Functions: Declaration, Expression & Arrow (ES6)",
+          "durationMinutes": 11,
+          "difficulty": "Beginner",
+          "runtimeBadge": "ECMAScript",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "parameters-default-and-rest",
+          "title": "Default Parameters & Rest Parameters (...args)",
+          "durationMinutes": 9,
+          "difficulty": "Beginner",
+          "runtimeBadge": "ECMAScript",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "scope-chain-global-local-block",
+          "title": "Scope & Scope Chain (Global, Function, Block)",
+          "durationMinutes": 10,
+          "difficulty": "Beginner",
+          "runtimeBadge": "ECMAScript",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "hoisting-and-temporal-dead-zone",
+          "title": "Hoisting & Temporal Dead Zone (TDZ)",
+          "durationMinutes": 11,
+          "difficulty": "Intermediate",
+          "runtimeBadge": "ECMAScript",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        }
+      ]
+    },
+    {
+      "id": "m06",
+      "code": "M06",
+      "slug": "strings-numbers-date",
+      "title": "Strings, Numbers & Date/Time",
+      "track": "beginner",
+      "description": "String immutability, template literals, essential string methods, floating-point traps, Math, Intl INR formatting aur Date calculations.",
+      "topics": [
+        "Template Literals",
+        "String Methods",
+        "0.1+0.2 & Intl",
+        "Date & Time"
+      ],
+      "status": "published",
+      "plannedLessonCount": 4,
+      "publishedLessonCount": 4,
+      "runtimeTags": [
+        "ECMAScript"
+      ],
+      "lessons": [
+        {
+          "slug": "strings-and-template-literals",
+          "title": "Strings, Immutability & Template Literals",
+          "durationMinutes": 9,
+          "difficulty": "Beginner",
+          "runtimeBadge": "ECMAScript",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "essential-string-methods",
+          "title": "Essential String Methods (trim, slice, split, replace)",
+          "durationMinutes": 11,
+          "difficulty": "Beginner",
+          "runtimeBadge": "ECMAScript",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "numbers-math-and-intl-formatting",
+          "title": "Numbers, Math, Floating-Point (0.1+0.2) & Intl",
+          "durationMinutes": 10,
+          "difficulty": "Beginner",
+          "runtimeBadge": "ECMAScript",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "date-and-time-calculations",
+          "title": "Date & Time Calculations (0-Indexed Month Trap!)",
+          "durationMinutes": 10,
+          "difficulty": "Beginner",
+          "runtimeBadge": "ECMAScript",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        }
+      ]
+    },
+    {
+      "id": "m07",
+      "code": "M07",
+      "slug": "arrays-objects-deep-dive",
+      "title": "Arrays & Objects Deep Dive",
+      "track": "beginner",
+      "description": "Array basics, map/filter/find/sort, reduce/slice/splice/flat/spread, objects, nested drills aur structuredClone().",
+      "topics": [
+        "push/pop/shift/unshift",
+        "map / filter / find / sort",
+        "reduce / slice / splice",
+        "Objects & Nested Qs",
+        "structuredClone()"
+      ],
+      "diagramId": "array-pipeline",
+      "status": "published",
+      "plannedLessonCount": 5,
+      "publishedLessonCount": 5,
+      "runtimeTags": [
+        "ECMAScript"
+      ],
+      "lessons": [
+        {
+          "slug": "arrays-basics-and-mutations",
+          "title": "Arrays Basics: push, pop, shift, unshift",
+          "durationMinutes": 9,
+          "difficulty": "Beginner",
+          "runtimeBadge": "ECMAScript",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "array-map-filter-find-sort",
+          "title": "Array map(), filter(), find() & Numeric sort()",
+          "durationMinutes": 12,
+          "difficulty": "Beginner",
+          "runtimeBadge": "ECMAScript",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "array-reduce-slice-splice-flat-spread",
+          "title": "reduce(), slice() vs splice(), flat(), Spread & Destructuring",
+          "durationMinutes": 12,
+          "difficulty": "Intermediate",
+          "runtimeBadge": "ECMAScript",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "objects-destructuring-and-nested-data",
+          "title": "Objects, Destructuring, Object.* & Nested Data Drills",
+          "durationMinutes": 12,
+          "difficulty": "Beginner",
+          "runtimeBadge": "ECMAScript",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "shallow-vs-deep-copy-structured-clone",
+          "title": "Shallow vs Deep Copy & structuredClone()",
+          "durationMinutes": 10,
+          "difficulty": "Intermediate",
+          "runtimeBadge": "ECMAScript",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        }
+      ]
+    },
+    {
+      "id": "m08",
+      "code": "M08",
+      "slug": "lexical-scope-closures",
+      "title": "Lexical Scope, Closures, HOF & Recursion",
+      "track": "intermediate",
+      "description": "Lexical scope, closures, private state, var vs let loop trap, Higher-Order Functions aur Recursion.",
+      "topics": [
+        "Lexical Env & Closures",
+        "Private State & Loop Trap",
+        "Higher-Order Functions",
+        "Recursion Basics"
+      ],
+      "diagramId": "closure-bubble",
+      "status": "published",
+      "plannedLessonCount": 4,
+      "publishedLessonCount": 4,
+      "runtimeTags": [
+        "ECMAScript"
+      ],
+      "lessons": [
+        {
+          "slug": "lexical-scope-and-closures",
+          "title": "Lexical Scope & Closures (The Backpack Model)",
+          "durationMinutes": 13,
+          "difficulty": "Intermediate",
+          "runtimeBadge": "ECMAScript",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "private-state-and-loop-closure-trap",
+          "title": "Private State & The Classic var vs let Loop Trap",
+          "durationMinutes": 12,
+          "difficulty": "Intermediate",
+          "runtimeBadge": "ECMAScript",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "higher-order-functions",
+          "title": "Higher-Order Functions (Functions as First-Class Citizens)",
+          "durationMinutes": 11,
+          "difficulty": "Intermediate",
+          "runtimeBadge": "ECMAScript",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "recursion-basics",
+          "title": "Recursion Basics (Base Case & Stack Safety)",
+          "durationMinutes": 11,
+          "difficulty": "Intermediate",
+          "runtimeBadge": "ECMAScript",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        }
+      ]
+    },
+    {
+      "id": "m09",
+      "code": "M09",
+      "slug": "this-call-apply-bind-prototypes",
+      "title": "this, call/apply/bind & Prototypes",
+      "track": "intermediate",
+      "description": "this binding rules, arrow this, call/apply/bind, constructor prototypes aur modern Object.create chain.",
+      "topics": [
+        "this & Arrow Rules",
+        "call / apply / bind",
+        "Constructor Prototypes",
+        "Prototype Chain (Object.create)"
+      ],
+      "status": "published",
+      "plannedLessonCount": 4,
+      "publishedLessonCount": 4,
+      "runtimeTags": [
+        "ECMAScript"
+      ],
+      "lessons": [
+        {
+          "slug": "this-keyword-and-arrow-rules",
+          "title": "this Keyword Rules & Arrow Function this",
+          "durationMinutes": 12,
+          "difficulty": "Intermediate",
+          "runtimeBadge": "ECMAScript",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "call-apply-and-bind",
+          "title": "Explicit Binding: call(), apply() & bind()",
+          "durationMinutes": 11,
+          "difficulty": "Intermediate",
+          "runtimeBadge": "ECMAScript",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "constructor-functions-and-prototypes",
+          "title": "Constructor Functions & Prototypes",
+          "durationMinutes": 11,
+          "difficulty": "Intermediate",
+          "runtimeBadge": "ECMAScript",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "prototype-chain-object-create",
+          "title": "Prototype Chain & Object.create() (Replacing __proto__)",
+          "durationMinutes": 10,
+          "difficulty": "Intermediate",
+          "runtimeBadge": "ECMAScript",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        }
+      ],
+      "diagramId": "prototype-chain"
+    },
+    {
+      "id": "m10",
+      "code": "M10",
+      "slug": "dom-manipulation-events",
+      "title": "DOM & Browser Interaction",
+      "track": "intermediate",
+      "description": "DOM selection & traversal, safe textContent/DocumentFragment manipulation, Event Bubbling & Delegation, Forms validation & Reflow/Repaint.",
+      "topics": [
+        "Selection & Traversal",
+        "Manipulation & Fragment",
+        "Event Bubbling & Delegation",
+        "Forms & Reflow/Repaint"
+      ],
+      "diagramId": "dom-tree",
+      "status": "published",
+      "plannedLessonCount": 4,
+      "publishedLessonCount": 4,
+      "runtimeTags": [
+        "Web API"
+      ],
+      "lessons": [
+        {
+          "slug": "dom-selection-and-traversal",
+          "title": "DOM Selection and Traversal",
+          "durationMinutes": 13,
+          "difficulty": "Intermediate",
+          "runtimeBadge": "Web API",
+          "executionMode": "dom",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "dom-manipulation-dynamic-elements",
+          "title": "DOM Manipulation and Dynamic Elements",
+          "durationMinutes": 13,
+          "difficulty": "Intermediate",
+          "runtimeBadge": "Web API",
+          "executionMode": "dom",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "dom-events-bubbling-delegation",
+          "title": "Interactive DOM, Event Bubbling & Delegation",
+          "durationMinutes": 15,
+          "difficulty": "Intermediate",
+          "runtimeBadge": "Web API",
+          "executionMode": "dom",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "forms-validation-reflow-repaint",
+          "title": "Forms, Validation and Browser Reflow/Repaint",
+          "durationMinutes": 14,
+          "difficulty": "Intermediate",
+          "runtimeBadge": "Web API",
+          "executionMode": "dom",
+          "exerciseCount": 2,
+          "quizCount": 3
+        }
+      ]
+    },
+    {
+      "id": "m11",
+      "code": "M11",
+      "slug": "timers-callbacks-errors",
+      "title": "Timers, Callbacks & Error Handling",
+      "track": "intermediate",
+      "description": "setTimeout, setInterval & cleanup, callback flow, Callback Hell & error-first pattern, try/catch/finally & custom Error classes.",
+      "topics": [
+        "setTimeout & setInterval",
+        "Callback Flow",
+        "Callback Hell & Error-First",
+        "try/catch & Custom Errors"
+      ],
+      "diagramId": "timer-flow",
+      "status": "published",
+      "plannedLessonCount": 4,
+      "publishedLessonCount": 4,
+      "runtimeTags": [
+        "ECMAScript",
+        "Web API"
+      ],
+      "lessons": [
+        {
+          "slug": "settimeout-and-setinterval",
+          "title": "setTimeout and setInterval",
+          "durationMinutes": 12,
+          "difficulty": "Intermediate",
+          "runtimeBadge": "Web API",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "callback-functions-and-flow",
+          "title": "Callback Functions and Callback Flow",
+          "durationMinutes": 11,
+          "difficulty": "Intermediate",
+          "runtimeBadge": "ECMAScript",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "callback-hell-and-error-first",
+          "title": "Callback Hell and Error-First Patterns",
+          "durationMinutes": 12,
+          "difficulty": "Intermediate",
+          "runtimeBadge": "ECMAScript",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "try-catch-throw-custom-errors",
+          "title": "try/catch, throw and Custom Errors",
+          "durationMinutes": 13,
+          "difficulty": "Intermediate",
+          "runtimeBadge": "ECMAScript",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        }
+      ]
+    },
+    {
+      "id": "m12",
+      "code": "M12",
+      "slug": "promises-async-await-fetch",
+      "title": "Asynchronous JavaScript & HTTP",
+      "track": "intermediate",
+      "description": "Promise states, chaining & combinators (all/allSettled/race/any), async/await, Fetch API HTTP methods, res.ok & AbortController.",
+      "topics": [
+        "Promise States",
+        "Chaining & Combinators",
+        "async / await",
+        "Fetch API & AbortController"
+      ],
+      "diagramId": "promise-lifecycle",
+      "status": "published",
+      "plannedLessonCount": 4,
+      "publishedLessonCount": 4,
+      "runtimeTags": [
+        "ECMAScript",
+        "Web API"
+      ],
+      "lessons": [
+        {
+          "slug": "promise-fundamentals-and-states",
+          "title": "Promise Fundamentals and States",
+          "durationMinutes": 13,
+          "difficulty": "Intermediate",
+          "runtimeBadge": "ECMAScript",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "promise-chaining-and-combinators",
+          "title": "Promise Chaining, all, allSettled, race and any",
+          "durationMinutes": 14,
+          "difficulty": "Intermediate",
+          "runtimeBadge": "ECMAScript",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "async-await-and-error-handling",
+          "title": "async/await and Error Handling",
+          "durationMinutes": 13,
+          "difficulty": "Intermediate",
+          "runtimeBadge": "ECMAScript",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "fetch-api-http-abort-controller",
+          "title": "Fetch API, HTTP Methods, AbortController and API Integration",
+          "durationMinutes": 15,
+          "difficulty": "Intermediate",
+          "runtimeBadge": "Web API",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        }
+      ]
+    },
+    {
+      "id": "m13",
+      "code": "M13",
+      "slug": "storage-modules-web-apis",
+      "title": "Browser Storage & Web APIs",
+      "track": "intermediate",
+      "description": "localStorage/sessionStorage & JSON, Clipboard & Geolocation APIs, URL/URLSearchParams & History API, Mutation/Intersection/Resize Observers.",
+      "topics": [
+        "Storage & JSON",
+        "Clipboard & Geolocation",
+        "URL & History API",
+        "DOM Observers"
+      ],
+      "diagramId": "storage-compare",
+      "status": "published",
+      "plannedLessonCount": 4,
+      "publishedLessonCount": 4,
+      "runtimeTags": [
+        "Web API",
+        "ECMAScript"
+      ],
+      "lessons": [
+        {
+          "slug": "localstorage-sessionstorage-json",
+          "title": "localStorage, sessionStorage and JSON",
+          "durationMinutes": 12,
+          "difficulty": "Intermediate",
+          "runtimeBadge": "Web API",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "clipboard-and-geolocation-apis",
+          "title": "Clipboard API and Geolocation API",
+          "durationMinutes": 11,
+          "difficulty": "Intermediate",
+          "runtimeBadge": "Web API",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "url-searchparams-history-api",
+          "title": "URL, URLSearchParams and History API",
+          "durationMinutes": 11,
+          "difficulty": "Intermediate",
+          "runtimeBadge": "Web API",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "dom-observers-mutation-intersection-resize",
+          "title": "MutationObserver, IntersectionObserver and ResizeObserver",
+          "durationMinutes": 13,
+          "difficulty": "Intermediate",
+          "runtimeBadge": "Web API",
+          "executionMode": "dom",
+          "exerciseCount": 2,
+          "quizCount": 3
+        }
+      ]
+    },
+    {
+      "id": "m14",
+      "code": "M14",
+      "slug": "execution-context-event-loop",
+      "title": "Execution Context, Call Stack & Event Loop",
+      "track": "advanced",
+      "description": "GEC/FEC, Call Stack, Microtask vs Macrotask queue aur async prediction mastery.",
+      "topics": [
+        "Execution Context",
+        "Call Stack",
+        "Microtask Queue",
+        "Event Loop Order"
+      ],
+      "diagramId": "event-loop",
+      "status": "published",
+      "plannedLessonCount": 4,
+      "publishedLessonCount": 4,
+      "runtimeTags": [
+        "ECMAScript",
+        "Web API"
+      ],
+      "lessons": [
+        {
+          "slug": "global-and-function-execution-context",
+          "title": "Global & Function Execution Context (GEC & FEC)",
+          "durationMinutes": 13,
+          "difficulty": "Advanced",
+          "runtimeBadge": "ECMAScript",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "call-stack-and-stack-traces",
+          "title": "Call Stack (LIFO) & Reading Stack Traces",
+          "durationMinutes": 12,
+          "difficulty": "Advanced",
+          "runtimeBadge": "ECMAScript",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "microtask-vs-macrotask-queues",
+          "title": "Microtask Queue vs Macrotask (Task) Queue",
+          "durationMinutes": 14,
+          "difficulty": "Advanced",
+          "runtimeBadge": "Web API",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "event-loop-prediction-mastery",
+          "title": "Event Loop & async/await Prediction Mastery",
+          "durationMinutes": 14,
+          "difficulty": "Advanced",
+          "runtimeBadge": "ECMAScript",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        }
+      ]
+    },
+    {
+      "id": "m15",
+      "code": "M15",
+      "slug": "memory-symbols-oop",
+      "title": "Memory, Symbols & OOP (4 Pillars + Patterns)",
+      "track": "advanced",
+      "description": "Garbage Collection, leaks, WeakMap/WeakSet, Symbol, 4 OOP Pillars (Abstraction, Encapsulation, Inheritance, Polymorphism) & Patterns.",
+      "topics": [
+        "GC & Memory Leaks",
+        "Symbol, WeakSet & WeakMap",
+        "4 OOP Pillars (Classes)",
+        "Factory & Module Patterns"
+      ],
+      "status": "published",
+      "plannedLessonCount": 4,
+      "publishedLessonCount": 4,
+      "runtimeTags": [
+        "ECMAScript"
+      ],
+      "lessons": [
+        {
+          "slug": "garbage-collection-and-memory-leaks",
+          "title": "Garbage Collection & Memory Leak Prevention",
+          "durationMinutes": 12,
+          "difficulty": "Advanced",
+          "runtimeBadge": "ECMAScript",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "symbols-weakmap-and-weakset",
+          "title": "Symbol, WeakMap & WeakSet",
+          "durationMinutes": 12,
+          "difficulty": "Advanced",
+          "runtimeBadge": "ECMAScript",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "four-oop-pillars-es-classes",
+          "title": "The 4 OOP Pillars with Modern ES Classes",
+          "durationMinutes": 14,
+          "difficulty": "Advanced",
+          "runtimeBadge": "ECMAScript",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "factory-and-module-patterns",
+          "title": "Factory & Module Design Patterns",
+          "durationMinutes": 11,
+          "difficulty": "Advanced",
+          "runtimeBadge": "ECMAScript",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        }
+      ]
+    },
+    {
+      "id": "m16",
+      "code": "M16",
+      "slug": "performance-debounce-throttle",
+      "title": "Performance: Debounce, Throttle & Debugger",
+      "track": "advanced",
+      "description": "Search debounce, scroll/resize throttle, DOM batching & Debugger breakpoints.",
+      "topics": [
+        "Debounce",
+        "Throttle",
+        "Debugger Breakpoints",
+        "DocumentFragment Batching"
+      ],
+      "diagramId": "debounce-throttle",
+      "status": "published",
+      "plannedLessonCount": 4,
+      "publishedLessonCount": 4,
+      "runtimeTags": [
+        "ECMAScript",
+        "Web API"
+      ],
+      "lessons": [
+        {
+          "slug": "debounce-search-and-inputs",
+          "title": "Debounce: Stop Spamming APIs on Rapid Typing",
+          "durationMinutes": 13,
+          "difficulty": "Advanced",
+          "runtimeBadge": "ECMAScript",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "throttle-scroll-resize-events",
+          "title": "Throttle: Steady Execution Under Continuous Bursts",
+          "durationMinutes": 12,
+          "difficulty": "Advanced",
+          "runtimeBadge": "ECMAScript",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "debugger-breakpoints-and-profiling",
+          "title": "Debugger Statement, Breakpoints & Timing",
+          "durationMinutes": 11,
+          "difficulty": "Advanced",
+          "runtimeBadge": "Web API",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "dom-batching-and-frame-optimization",
+          "title": "DocumentFragment Batching & Rendering Performance",
+          "durationMinutes": 12,
+          "difficulty": "Advanced",
+          "runtimeBadge": "Web API",
+          "executionMode": "dom",
+          "exerciseCount": 2,
+          "quizCount": 3
+        }
+      ]
+    },
+    {
+      "id": "m17",
+      "code": "M17",
+      "slug": "architecture-security-basics",
+      "title": "Clean Architecture & Security Basics",
+      "track": "professional",
+      "description": "Clean pure functions, centralized error handling, API response design, Auth flows, XSS, CSRF & CSP.",
+      "topics": [
+        "Pure Functions",
+        "Error Architecture",
+        "XSS & Sanitization",
+        "Auth Token Safety"
+      ],
+      "status": "published",
+      "plannedLessonCount": 4,
+      "publishedLessonCount": 4,
+      "runtimeTags": [
+        "ECMAScript",
+        "Web API"
+      ],
+      "lessons": [
+        {
+          "slug": "pure-functions-and-immutability",
+          "title": "Pure Functions, Side Effects & Immutability",
+          "durationMinutes": 11,
+          "difficulty": "Advanced",
+          "runtimeBadge": "ECMAScript",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "centralized-error-and-api-design",
+          "title": "Centralized Error Handling & Result Envelopes",
+          "durationMinutes": 11,
+          "difficulty": "Advanced",
+          "runtimeBadge": "ECMAScript",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "xss-sanitization-and-csp",
+          "title": "XSS Prevention, Sanitization & CSP",
+          "durationMinutes": 12,
+          "difficulty": "Advanced",
+          "runtimeBadge": "Web API",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "auth-token-and-csrf-safety",
+          "title": "Auth Flows, Cookies & CSRF Safety",
+          "durationMinutes": 11,
+          "difficulty": "Advanced",
+          "runtimeBadge": "Web API",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        }
+      ]
+    },
+    {
+      "id": "m18",
+      "code": "M18",
+      "slug": "interview-mastery-polyfills",
+      "title": "Interview Mastery & Polyfills",
+      "track": "professional",
+      "description": "Nested data drills, output-prediction challenges aur custom polyfills (myMap, myBind, myDebounce).",
+      "topics": [
+        "Output Drills",
+        "Bug Hunts",
+        "Custom Polyfills",
+        "Architecture Q&A"
+      ],
+      "status": "published",
+      "plannedLessonCount": 4,
+      "publishedLessonCount": 4,
+      "runtimeTags": [
+        "ECMAScript"
+      ],
+      "lessons": [
+        {
+          "slug": "output-prediction-drills",
+          "title": "Output-Prediction Interview Drills",
+          "durationMinutes": 12,
+          "difficulty": "Advanced",
+          "runtimeBadge": "ECMAScript",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "bug-hunts-and-nested-data-drills",
+          "title": "Bug Hunts & Nested Data Transformation Drills",
+          "durationMinutes": 13,
+          "difficulty": "Advanced",
+          "runtimeBadge": "ECMAScript",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "custom-polyfills-map-bind-debounce",
+          "title": "Custom Polyfills: myMap, myReduce, myBind & myDebounce",
+          "durationMinutes": 15,
+          "difficulty": "Advanced",
+          "runtimeBadge": "ECMAScript",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "architecture-tradeoff-qa",
+          "title": "Architecture & Senior Trade-Off Q&A",
+          "durationMinutes": 11,
+          "difficulty": "Advanced",
+          "runtimeBadge": "ECMAScript",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        }
+      ]
+    },
+    {
+      "id": "m19",
+      "code": "M19",
+      "slug": "tooling-npm-vite-env",
+      "title": "Tooling: npm, package.json, Vite & Env",
+      "track": "professional",
+      "description": "Modern JS workflow: npm scripts, package.json dependencies, Vite bundling/transpilation aur environment secrets hygiene.",
+      "topics": [
+        "npm & package.json",
+        "Vite & Bundling",
+        "Transpilation",
+        "Env Config & Secrets"
+      ],
+      "status": "published",
+      "plannedLessonCount": 3,
+      "publishedLessonCount": 3,
+      "runtimeTags": [
+        "Node.js",
+        "ECMAScript"
+      ],
+      "lessons": [
+        {
+          "slug": "npm-package-json-and-semver",
+          "title": "npm, package.json, Lockfiles & SemVer",
+          "durationMinutes": 11,
+          "difficulty": "Intermediate",
+          "runtimeBadge": "Node.js",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "vite-bundling-transpilation-treeshaking",
+          "title": "Vite, Transpilation, Bundling & Tree-Shaking",
+          "durationMinutes": 11,
+          "difficulty": "Intermediate",
+          "runtimeBadge": "Node.js",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "env-config-and-secrets-hygiene",
+          "title": "Environment Config & Secrets Hygiene",
+          "durationMinutes": 10,
+          "difficulty": "Intermediate",
+          "runtimeBadge": "Node.js",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        }
+      ]
+    },
+    {
+      "id": "m20",
+      "code": "M20",
+      "slug": "testing-and-capstone-architecture",
+      "title": "Testing Fundamentals & Capstone Architecture",
+      "track": "professional",
+      "description": "Unit vs integration testing mindset, pure testable functions, assertions aur end-to-end modular application design.",
+      "topics": [
+        "Testing Fundamentals",
+        "Pure Testable Functions",
+        "Assertions",
+        "Capstone Architecture"
+      ],
+      "status": "published",
+      "plannedLessonCount": 3,
+      "publishedLessonCount": 3,
+      "runtimeTags": [
+        "ECMAScript",
+        "Node.js"
+      ],
+      "lessons": [
+        {
+          "slug": "testing-pyramid-and-aaa-pattern",
+          "title": "Testing Fundamentals: Pyramid & AAA Pattern",
+          "durationMinutes": 11,
+          "difficulty": "Intermediate",
+          "runtimeBadge": "ECMAScript",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "writing-testable-code-and-async-tests",
+          "title": "Writing Testable Code & Async Test Verification",
+          "durationMinutes": 11,
+          "difficulty": "Intermediate",
+          "runtimeBadge": "ECMAScript",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "capstone-modular-app-architecture",
+          "title": "Capstone Architecture: Putting M01–M20 Together",
+          "durationMinutes": 13,
+          "difficulty": "Advanced",
+          "runtimeBadge": "ECMAScript",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        }
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "id": "p01",
+      "slug": "smart-calculator",
+      "number": 1,
+      "title": "Smart Calculator",
+      "level": "Beginner",
+      "requiredModules": [
+        "M01",
+        "M02",
+        "M03",
+        "M04",
+        "M05"
+      ],
+      "description": "Clean arithmetic calculator with divide-by-zero protection, history aur validation.",
+      "features": [
+        "Operations",
+        "Zero-division guard",
+        "Input validation",
+        "History"
+      ],
+      "status": "planned",
+      "problemStatement": "Build a crash-proof browser calculator that handles invalid inputs and division by zero cleanly."
+    },
+    {
+      "id": "p02",
+      "slug": "guess-my-number",
+      "number": 2,
+      "title": "Guess My Number Game",
+      "level": "Beginner",
+      "requiredModules": [
+        "M01",
+        "M02",
+        "M03",
+        "M04",
+        "M05"
+      ],
+      "description": "Interactive guessing game: Random secret (1–20), validation, score & highscore tracking.",
+      "features": [
+        "Math.random()",
+        "DOM feedback",
+        "Score & Highscore",
+        "Clean Reset State"
+      ],
+      "status": "ready",
+      "starterHtml": "<div class=\"card\">\n  <h2>Guess My Number (1 - 20)</h2>\n  <p id=\"msg\" class=\"msg\">Number guess karke Check dabayein!</p>\n  <div class=\"row\">\n    <input id=\"guess\" type=\"number\" min=\"1\" max=\"20\" placeholder=\"1-20\" />\n    <button id=\"checkBtn\">Check</button>\n    <button id=\"resetBtn\" class=\"ghost\">Reset</button>\n  </div>\n  <p class=\"meta\">Score: <strong id=\"score\">10</strong> | Highscore: <strong id=\"best\">0</strong></p>\n</div>",
+      "starterCss": "body { font-family: system-ui, sans-serif; margin: 0; padding: 16px; background: #f1f5f9; color: #0f172a; }\n.card { background: #fff; border-radius: 14px; padding: 20px; border: 1px solid #e2e8f0; max-width: 420px; margin: 0 auto; }\nh2 { margin: 0 0 8px; font-size: 1.2rem; }\n.msg { padding: 10px 12px; border-radius: 8px; background: #eef2ff; color: #3730a3; font-weight: 600; }\n.row { display: flex; gap: 8px; margin: 14px 0; }\ninput { flex: 1; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; }\nbutton { padding: 8px 14px; border: 0; border-radius: 8px; background: #4f46e5; color: #fff; font-weight: 600; cursor: pointer; }\nbutton.ghost { background: #e2e8f0; color: #0f172a; }\n.meta { margin: 0; font-size: 14px; color: #475569; }",
+      "starterJs": "let secret = Math.floor(Math.random() * 20) + 1;\nlet score = 10;\nlet highscore = 0;\n\nconst msgEl = document.getElementById('msg');\nconst guessEl = document.getElementById('guess');\nconst scoreEl = document.getElementById('score');\nconst bestEl = document.getElementById('best');\n\nconsole.log('Secret generated! Game ready.');\n\ndocument.getElementById('checkBtn').addEventListener('click', () => {\n  const guess = Number(guessEl.value);\n  if (!guess || guess < 1 || guess > 20) {\n    msgEl.textContent = 'Please enter a number between 1 and 20!';\n    return;\n  }\n  if (guess === secret) {\n    msgEl.textContent = `Correct! Secret number tha ${secret}.`;\n    if (score > highscore) {\n      highscore = score;\n      bestEl.textContent = highscore;\n    }\n    console.log('Winner! Score:', score);\n  } else if (score > 1) {\n    score--;\n    scoreEl.textContent = score;\n    msgEl.textContent = guess > secret ? 'Too high! Thoda chhota guess karo.' : 'Too low! Thoda bada guess karo.';\n  } else {\n    score = 0;\n    scoreEl.textContent = 0;\n    msgEl.textContent = `Game Over! Secret tha ${secret}. Reset dabayein.`;\n  }\n});\n\ndocument.getElementById('resetBtn').addEventListener('click', () => {\n  secret = Math.floor(Math.random() * 20) + 1;\n  score = 10;\n  scoreEl.textContent = score;\n  guessEl.value = '';\n  msgEl.textContent = 'Naya game start! 1-20 guess karein.';\n  console.log('Game reset.');\n});"
+    },
+    {
+      "id": "p03",
+      "slug": "student-marks-calculator",
+      "number": 3,
+      "title": "Student Marks Calculator",
+      "level": "Beginner",
+      "requiredModules": [
+        "M05",
+        "M06",
+        "M07"
+      ],
+      "description": "Subject marks entry, total/average, grade classification aur pass/fail summary.",
+      "features": [
+        "Array reduce()",
+        "Grade rules",
+        "Pass/Fail",
+        "Summary card"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "p04",
+      "slug": "digital-clock",
+      "number": 4,
+      "title": "Live Digital Clock",
+      "level": "Beginner",
+      "requiredModules": [
+        "M06",
+        "M11"
+      ],
+      "description": "Interactive project featuring Pause/Resume, 12h/24h toggle aur Intl.DateTimeFormat.",
+      "features": [
+        "setInterval()",
+        "clearInterval()",
+        "Intl.DateTimeFormat",
+        "12h/24h Toggle"
+      ],
+      "status": "ready",
+      "starterHtml": "<div class=\"clock-card\">\n  <div class=\"label\">IST / Local Live Clock</div>\n  <div id=\"time\" class=\"time\">--:--:--</div>\n  <div id=\"date\" class=\"date\">Loading date...</div>\n  <div class=\"actions\">\n    <button id=\"toggleRun\">Pause</button>\n    <button id=\"toggleFmt\" class=\"alt\">Switch to 24h</button>\n  </div>\n</div>",
+      "starterCss": "body { font-family: system-ui, sans-serif; margin: 0; padding: 16px; background: #0f172a; color: #f8fafc; }\n.clock-card { background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 22px; text-align: center; max-width: 380px; margin: 0 auto; }\n.label { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #94a3b8; }\n.time { font-family: monospace; font-size: 2.2rem; font-weight: 700; margin: 10px 0 4px; color: #f7df1e; }\n.date { font-size: 14px; color: #cbd5e1; margin-bottom: 14px; }\n.actions { display: flex; justify-content: center; gap: 8px; }\nbutton { border: 0; border-radius: 8px; padding: 8px 14px; font-weight: 600; cursor: pointer; background: #4f46e5; color: #fff; }\nbutton.alt { background: #334155; color: #f8fafc; }",
+      "starterJs": "let is24Hour = false;\nlet running = true;\n\nconst timeEl = document.getElementById('time');\nconst dateEl = document.getElementById('date');\nconst runBtn = document.getElementById('toggleRun');\nconst fmtBtn = document.getElementById('toggleFmt');\n\nfunction renderClock() {\n  const now = new Date();\n  timeEl.textContent = new Intl.DateTimeFormat('en-IN', {\n    hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: !is24Hour\n  }).format(now);\n  dateEl.textContent = new Intl.DateTimeFormat('en-IN', {\n    weekday: 'long', day: 'numeric', month: 'short', year: 'numeric'\n  }).format(now);\n}\n\nrenderClock();\nlet timerId = setInterval(renderClock, 1000);\nconsole.log('Clock started with intervalId:', timerId);\n\nrunBtn.addEventListener('click', () => {\n  if (running) {\n    clearInterval(timerId);\n    running = false;\n    runBtn.textContent = 'Resume';\n    console.log('Clock paused');\n  } else {\n    renderClock();\n    timerId = setInterval(renderClock, 1000);\n    running = true;\n    runBtn.textContent = 'Pause';\n    console.log('Clock resumed');\n  }\n});\n\nfmtBtn.addEventListener('click', () => {\n  is24Hour = !is24Hour;\n  fmtBtn.textContent = is24Hour ? 'Switch to 12h' : 'Switch to 24h';\n  renderClock();\n});"
+    },
+    {
+      "id": "p05",
+      "slug": "interactive-quiz-app",
+      "number": 5,
+      "title": "Interactive Quiz Application",
+      "level": "Beginner",
+      "requiredModules": [
+        "M07",
+        "M10"
+      ],
+      "description": "Multi-question quiz engine with instant feedback, scoring aur explanation review.",
+      "features": [
+        "Dynamic DOM",
+        "Score tracking",
+        "Review mode",
+        "Retake"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "p06",
+      "slug": "todo-crud-storage",
+      "number": 6,
+      "title": "Todo Application (CRUD + Storage)",
+      "level": "Intermediate",
+      "requiredModules": [
+        "M07",
+        "M10",
+        "M13"
+      ],
+      "description": "Add, edit, complete, delete tasks with filters aur localStorage persistence.",
+      "features": [
+        "Event delegation",
+        "CRUD state",
+        "Filters",
+        "localStorage"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "p07",
+      "slug": "employee-management-core",
+      "number": 7,
+      "title": "Employee Management System (Core)",
+      "level": "Intermediate",
+      "requiredModules": [
+        "M07",
+        "M10",
+        "M13"
+      ],
+      "description": "Employee directory with department filters, search, sort aur form validation.",
+      "features": [
+        "CRUD",
+        "Search & Sort",
+        "Validation",
+        "Role filter"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "p08",
+      "slug": "product-listing-search",
+      "number": 8,
+      "title": "Product Listing & Search",
+      "level": "Intermediate",
+      "requiredModules": [
+        "M07",
+        "M10"
+      ],
+      "description": "Filterable e-commerce catalog grid with price sorting aur INR formatting.",
+      "features": [
+        "filter()",
+        "toSorted()",
+        "Intl INR",
+        "Empty state"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "p09",
+      "slug": "ecommerce-shopping-cart",
+      "number": 9,
+      "title": "Shopping Cart",
+      "level": "Intermediate",
+      "requiredModules": [
+        "M07",
+        "M10",
+        "M13"
+      ],
+      "description": "Add/remove items, qty controls, coupon discount, GST summary aur persistence.",
+      "features": [
+        "reduce()",
+        "Discount rules",
+        "GST calc",
+        "localStorage"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "p10",
+      "slug": "expense-tracker",
+      "number": 10,
+      "title": "Expense Tracker",
+      "level": "Intermediate",
+      "requiredModules": [
+        "M07",
+        "M10",
+        "M13"
+      ],
+      "description": "Track income/expenses, category totals, live balance aur persistent history.",
+      "features": [
+        "Transactions",
+        "Balance math",
+        "Categories",
+        "Persistence"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "p11",
+      "slug": "form-validation-app",
+      "number": 11,
+      "title": "Form Validation Application",
+      "level": "Intermediate",
+      "requiredModules": [
+        "M06",
+        "M10"
+      ],
+      "description": "Accessible registration form with real-time email, phone aur password rules.",
+      "features": [
+        "trim/regex",
+        "aria-invalid",
+        "Inline errors",
+        "Strength meter"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "p12",
+      "slug": "qr-code-generator",
+      "number": 12,
+      "title": "QR Code Generator",
+      "level": "Intermediate",
+      "requiredModules": [
+        "M10",
+        "M13"
+      ],
+      "description": "Offline-safe QR code layout plan with input validation and canvas PNG export.",
+      "features": [
+        "Canvas API",
+        "Input validation",
+        "Download PNG",
+        "Offline-safe"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "p13",
+      "slug": "weather-fetch-app",
+      "number": 13,
+      "title": "Weather Application (Fetch API)",
+      "level": "Advanced",
+      "requiredModules": [
+        "M12"
+      ],
+      "description": "Live weather lookup with loading, 404/network error states aur retry button.",
+      "features": [
+        "async/await",
+        "res.ok guard",
+        "Loading UI",
+        "Retry"
+      ],
+      "status": "planned",
+      "problemStatement": "Show real-time city weather gracefully across loading, success, 404 city-not-found, and offline error states.",
+      "milestones": [
+        "Design input + search button UI",
+        "Build async weather adapter with res.ok guard",
+        "Add loading/error/retry UX states"
+      ],
+      "validationRules": [
+        "Reject blank city names",
+        "Trim & encode city queries via URLSearchParams"
+      ],
+      "errorScenarios": [
+        "HTTP 404 unknown city",
+        "Network offline timeout",
+        "Invalid JSON body"
+      ],
+      "acceptanceCriteria": [
+        "Clear empty/loading/error states",
+        "XSS-safe textContent rendering",
+        "Retry button re-triggers lookup"
+      ]
+    },
+    {
+      "id": "p14",
+      "slug": "github-user-search",
+      "number": 14,
+      "title": "GitHub User Search",
+      "level": "Advanced",
+      "requiredModules": [
+        "M12",
+        "M16"
+      ],
+      "description": "Search GitHub profiles cleanly with debounced input aur AbortController cancellation.",
+      "features": [
+        "Debounce",
+        "AbortController",
+        "404 handling",
+        "Profile card"
+      ],
+      "status": "planned",
+      "problemStatement": "Prevent stale search results and API spam when learners rapidly type GitHub usernames.",
+      "milestones": [
+        "Add debounced search handler (300ms)",
+        "Attach AbortController signal",
+        "Render safe profile card with 404 state"
+      ],
+      "validationRules": [
+        "Ignore queries shorter than 2 chars",
+        "Cancel previous in-flight request"
+      ],
+      "errorScenarios": [
+        "404 user not found",
+        "429/403 rate limit hit",
+        "Aborted request ignored silently"
+      ],
+      "acceptanceCriteria": [
+        "No duplicate calls while typing",
+        "AbortError never shows red error banner"
+      ]
+    },
+    {
+      "id": "p15",
+      "slug": "movie-search-app",
+      "number": 15,
+      "title": "Movie Search Application",
+      "level": "Advanced",
+      "requiredModules": [
+        "M12",
+        "M13"
+      ],
+      "description": "Query-param synced search results, pagination aur safe textContent rendering.",
+      "features": [
+        "URLSearchParams",
+        "Pagination",
+        "XSS-safe DOM",
+        "Error states"
+      ],
+      "status": "planned",
+      "problemStatement": "Keep movie search query and page number shareable via URL query parameters.",
+      "milestones": [
+        "Sync filters with URLSearchParams",
+        "Build pagination controls",
+        "Render cards via createElement + textContent"
+      ],
+      "validationRules": [
+        "Clamp page >= 1",
+        "Encode special chars in query string"
+      ],
+      "errorScenarios": [
+        "Empty search results",
+        "Malformed URL page param"
+      ],
+      "acceptanceCriteria": [
+        "Shareable URL restores state",
+        "Zero innerHTML injection"
+      ]
+    },
+    {
+      "id": "p16",
+      "slug": "debounced-search-autocomplete",
+      "number": 16,
+      "title": "Debounced Search Autocomplete",
+      "level": "Advanced",
+      "requiredModules": [
+        "M08",
+        "M16"
+      ],
+      "description": "Closure-powered debounce input with keyboard arrow selection aur highlight.",
+      "features": [
+        "Closure debounce",
+        "Keyboard nav",
+        "Highlight",
+        "Zero spam"
+      ],
+      "status": "ready",
+      "problemStatement": "Stop excessive API calls during typing while offering fast keyboard-accessible autocomplete suggestions.",
+      "milestones": [
+        "Build closure-based debounce(fn, 250)",
+        "Track keystrokes vs executed searches",
+        "Add ArrowUp/ArrowDown/Enter keyboard nav"
+      ],
+      "validationRules": [
+        "Trim input before matching",
+        "Escape/clear resets active index"
+      ],
+      "errorScenarios": [
+        "Zero matches empty state",
+        "Rapid typing burst"
+      ],
+      "acceptanceCriteria": [
+        "API counter stays far lower than keystrokes",
+        "Full keyboard selection works",
+        "XSS-safe DOM rendering"
+      ],
+      "starterHtml": "<div class=\"app\">\n  <div class=\"head\">\n    <h3>Smart Search Autocomplete</h3>\n    <span class=\"pill\" id=\"stats\">Keys: 0 | Searches: 0</span>\n  </div>\n  <input id=\"q\" type=\"search\" placeholder=\"Type e.g. pro, dom, async, map...\" autocomplete=\"off\" />\n  <ul id=\"list\" role=\"listbox\" aria-label=\"Suggestions\"></ul>\n  <p class=\"hint\" id=\"picked\">Use ↑ ↓ arrows and Enter (or click) to pick.</p>\n</div>",
+      "starterCss": "body { font-family: system-ui, sans-serif; margin: 0; padding: 14px; background: #0f172a; color: #f1f5f9; }\n.app { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 16px; max-width: 440px; margin: 0 auto; }\n.head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }\nh3 { margin: 0; font-size: 1rem; }\n.pill { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: rgba(45,212,191,.15); color: #2dd4bf; }\ninput { width: 100%; box-sizing: border-box; padding: 9px 11px; border-radius: 9px; border: 1px solid #475569; background: #0f172a; color: #f8fafc; font-size: 14px; }\nul { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 4px; }\nli { padding: 7px 10px; border-radius: 8px; background: #0f172a; border: 1px solid #334155; cursor: pointer; font-size: 13px; }\nli.active, li:hover { background: rgba(129,140,248,.22); border-color: #818cf8; color: #fff; }\n.hint { margin: 10px 0 0; font-size: 12px; color: #94a3b8; }",
+      "starterJs": "const topics = [\n  'Closures & Lexical Scope', 'Promises & Combinators', 'async/await Error Handling',\n  'DOM Event Delegation', 'Debounce & Throttle', 'Prototype Chain',\n  'Array map, filter, reduce', 'Fetch API & AbortController',\n  'MutationObserver & ResizeObserver', 'WeakMap & Symbols', 'Custom Polyfills'\n];\n\nfunction debounce(fn, delay) {\n  let id;\n  return (...args) => {\n    clearTimeout(id);\n    id = setTimeout(() => fn(...args), delay);\n  };\n}\n\nlet keyCount = 0;\nlet searchCount = 0;\nlet activeIndex = -1;\nlet matches = [];\n\nconst input = document.getElementById('q');\nconst list = document.getElementById('list');\nconst stats = document.getElementById('stats');\nconst picked = document.getElementById('picked');\n\nfunction updateStats() {\n  stats.textContent = `Keys: ${keyCount} | Searches: ${searchCount}`;\n}\n\nfunction render(items) {\n  const frag = document.createDocumentFragment();\n  if (!items.length) {\n    const li = document.createElement('li');\n    li.textContent = 'No matching topics found.';\n    frag.appendChild(li);\n  } else {\n    items.forEach((txt, i) => {\n      const li = document.createElement('li');\n      li.textContent = txt; // XSS-safe!\n      li.dataset.index = String(i);\n      if (i === activeIndex) li.classList.add('active');\n      frag.appendChild(li);\n    });\n  }\n  list.replaceChildren(frag);\n}\n\nconst runSearch = debounce((raw) => {\n  searchCount++;\n  const q = raw.trim().toLowerCase();\n  matches = q ? topics.filter((t) => t.toLowerCase().includes(q)) : topics.slice(0, 5);\n  activeIndex = matches.length ? 0 : -1;\n  render(matches);\n  updateStats();\n  console.log('Debounced search:', q || '(default)', '->', matches.length, 'hits');\n}, 250);\n\ninput.addEventListener('input', () => {\n  keyCount++;\n  updateStats();\n  runSearch(input.value);\n});\n\ninput.addEventListener('keydown', (e) => {\n  if (!matches.length) return;\n  if (e.key === 'ArrowDown') {\n    e.preventDefault();\n    activeIndex = (activeIndex + 1) % matches.length;\n    render(matches);\n  } else if (e.key === 'ArrowUp') {\n    e.preventDefault();\n    activeIndex = (activeIndex - 1 + matches.length) % matches.length;\n    render(matches);\n  } else if (e.key === 'Enter' && activeIndex >= 0) {\n    picked.textContent = 'Selected: ' + matches[activeIndex];\n    console.log('Picked:', matches[activeIndex]);\n  }\n});\n\nlist.addEventListener('click', (e) => {\n  const li = e.target.closest('li[data-index]');\n  if (!li) return;\n  const val = matches[Number(li.dataset.index)];\n  picked.textContent = 'Selected: ' + val;\n  input.value = val;\n  console.log('Clicked:', val);\n});\n\nmatches = topics.slice(0, 5);\nrender(matches);\nconsole.log('Autocomplete ready (250ms debounce active!)');"
+    },
+    {
+      "id": "p17",
+      "slug": "fetch-user-post-manager",
+      "number": 17,
+      "title": "Fetch User & Post Manager",
+      "level": "Advanced",
+      "requiredModules": [
+        "M12"
+      ],
+      "description": "Full CRUD client supporting GET/POST/PUT/DELETE with clean error UX.",
+      "features": [
+        "REST verbs",
+        "res.ok guard",
+        "Optimistic UI",
+        "Error handling"
+      ],
+      "status": "planned",
+      "problemStatement": "Manage CRUD posts against a REST endpoint using GET, POST, PUT, and DELETE with clean error envelopes.",
+      "milestones": [
+        "Build centralized API adapter",
+        "Implement create/update/delete handlers",
+        "Add optimistic rollback on failure"
+      ],
+      "validationRules": [
+        "Validate non-empty title & body",
+        "Check res.ok before parsing JSON"
+      ],
+      "errorScenarios": [
+        "HTTP 400 validation error",
+        "HTTP 500 server failure"
+      ],
+      "acceptanceCriteria": [
+        "Uniform Result envelope used",
+        "User-friendly error banner"
+      ]
+    },
+    {
+      "id": "p18",
+      "slug": "ecommerce-frontend-capstone",
+      "number": 18,
+      "title": "E-commerce Frontend Capstone",
+      "level": "Advanced",
+      "requiredModules": [
+        "M01",
+        "M07",
+        "M10",
+        "M12",
+        "M13",
+        "M17"
+      ],
+      "description": "Full storefront with catalog, search, filters, cart, checkout aur modular ES structure.",
+      "features": [
+        "ES Modules",
+        "Cart + Checkout",
+        "Persistence",
+        "Clean layers"
+      ],
+      "status": "planned",
+      "problemStatement": "Combine catalog filtering, cart totals, persistence, and modular architecture into one storefront capstone.",
+      "milestones": [
+        "Create pure cart domain module",
+        "Add safe JSON storage adapter",
+        "Build delegated storefront UI"
+      ],
+      "validationRules": [
+        "Quantity >= 1",
+        "Safe coupon bounds"
+      ],
+      "errorScenarios": [
+        "Corrupt storage JSON fallback",
+        "Empty cart checkout blocked"
+      ],
+      "acceptanceCriteria": [
+        "Pure core testable without DOM",
+        "Zero console errors"
+      ]
+    },
+    {
+      "id": "p19",
+      "slug": "task-management-dashboard",
+      "number": 19,
+      "title": "Task Management Dashboard",
+      "level": "Advanced",
+      "requiredModules": [
+        "M01",
+        "M10",
+        "M13",
+        "M17",
+        "M20"
+      ],
+      "description": "Status-grouped board with CRUD, filters, search, storage aur testable core logic.",
+      "features": [
+        "Kanban state",
+        "Filters",
+        "Pure services",
+        "Unit tests"
+      ],
+      "status": "ready",
+      "problemStatement": "Build a clean 3-layer Task Management Dashboard separating pure state core, safe storage adapter, and thin delegated UI.",
+      "milestones": [
+        "Pure immutable add/toggle/delete/filter helpers",
+        "Safe storage adapter with memory fallback",
+        "Delegated UI with search, status filters & empty state"
+      ],
+      "validationRules": [
+        "Reject blank/whitespace-only task titles",
+        "Keep titles rendered safely with textContent"
+      ],
+      "errorScenarios": [
+        "Blocked localStorage fallback",
+        "Empty filter results state"
+      ],
+      "acceptanceCriteria": [
+        "Add, toggle, delete & filter work live",
+        "Zero innerHTML XSS risks",
+        "Shows accurate Todo/Done counters"
+      ],
+      "starterHtml": "<div class=\"app\">\n  <div class=\"head\">\n    <h3>Task Dashboard</h3>\n    <span class=\"pill\" id=\"summary\">Todo: 2 | Done: 1</span>\n  </div>\n  <form id=\"taskForm\" class=\"row\">\n    <input id=\"title\" placeholder=\"Add a new task...\" />\n    <button type=\"submit\">Add</button>\n  </form>\n  <div class=\"filters\">\n    <button data-filter=\"all\" class=\"fbtn active\">All</button>\n    <button data-filter=\"todo\" class=\"fbtn\">Todo</button>\n    <button data-filter=\"done\" class=\"fbtn\">Done</button>\n  </div>\n  <ul id=\"tasks\"></ul>\n  <p class=\"msg\" id=\"msg\"></p>\n</div>",
+      "starterCss": "body { font-family: system-ui, sans-serif; margin: 0; padding: 14px; background: #0f172a; color: #f1f5f9; }\n.app { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 16px; max-width: 460px; margin: 0 auto; }\n.head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }\nh3 { margin: 0; font-size: 1rem; }\n.pill { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: rgba(129,140,248,.18); color: #a5b4fc; }\n.row { display: flex; gap: 6px; margin-bottom: 10px; }\ninput { flex: 1; padding: 8px 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; }\nbutton { border: 0; border-radius: 8px; padding: 7px 12px; background: #818cf8; color: #0f172a; font-weight: 700; cursor: pointer; }\n.filters { display: flex; gap: 6px; margin-bottom: 10px; }\n.fbtn { background: #0f172a; color: #cbd5e1; border: 1px solid #334155; font-size: 12px; padding: 4px 10px; }\n.fbtn.active { background: #2dd4bf; color: #0f172a; border-color: #2dd4bf; }\nul { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }\nli { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 8px; background: #0f172a; border: 1px solid #334155; font-size: 13px; }\nli.done span { text-decoration: line-through; color: #64748b; }\n.del { background: #ef4444; color: #fff; font-size: 11px; padding: 3px 8px; }\n.tog { background: #334155; color: #f8fafc; font-size: 11px; padding: 3px 8px; }\n.msg { margin: 8px 0 0; font-size: 12px; color: #fbbf24; }",
+      "starterJs": "// Layer 1: Pure Immutable Domain Store\nconst addTask = (list, rawTitle) => {\n  const title = rawTitle.trim();\n  if (!title) return { ok: false, error: 'Task title cannot be empty.' };\n  return { ok: true, data: [{ id: Date.now(), title, done: false }, ...list] };\n};\nconst toggleTask = (list, id) => list.map((t) => (t.id === id ? { ...t, done: !t.done } : t));\nconst removeTask = (list, id) => list.filter((t) => t.id !== id);\nconst filterTasks = (list, f) => f === 'all' ? list : list.filter((t) => (f === 'done' ? t.done : !t.done));\n\n// Layer 2: Safe Storage Adapter (Memory fallback for sandbox)\nfunction createStore(seed) {\n  let raw = JSON.stringify(seed);\n  try {\n    localStorage.setItem('__t', '1');\n    localStorage.removeItem('__t');\n    return {\n      load: () => { try { return JSON.parse(localStorage.getItem('jsa_p19') || 'null') || seed; } catch { return seed; } },\n      save: (v) => localStorage.setItem('jsa_p19', JSON.stringify(v))\n    };\n  } catch {\n    return { load: () => JSON.parse(raw), save: (v) => { raw = JSON.stringify(v); } };\n  }\n}\n\n// Layer 3: Thin Delegated UI\nconst store = createStore([\n  { id: 1, title: 'Review Event Loop notes', done: true },\n  { id: 2, title: 'Write unit tests', done: false },\n  { id: 3, title: 'Ship portfolio project', done: false }\n]);\n\nlet tasks = store.load();\nlet currentFilter = 'all';\n\nconst ul = document.getElementById('tasks');\nconst form = document.getElementById('taskForm');\nconst input = document.getElementById('title');\nconst summary = document.getElementById('summary');\nconst msg = document.getElementById('msg');\n\nfunction render() {\n  const done = tasks.filter((t) => t.done).length;\n  summary.textContent = `Todo: ${tasks.length - done} | Done: ${done}`;\n\n  const visible = filterTasks(tasks, currentFilter);\n  const frag = document.createDocumentFragment();\n  if (!visible.length) {\n    const li = document.createElement('li');\n    li.textContent = 'No tasks in this view.';\n    frag.appendChild(li);\n  } else {\n    visible.forEach((t) => {\n      const li = document.createElement('li');\n      if (t.done) li.classList.add('done');\n      const span = document.createElement('span');\n      span.textContent = t.title; // XSS-safe!\n      const actions = document.createElement('div');\n      actions.style.display = 'flex';\n      actions.style.gap = '4px';\n      const tog = document.createElement('button');\n      tog.className = 'tog';\n      tog.dataset.action = 'toggle';\n      tog.dataset.id = String(t.id);\n      tog.textContent = t.done ? 'Undo' : 'Done';\n      const del = document.createElement('button');\n      del.className = 'del';\n      del.dataset.action = 'delete';\n      del.dataset.id = String(t.id);\n      del.textContent = 'Del';\n      actions.append(tog, del);\n      li.append(span, actions);\n      frag.appendChild(li);\n    });\n  }\n  ul.replaceChildren(frag);\n  store.save(tasks);\n}\n\nform.addEventListener('submit', (e) => {\n  e.preventDefault();\n  const res = addTask(tasks, input.value);\n  if (!res.ok) { msg.textContent = res.error; return; }\n  msg.textContent = '';\n  tasks = res.data;\n  input.value = '';\n  render();\n  console.log('Task added. Total:', tasks.length);\n});\n\nul.addEventListener('click', (e) => {\n  const btn = e.target.closest('button[data-action]');\n  if (!btn) return;\n  const id = Number(btn.dataset.id);\n  tasks = btn.dataset.action === 'toggle' ? toggleTask(tasks, id) : removeTask(tasks, id);\n  render();\n  console.log('Action:', btn.dataset.action, 'id:', id);\n});\n\ndocument.querySelector('.filters').addEventListener('click', (e) => {\n  const btn = e.target.closest('button[data-filter]');\n  if (!btn) return;\n  currentFilter = btn.dataset.filter;\n  document.querySelectorAll('.fbtn').forEach((b) => b.classList.toggle('active', b === btn));\n  render();\n});\n\nrender();\nconsole.log('Task Dashboard ready! Tasks:', tasks.length);"
+    },
+    {
+      "id": "p20",
+      "slug": "complete-employee-management-app",
+      "number": 20,
+      "title": "Complete Employee Management App",
+      "level": "Advanced",
+      "requiredModules": [
+        "M01",
+        "M08",
+        "M10",
+        "M13",
+        "M16",
+        "M17",
+        "M20"
+      ],
+      "description": "Production-grade CRUD dashboard with debounced search, sorting, validation, architecture & tests.",
+      "features": [
+        "Full CRUD",
+        "Debounce + Sort",
+        "Validation",
+        "Architecture + Tests"
+      ],
+      "status": "planned",
+      "problemStatement": "Deliver a portfolio-ready Employee Management Dashboard featuring CRUD, debounced search, sort, validation & unit tests.",
+      "milestones": [
+        "Pure employee domain & sorting helpers",
+        "Validated form + safe delegated table",
+        "Automated AAA unit tests for core logic"
+      ],
+      "validationRules": [
+        "Required name, role & valid email",
+        "Positive numeric salary"
+      ],
+      "errorScenarios": [
+        "Duplicate email rejected",
+        "Empty filtered table state"
+      ],
+      "acceptanceCriteria": [
+        "Debounced search + sort work smoothly",
+        "Core logic covered by passing unit tests"
+      ]
+    }
+  ]
+}
