@@ -83,8 +83,31 @@ var app = builder.Build();
 app.UseMiddleware<GlobalExceptionMiddleware>();
 
 // Health Check Endpoint
-app.MapGet("/health", () => Results.Ok(new { Service = "CSharpAcademy.API", Status = "Healthy", Timestamp = DateTime.UtcNow }));
+//app.MapGet("/health", () => Results.Ok(new { Service = "CSharpAcademy.API", Status = "Healthy", Timestamp = DateTime.UtcNow }));
+// Health Check + Database Connectivity
+app.MapGet("/health", async (AppDbContext dbContext) =>
+{
+    try
+    {
+        bool canConnect = await dbContext.Database.CanConnectAsync();
 
+        return Results.Ok(new
+        {
+            Service = "CSharpAcademy.API",
+            Status = canConnect ? "Healthy" : "Database Connection Failed",
+            DatabaseConnected = canConnect,
+            Timestamp = DateTime.UtcNow
+        });
+    }
+    catch (Exception ex)
+    {
+        return Results.Problem(
+            title: "Database Connection Failed",
+            detail: ex.Message,
+            statusCode: 503
+        );
+    }
+});
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
