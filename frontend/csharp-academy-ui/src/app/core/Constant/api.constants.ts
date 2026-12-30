@@ -1,4 +1,6 @@
-export const API_BASE_URL = 'http://localhost:5080/api';
+export const API_BASE_URL = location.hostname === 'localhost'
+  ? 'http://localhost:5080/api'
+  : 'https://csharpacademy-api.tryasp.net/api';
 
 export const API_ENDPOINTS = {
   modules: `${API_BASE_URL}/modules`,
