@@ -9,11 +9,17 @@
   .tut-grid {
     grid-template-columns: 280px minmax(0, 1fr);
   }
+  .tut-grid.sidebar-collapsed {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 @media (min-width: 1200px) {
   .tut-grid {
-    grid-template-columns: 284px minmax(0, 1fr) 224px;
+    grid-template-columns: 292px minmax(0, 1fr) 224px;
+  }
+  .tut-grid.sidebar-collapsed {
+    grid-template-columns: minmax(0, 1fr) 224px;
   }
 }
 
@@ -142,7 +148,7 @@
 .prose-body {
   font-size: 0.96rem;
   line-height: 1.72;
-  max-width: 78ch;
+  max-width: 72ch;
   color: var(--jsa-text-secondary);
 }
 
@@ -231,9 +237,74 @@
 .code-label.err { color: var(--jsa-danger); }
 .code-label.ok { color: var(--jsa-teal); }
 
+.code-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.25rem;
+}
+
+.mini-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--jsa-text-muted);
+  border-radius: 5px;
+  font-size: 0.72rem;
+  padding: 0.08rem 0.35rem;
+  cursor: pointer;
+}
+
+.mini-copy-btn:hover {
+  background: var(--jsa-surface-alt);
+  border-color: var(--jsa-border-strong);
+  color: var(--jsa-text);
+}
+
+.sol-code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
 .iq-box {
   background: var(--jsa-surface-alt);
   border: 1px solid var(--jsa-border);
+}
+
+.iq-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border: 0;
+  background: transparent;
+  color: var(--jsa-text);
+  padding: 0.78rem 0.95rem;
+  cursor: pointer;
+}
+
+.iq-trigger:hover {
+  background: var(--jsa-surface-hover);
+}
+
+.iq-chev {
+  font-size: 0.78rem;
+  color: var(--jsa-primary);
+  margin-top: 2px;
+}
+
+.iq-answer {
+  padding: 0.1rem 0.95rem 0.85rem 2.25rem;
+  border-top: 1px solid var(--jsa-border);
+  padding-top: 0.65rem;
+}
+
+.bottom-complete-bar {
+  border-color: var(--jsa-primary-border);
 }
 
 .status-banner {
@@ -445,5 +516,120 @@
 }
 
 .lesson-sec {
-  scroll-margin-top: calc(var(--jsa-nav-h) + 22px);
+  scroll-margin-top: calc(var(--jsa-nav-h) + 32px);
+}
+
+/* Enhanced JS Sidebar UX */
+.sidebar-icon-btn {
+  width: 24px;
+  height: 24px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--jsa-text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+  cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+}
+
+.sidebar-icon-btn:hover {
+  background: var(--jsa-surface-alt);
+  border-color: var(--jsa-border-strong);
+  color: var(--jsa-text);
+}
+
+.sidebar-filter-chips {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.3rem;
+}
+
+.sf-chip {
+  border: 1px solid var(--jsa-border-strong);
+  background: var(--jsa-surface-alt);
+  color: var(--jsa-text-muted);
+  font-size: 0.69rem;
+  font-weight: 700;
+  padding: 0.22rem 0.3rem;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+}
+
+.sf-chip:hover {
+  color: var(--jsa-text);
+}
+
+.sf-chip.active {
+  background: var(--jsa-primary-soft);
+  border-color: var(--jsa-primary-border);
+  color: var(--jsa-primary);
+}
+
+.track-group-label {
+  font-size: 0.64rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--jsa-text-muted);
+  padding: 0.48rem 0.4rem 0.26rem;
+  margin-top: 0.2rem;
+  border-top: 1px solid var(--jsa-border);
+}
+
+.track-group-label:first-child {
+  border-top: 0;
+  margin-top: 0;
+  padding-top: 0.15rem;
+}
+
+.mod-mini-progress {
+  height: 2.5px;
+  width: 100%;
+  border-radius: 999px;
+  background: var(--jsa-border);
+  overflow: hidden;
+}
+
+.mod-mini-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--jsa-primary);
+  transition: width 0.2s ease;
+}
+
+.mod-mini-progress-fill.done,
+.mod-done-badge {
+  color: var(--jsa-teal);
+}
+
+.mod-mini-progress-fill.done {
+  background: var(--jsa-teal);
+}
+
+.lesson-meta-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.14rem;
+  font-size: 0.64rem;
+  color: var(--jsa-text-muted);
+}
+
+.meta-mode-pill {
+  font-size: 0.58rem;
+  font-weight: 800;
+  padding: 0.03rem 0.3rem;
+  border-radius: 4px;
+  background: var(--jsa-primary-soft);
+  color: var(--jsa-primary);
+  letter-spacing: 0.03em;
+}
+
+.meta-mode-pill.dom {
+  background: var(--jsa-teal-soft);
+  color: var(--jsa-teal);
 }

@@ -106,7 +106,9 @@
               @if (showSolution()) {
                 <pre class="jsa-md-pre mt-3 mb-0"><code>{{ ex.solutionCode }}</code></pre>
               }
-              @if (result(); as r) {
+              @if (multiResult(); as mr) {
+                <app-js-test-results [grade]="mr" />
+              } @else if (result(); as r) {
                 <div class="status-banner mt-3 small" [class.ok]="r.passed" [class.err]="!r.passed">
                   <div class="fw-bold"><i class="bi me-1" [class.bi-check-circle-fill]="r.passed" [class.bi-exclamation-triangle-fill]="!r.passed"></i>{{ r.message }}</div>
                   @if (r.output) {

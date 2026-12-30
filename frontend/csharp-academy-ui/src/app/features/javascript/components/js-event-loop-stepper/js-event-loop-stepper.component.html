@@ -1,0 +1,174 @@
+<div class="els-shell p-3 p-md-4 rounded-3">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+      <div class="d-flex align-items-center gap-2">
+        <i class="bi bi-arrow-repeat text-jsa-primary fs-5"></i>
+        <h3 class="h6 fw-bold mb-0">Interactive Event Loop Stepper</h3>
+        <span class="jsa-badge-runtime jsa-badge-webapi">Deterministic Model</span>
+      </div>
+      <div class="tiny text-jsa-muted mt-1">
+        Step-by-step dekho: Call Stack → Web APIs → Microtask Queue → Macrotask Queue → Console Output.
+      </div>
+    </div>
+
+    <select
+      class="form-select form-select-sm jsa-select"
+      style="max-width: 280px;"
+      aria-label="Choose Event Loop scenario"
+      [value]="selectedScenarioId()"
+      (change)="selectScenario($any($event.target).value)"
+    >
+      @for (sc of scenarios; track sc.id) {
+        <option [value]="sc.id">{{ sc.label }}</option>
+      }
+    </select>
+  </div>
+
+  <!-- Controls -->
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div class="d-flex flex-wrap gap-2">
+      <button type="button" class="btn btn-sm jsa-btn-soft" [disabled]="stepIndex() === 0" (click)="prevStep()">
+        <i class="bi bi-chevron-left me-1"></i>Previous
+      </button>
+      <button type="button" class="btn btn-sm jsa-btn-primary" [disabled]="stepIndex() >= totalSteps() - 1" (click)="nextStep()">
+        Next Step<i class="bi bi-chevron-right ms-1"></i>
+      </button>
+      <button type="button" class="btn btn-sm jsa-btn-soft" (click)="toggleAutoPlay()">
+        <i class="bi me-1" [class.bi-pause-fill]="isPlaying()" [class.bi-play-fill]="!isPlaying()"></i>
+        {{ isPlaying() ? 'Pause' : 'Auto Play' }}
+      </button>
+      <button type="button" class="btn btn-sm jsa-btn-soft" (click)="reset()">
+        <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
+      </button>
+    </div>
+    <span class="tiny fw-bold text-jsa-muted tabular-nums">Step {{ stepIndex() + 1 }} / {{ totalSteps() }}</span>
+  </div>
+
+  <div class="jsa-progress mb-3" style="height: 4px;">
+    <div class="jsa-progress-fill" [style.width.%]="progressPct()"></div>
+  </div>
+
+  <!-- Event Loop Status Banner -->
+  <div class="els-status-bar px-3 py-2 rounded-2 mb-3 small d-flex align-items-center gap-2">
+    <span class="els-pulse-dot" [class.running]="isPlaying()"></span>
+    <span><strong>Event Loop:</strong> {{ currentStep().eventLoopState }}</span>
+  </div>
+
+  <div class="row g-3">
+    <!-- Left: Code Panel + Console -->
+    <div class="col-12 col-lg-5 d-flex flex-column gap-3">
+      <div class="els-box">
+        <div class="els-box-head">
+          <i class="bi bi-code-slash me-1"></i>JavaScript Code
+        </div>
+        <div class="els-code font-mono">
+          @for (line of activeScenario().code; track $index; let i = $index) {
+            <div class="els-code-line" [class.active]="currentStep().activeLine === i + 1">
+              <span class="els-ln">{{ i + 1 }}</span>
+              <span class="els-src">{{ line }}</span>
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="els-box">
+        <div class="els-box-head">
+          <i class="bi bi-terminal me-1"></i>Console Output
+        </div>
+        <div class="els-console font-mono">
+          @if (currentStep().consoleOutput.length === 0) {
+            <span class="text-jsa-muted tiny">(no output yet)</span>
+          } @else {
+            @for (out of currentStep().consoleOutput; track $index) {
+              <div class="els-out-line">&gt; {{ out }}</div>
+            }
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Runtime Queues Grid -->
+    <div class="col-12 col-lg-7">
+      <div class="row g-2">
+        <div class="col-12 col-sm-6">
+          <div class="els-box h-100">
+            <div class="els-box-head els-head-stack">
+              <i class="bi bi-layers me-1"></i>Call Stack (LIFO)
+            </div>
+            <div class="els-queue-body els-stack-col">
+              @if (currentStep().callStack.length === 0) {
+                <span class="tiny text-jsa-muted">Empty</span>
+              } @else {
+                @for (frame of currentStep().callStack; track $index) {
+                  <div class="els-pill els-pill-stack font-mono">{{ frame }}</div>
+                }
+              }
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12 col-sm-6">
+          <div class="els-box h-100">
+            <div class="els-box-head els-head-api">
+              <i class="bi bi-globe2 me-1"></i>Web APIs
+            </div>
+            <div class="els-queue-body">
+              @if (currentStep().webApis.length === 0) {
+                <span class="tiny text-jsa-muted">Idle</span>
+              } @else {
+                @for (api of currentStep().webApis; track $index) {
+                  <div class="els-pill els-pill-api font-mono">{{ api }}</div>
+                }
+              }
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12 col-sm-6">
+          <div class="els-box h-100">
+            <div class="els-box-head els-head-micro">
+              <i class="bi bi-lightning-charge me-1"></i>Microtask Queue (High Priority)
+            </div>
+            <div class="els-queue-body">
+              @if (currentStep().microtaskQueue.length === 0) {
+                <span class="tiny text-jsa-muted">Empty</span>
+              } @else {
+                @for (task of currentStep().microtaskQueue; track $index) {
+                  <div class="els-pill els-pill-micro font-mono">{{ task }}</div>
+                }
+              }
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12 col-sm-6">
+          <div class="els-box h-100">
+            <div class="els-box-head els-head-macro">
+              <i class="bi bi-hourglass-split me-1"></i>Macrotask Queue (Callback)
+            </div>
+            <div class="els-queue-body">
+              @if (currentStep().macrotaskQueue.length === 0) {
+                <span class="tiny text-jsa-muted">Empty</span>
+              } @else {
+                @for (task of currentStep().macrotaskQueue; track $index) {
+                  <div class="els-pill els-pill-macro font-mono">{{ task }}</div>
+                }
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step Explanation -->
+  <div class="callout-box callout-indigo small mt-3 mb-2">
+    <div class="tiny fw-bold text-uppercase mb-1">Kya Hua Is Step Mein?</div>
+    <div [innerHTML]="currentStep().explanation | jsMarkdown"></div>
+  </div>
+
+  <div class="tiny text-jsa-muted">
+    <i class="bi bi-info-circle me-1"></i>
+    Note: Ye visualizer JavaScript Event Loop queues (Call Stack, Microtasks, Macrotasks) ko deterministically model karta hai — har browser rendering/OS edge case ko emulate nahi karta.
+  </div>
+</div>

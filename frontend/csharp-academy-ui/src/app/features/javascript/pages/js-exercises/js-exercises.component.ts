@@ -4,9 +4,11 @@ import { RouterLink } from '@angular/router';
 import { JsCurriculumService } from '../../services/js-curriculum.service';
 import { JsProgressService } from '../../services/js-progress.service';
 import { JsSandboxService } from '../../services/js-sandbox.service';
-import { ExerciseItem } from '../../models/js-academy.models';
+import { JsMultiTestGraderService } from '../../services/js-multi-test-grader.service';
+import { ExerciseItem, MultiTestGradeResult } from '../../models/js-academy.models';
 import { JsMarkdownPipe } from '../../pipes/js-markdown.pipe';
 import { JsPlaygroundRunnerComponent } from '../../components/js-playground-runner/js-playground-runner.component';
+import { JsTestResultsComponent } from '../../components/js-test-results/js-test-results.component';
 
 interface FlatExercise extends ExerciseItem {
   moduleCode: string;
@@ -18,7 +20,7 @@ interface FlatExercise extends ExerciseItem {
 @Component({
   selector: 'app-js-exercises',
   standalone: true,
-  imports: [FormsModule, RouterLink, JsMarkdownPipe, JsPlaygroundRunnerComponent],
+  imports: [FormsModule, RouterLink, JsMarkdownPipe, JsPlaygroundRunnerComponent, JsTestResultsComponent],
   templateUrl: './js-exercises.component.html',
   styleUrl: './js-exercises.component.scss',
 })
@@ -26,6 +28,7 @@ export class JsExercisesComponent implements OnInit {
   readonly curriculum = inject(JsCurriculumService);
   readonly progress = inject(JsProgressService);
   private readonly sandbox = inject(JsSandboxService);
+  private readonly multiGrader = inject(JsMultiTestGraderService);
 
   readonly loading = signal(true);
   readonly allExercises = signal<FlatExercise[]>([]);
@@ -37,6 +40,7 @@ export class JsExercisesComponent implements OnInit {
   readonly showHint = signal(false);
   readonly showSolution = signal(false);
   readonly result = signal<{ passed: boolean; message: string; output: string } | null>(null);
+  readonly multiResult = signal<MultiTestGradeResult | null>(null);
 
   readonly moduleCodes = computed(() => {
     const set = new Set(this.allExercises().map((e) => e.moduleCode));
@@ -93,6 +97,7 @@ export class JsExercisesComponent implements OnInit {
     this.showHint.set(false);
     this.showSolution.set(false);
     this.result.set(null);
+    this.multiResult.set(null);
   }
 
   onMobilePick(id: string): void {
@@ -104,8 +109,26 @@ export class JsExercisesComponent implements OnInit {
     const ex = this.activeExercise();
     if (!ex) return;
     this.checking.set(true);
+    const code = this.currentCode() || ex.starterCode;
+
+    if (ex.mode === 'js' && ex.functionName && ex.testCases?.length) {
+      const grade = await this.multiGrader.grade({
+        code,
+        functionName: ex.functionName,
+        testCases: ex.testCases,
+      });
+      if (grade.allPassed) {
+        this.progress.markExerciseComplete(ex.id);
+      }
+      this.multiResult.set(grade);
+      this.result.set(null);
+      this.checking.set(false);
+      return;
+    }
+
+    this.multiResult.set(null);
     const res = await this.sandbox.runHeadless({
-      code: this.currentCode() || ex.starterCode,
+      code,
       html: ex.starterHtml,
       css: ex.starterCss,
       mode: ex.mode,

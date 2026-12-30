@@ -14,20 +14,37 @@ import { Subscription } from 'rxjs';
 import { JsCurriculumService, FlattenedLessonRef } from '../../services/js-curriculum.service';
 import { JsProgressService } from '../../services/js-progress.service';
 import { JsSandboxService } from '../../services/js-sandbox.service';
+import { JsMultiTestGraderService } from '../../services/js-multi-test-grader.service';
 import {
   CatalogModuleSummary,
   ConfidenceMilestone,
   ExerciseItem,
   LessonData,
+  MultiTestGradeResult,
 } from '../../models/js-academy.models';
 import { JsMarkdownPipe } from '../../pipes/js-markdown.pipe';
 import { JsPlaygroundRunnerComponent } from '../../components/js-playground-runner/js-playground-runner.component';
 import { JsVisualDiagramComponent } from '../../components/js-visual-diagram/js-visual-diagram.component';
+import { JsEventLoopStepperComponent } from '../../components/js-event-loop-stepper/js-event-loop-stepper.component';
+import { JsTestResultsComponent } from '../../components/js-test-results/js-test-results.component';
 
 interface TocItem {
   id: string;
   label: string;
 }
+
+interface SidebarTrackGroup {
+  id: string;
+  label: string;
+  modules: CatalogModuleSummary[];
+}
+
+const TRACK_LABELS: { id: string; label: string }[] = [
+  { id: 'beginner', label: 'Beginner · Foundations' },
+  { id: 'intermediate', label: 'Intermediate · Browser & Async' },
+  { id: 'advanced', label: 'Advanced · Architecture' },
+  { id: 'professional', label: 'Professional · Career & QA' },
+];
 
 const BASE_TOC_ITEMS: TocItem[] = [
   { id: 'sec-what', label: '1. What is it?' },
@@ -51,7 +68,7 @@ const BASE_TOC_ITEMS: TocItem[] = [
 @Component({
   selector: 'app-js-tutorials',
   standalone: true,
-  imports: [RouterLink, JsMarkdownPipe, JsPlaygroundRunnerComponent, JsVisualDiagramComponent],
+  imports: [RouterLink, JsMarkdownPipe, JsPlaygroundRunnerComponent, JsVisualDiagramComponent, JsEventLoopStepperComponent, JsTestResultsComponent],
   templateUrl: './js-tutorials.component.html',
   styleUrl: './js-tutorials.component.scss',
 })
@@ -63,6 +80,7 @@ export class JsTutorialsComponent implements OnInit, OnDestroy {
   readonly curriculum = inject(JsCurriculumService);
   readonly progress = inject(JsProgressService);
   private readonly sandbox = inject(JsSandboxService);
+  private readonly multiGrader = inject(JsMultiTestGraderService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
@@ -74,9 +92,11 @@ export class JsTutorialsComponent implements OnInit, OnDestroy {
   readonly nextLesson = signal<FlattenedLessonRef | null>(null);
   readonly notFound = signal<boolean>(false);
 
-  // Mobile/Tablet drawers, sidebar search & accordion
+  // Mobile/Tablet drawers, sidebar search, status filter & accordion
   readonly drawerOpen = signal<boolean>(false);
+  readonly sidebarCollapsed = signal<boolean>(false);
   readonly sidebarQuery = signal<string>('');
+  readonly sidebarStatusFilter = signal<'all' | 'pending' | 'done'>('all');
   readonly activeTocId = signal<string>('sec-what');
   readonly expandedModules = signal<Record<string, boolean>>({});
   readonly copiedBlock = signal<string | null>(null);
@@ -87,12 +107,16 @@ export class JsTutorialsComponent implements OnInit, OnDestroy {
   readonly exerciseHtmlMap = signal<Record<string, string>>({});
   readonly exerciseCssMap = signal<Record<string, string>>({});
   readonly exerciseStatus = signal<Record<string, { passed: boolean; message: string; output: string }>>({});
+  readonly exerciseMultiResults = signal<Record<string, MultiTestGradeResult>>({});
   readonly exerciseHintOpen = signal<Record<string, boolean>>({});
   readonly exerciseSolutionOpen = signal<Record<string, boolean>>({});
   readonly checkingExerciseId = signal<string | null>(null);
 
   // Mini Challenge solution gating (never shown automatically)
   readonly miniChallengeSolutionOpen = signal<boolean>(false);
+
+  // Interview Q&A active-recall state (collapsed by default)
+  readonly openInterviews = signal<Record<number, boolean>>({});
 
   // Quiz inline state
   readonly selectedAnswers = signal<Record<string, number>>({});
@@ -126,26 +150,42 @@ export class JsTutorialsComponent implements OnInit, OnDestroy {
 
   readonly filteredModules = computed<CatalogModuleSummary[]>(() => {
     const q = this.sidebarQuery().trim().toLowerCase();
+    const sf = this.sidebarStatusFilter();
     const mods = this.curriculum.modules();
-    if (!q) return mods;
 
     const result: CatalogModuleSummary[] = [];
     for (const mod of mods) {
       const modMatches =
-        mod.title.toLowerCase().includes(q) || mod.code.toLowerCase().includes(q);
-      if (modMatches) {
-        result.push(mod);
-        continue;
-      }
-      const matchedLessons = mod.lessons.filter((ref) =>
-        ref.title.toLowerCase().includes(q)
-      );
+        !q || mod.title.toLowerCase().includes(q) || mod.code.toLowerCase().includes(q);
+      const matchedLessons = mod.lessons.filter((ref) => {
+        const textOk = !q || modMatches || ref.title.toLowerCase().includes(q);
+        if (!textOk) return false;
+        if (sf === 'done') return this.progress.isLessonCompleted(ref.slug);
+        if (sf === 'pending') return !this.progress.isLessonCompleted(ref.slug);
+        return true;
+      });
       if (matchedLessons.length > 0) {
         result.push({ ...mod, lessons: matchedLessons });
       }
     }
     return result;
   });
+
+  readonly groupedModules = computed<SidebarTrackGroup[]>(() => {
+    const mods = this.filteredModules();
+    const groups: SidebarTrackGroup[] = [];
+    for (const t of TRACK_LABELS) {
+      const list = mods.filter((m) => m.track === t.id);
+      if (list.length > 0) {
+        groups.push({ id: t.id, label: t.label, modules: list });
+      }
+    }
+    return groups;
+  });
+
+  readonly filteredLessonCount = computed(() =>
+    this.filteredModules().reduce((sum, m) => sum + m.lessons.length, 0)
+  );
 
   readonly unansweredCount = computed(() => {
     const l = this.lesson();
@@ -169,17 +209,50 @@ export class JsTutorialsComponent implements OnInit, OnDestroy {
 
   private paramSub?: Subscription;
   private tocObserver?: IntersectionObserver;
+  private tocClickLockUntil = 0;
   private copiedTimer?: ReturnType<typeof setTimeout>;
   private navTimer?: ReturnType<typeof setTimeout>;
   private drawerFocusTimer?: ReturnType<typeof setTimeout>;
 
   isModuleExpanded(modId: string): boolean {
-    if (this.sidebarQuery().trim().length > 0) return true;
+    if (this.sidebarQuery().trim().length > 0 || this.sidebarStatusFilter() !== 'all') return true;
     return !!this.expandedModules()[modId];
   }
 
   toggleModule(modId: string): void {
     this.expandedModules.update((m) => ({ ...m, [modId]: !m[modId] }));
+  }
+
+  toggleSidebarCollapse(): void {
+    this.sidebarCollapsed.update((v) => !v);
+  }
+
+  setSidebarStatusFilter(filter: 'all' | 'pending' | 'done'): void {
+    this.sidebarStatusFilter.set(filter);
+  }
+
+  expandAllModules(): void {
+    const next: Record<string, boolean> = {};
+    for (const m of this.curriculum.modules()) {
+      next[m.id] = true;
+    }
+    this.expandedModules.set(next);
+  }
+
+  collapseAllModules(): void {
+    const curId = this.moduleSummary()?.id;
+    this.expandedModules.set(curId ? { [curId]: true } : {});
+  }
+
+  moduleCompletionPct(modId: string): number {
+    const mod = this.curriculum.modules().find((m) => m.id === modId);
+    if (!mod || mod.lessons.length === 0) return 0;
+    return Math.round((this.completedInModule(modId) / mod.lessons.length) * 100);
+  }
+
+  totalInModule(modId: string): number {
+    const mod = this.curriculum.modules().find((m) => m.id === modId);
+    return mod?.lessons.length ?? 0;
   }
 
   clearSidebarSearch(): void {
@@ -247,9 +320,11 @@ export class JsTutorialsComponent implements OnInit, OnDestroy {
     this.quizValidationMsg.set(null);
     this.selectedAnswers.set({});
     this.exerciseStatus.set({});
+    this.exerciseMultiResults.set({});
     this.exerciseHintOpen.set({});
     this.exerciseSolutionOpen.set({});
     this.miniChallengeSolutionOpen.set(false);
+    this.openInterviews.set({});
     this.readingProgressPct.set(0);
 
     try {
@@ -309,8 +384,9 @@ export class JsTutorialsComponent implements OnInit, OnDestroy {
       if (fragment) {
         const target = document.getElementById(fragment);
         if (target) {
-          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
           this.activeTocId.set(fragment);
+          this.tocClickLockUntil = Date.now() + 900;
+          this.scrollToElementWithOffset(target, 'auto');
         } else {
           window.scrollTo({ top: 0, behavior: 'auto' });
         }
@@ -332,27 +408,44 @@ export class JsTutorialsComponent implements OnInit, OnDestroy {
   }
 
   private setupTocObserver(): void {
+    // Scroll-spy is driven accurately by document order inside updateReadingProgress()
+    // so short sections and smooth programmatic scrolls never jump to an adjacent item.
     this.disconnectTocObserver();
-    if (typeof IntersectionObserver === 'undefined') return;
+  }
 
-    this.tocObserver = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        if (visible.length > 0 && visible[0].target.id) {
-          this.activeTocId.set(visible[0].target.id);
-        }
-      },
-      {
-        rootMargin: '-96px 0px -65% 0px',
-        threshold: [0, 0.25],
-      }
-    );
+  private getStickyHeaderOffset(): number {
+    const navbar = document.querySelector('nav.navbar, header.navbar') as HTMLElement | null;
+    const navH = navbar?.getBoundingClientRect().height || 62;
+    const progressBar = document.querySelector('.reading-progress-track') as HTMLElement | null;
+    const progH = progressBar?.getBoundingClientRect().height || 3;
+    return Math.round(navH + progH + 24);
+  }
 
-    for (const item of this.tocItems()) {
+  private scrollToElementWithOffset(el: HTMLElement, behavior: ScrollBehavior): void {
+    const offset = this.getStickyHeaderOffset();
+    const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - offset);
+    window.scrollTo({ top, behavior });
+  }
+
+  private updateActiveTocFromScroll(): void {
+    if (Date.now() < this.tocClickLockUntil) return;
+    const items = this.tocItems();
+    if (items.length === 0) return;
+
+    const offset = this.getStickyHeaderOffset() + 16;
+    let currentId = items[0].id;
+    for (const item of items) {
       const el = document.getElementById(item.id);
-      if (el) this.tocObserver.observe(el);
+      if (!el) continue;
+      if (el.getBoundingClientRect().top <= offset) {
+        currentId = item.id;
+      } else {
+        break;
+      }
+    }
+
+    if (this.activeTocId() !== currentId) {
+      this.activeTocId.set(currentId);
     }
   }
 
@@ -369,10 +462,11 @@ export class JsTutorialsComponent implements OnInit, OnDestroy {
     const scrollable = doc.scrollHeight - window.innerHeight;
     if (scrollable <= 0) {
       this.readingProgressPct.set(0);
-      return;
+    } else {
+      const pct = Math.min(100, Math.max(0, Math.round((window.scrollY / scrollable) * 100)));
+      this.readingProgressPct.set(pct);
     }
-    const pct = Math.min(100, Math.max(0, Math.round((window.scrollY / scrollable) * 100)));
-    this.readingProgressPct.set(pct);
+    this.updateActiveTocFromScroll();
   }
 
   @HostListener('window:keydown', ['$event'])
@@ -411,11 +505,23 @@ export class JsTutorialsComponent implements OnInit, OnDestroy {
 
   scrollToSection(id: string): void {
     this.activeTocId.set(id);
+    this.tocClickLockUntil = Date.now() + 900;
     const el = document.getElementById(id);
     if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      this.scrollToElementWithOffset(el, 'smooth');
     }
-    this.router.navigate([], { fragment: id, replaceUrl: true });
+
+    // Update URL fragment without triggering Angular's competing anchorScrolling
+    if (typeof window !== 'undefined' && window.history?.replaceState) {
+      const hash = window.location.hash;
+      if (hash.startsWith('#/')) {
+        const secondHash = hash.indexOf('#', 1);
+        const routePart = secondHash === -1 ? hash : hash.slice(0, secondHash);
+        window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}${routePart}#${id}`);
+      } else {
+        window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}#${id}`);
+      }
+    }
   }
 
   onTocSelectChange(id: string): void {
@@ -452,9 +558,59 @@ export class JsTutorialsComponent implements OnInit, OnDestroy {
     this.miniChallengeSolutionOpen.update((v) => !v);
   }
 
+  toggleInterviewAnswer(index: number): void {
+    this.openInterviews.update((m) => ({ ...m, [index]: !m[index] }));
+  }
+
+  toggleAllInterviews(): void {
+    const l = this.lesson();
+    if (!l || l.interviewQuestions.length === 0) return;
+    const allOpen = l.interviewQuestions.every((_, i) => this.openInterviews()[i]);
+    const next: Record<number, boolean> = {};
+    if (!allOpen) {
+      l.interviewQuestions.forEach((_, i) => {
+        next[i] = true;
+      });
+    }
+    this.openInterviews.set(next);
+  }
+
+  allInterviewsOpen(): boolean {
+    const l = this.lesson();
+    if (!l || l.interviewQuestions.length === 0) return false;
+    return l.interviewQuestions.every((_, i) => this.openInterviews()[i]);
+  }
+
   async verifyExercise(ex: ExerciseItem): Promise<void> {
     this.checkingExerciseId.set(ex.id);
     const code = this.exerciseCodeMap()[ex.id] ?? ex.starterCode;
+
+    if (ex.mode === 'js' && ex.functionName && ex.testCases?.length) {
+      const grade = await this.multiGrader.grade({
+        code,
+        functionName: ex.functionName,
+        testCases: ex.testCases,
+      });
+      if (grade.allPassed) {
+        this.progress.markExerciseComplete(ex.id);
+      }
+      this.exerciseMultiResults.update((m) => ({ ...m, [ex.id]: grade }));
+      this.exerciseStatus.update((m) => ({
+        ...m,
+        [ex.id]: {
+          passed: grade.allPassed,
+          output: '',
+          message: grade.allPassed
+            ? `All ${grade.total} tests passed! +${ex.points} pts earned.`
+            : grade.timedOut
+              ? 'Timeout hua — infinite loop check karein.'
+              : `${grade.passedCount}/${grade.total} tests passed (${grade.percentage}%). Failed cases neeche dekhein.`,
+        },
+      }));
+      this.checkingExerciseId.set(null);
+      return;
+    }
+
     const html = this.exerciseHtmlMap()[ex.id] ?? ex.starterHtml;
     const css = this.exerciseCssMap()[ex.id] ?? ex.starterCss;
     const res = await this.sandbox.runHeadless({

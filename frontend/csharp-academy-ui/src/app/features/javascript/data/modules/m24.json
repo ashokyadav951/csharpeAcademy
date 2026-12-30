@@ -1,0 +1,557 @@
+{
+  "moduleCode": "M24",
+  "slug": "typescript-bridge-for-js-developers",
+  "title": "TypeScript Bridge for JavaScript Developers",
+  "track": "professional",
+  "confidenceMilestone": {
+    "title": "Complete Zero-to-Senior JavaScript & TypeScript Foundations Mastered!",
+    "understands": [
+      "Preventing runtime bugs before shipping with static types, inference, and `unknown` over `any`",
+      "Modeling safe UI/API states using Type Narrowing and Discriminated Unions",
+      "Writing reusable, zero-duplication APIs with Generics and Utility Types (`Partial`, `Pick`, `Omit`, `Record`)",
+      "Incrementally migrating a real JS codebase to strict TypeScript without halting delivery"
+    ],
+    "canBuild": "Type-safe, scalable, interview-ready production JavaScript and TypeScript applications.",
+    "reusedConcepts": ["Data Types (M02)", "Objects & DTOs (M07)", "Error Architecture (M17)", "ES Modules (M21)"],
+    "nextChallenge": "Complete Phase S5 interactive upgrades & build a real full-stack capstone app!"
+  },
+  "lessons": [
+    {
+      "slug": "typescript-why-and-core-types",
+      "moduleCode": "M24",
+      "moduleTitle": "TypeScript Bridge for JavaScript Developers",
+      "orderIndex": 1,
+      "title": "Why TypeScript? Core Types, unknown vs any & Inference",
+      "summary": "Runtime `Cannot read properties of undefined` bugs ko compile-time par pakdo — type annotations, inference, `strict` mode, aur `unknown` vs `any`!",
+      "durationMinutes": 13,
+      "difficulty": "Advanced",
+      "runtimeBadge": "ECMAScript",
+      "executionMode": "js",
+      "prerequisites": ["Data Types (M02)", "Objects (M07)", "Vite & Transpilation (M19)"],
+      "diagramId": "runtime-layers",
+      "learningObjectives": [
+        "Explain how TypeScript compiles away to plain JavaScript (zero runtime overhead!).",
+        "Let inference work for you instead of over-annotating obvious values.",
+        "Always prefer `unknown` + runtime validation over `any` for external/untrusted data."
+      ],
+      "realWorldProblem": "Large JS teams mein backend field `user.fullName` rename ho jaye to prod crash hone ke baad hi pata chalta hai!",
+      "whatIsIt": "**TypeScript** JavaScript ka typed superset hai jo code run hone se *pehle* type mismatches, missing fields, aur null bugs pakad leta hai.",
+      "whyWeNeedIt": "Safe refactoring across 100+ files, instant IDE autocomplete, self-documenting API contracts, aur fewer production `TypeError` crashes.",
+      "realWorldUse": "Angular, React, Next.js, Node/NestJS backends, shared frontend-backend DTO contracts.",
+      "dailyLifeAnalogy": "JS = bina label wale boxes (kholne par pata chale kya hai). **TypeScript** = boxes ke upar clear printed barcode labels — galat dabba pack hi nahi ho sakta!",
+      "howItWorksInternally": "TypeScript compiler (`tsc`) ya Vite/esbuild build-time par types check karta hai aur output mein **100% pure JavaScript** emit karta hai. **Important:** Types runtime par exist *nahi* karte — API JSON ke liye runtime check (e.g., `typeof`, `if (!res.ok)`, Zod) phir bhi zaroori hai!",
+      "syntax": "// Idiomatic TypeScript (compile-time only):\ntype User = { id: number; name: string; role?: 'admin' | 'user' };\nfunction greet(u: User): string { return `Hi ${u.name}`; }\nfunction parseSafe(input: unknown): string {\n  return typeof input === 'string' ? input.trim() : '';\n}",
+      "basicExample": {
+        "title": "Runtime Contract Guard (What `unknown` Forces You To Write!)",
+        "description": "Sandbox pure JS hai — dekho `unknown` discipline runtime par kaise `TypeError` crashes rokti hai!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "// Think of `input` as TypeScript `unknown` (NOT `any`!)\nfunction parseUserName(input) {\n  if (input && typeof input === 'object' && typeof input.name === 'string') {\n    return input.name.trim();\n  }\n  return 'Guest';\n}\n\nconsole.log(parseUserName({ name: '  Ashok  ' }));\nconsole.log(parseUserName({ name: 123 }));\nconsole.log(parseUserName(null));",
+        "expectedOutput": "Ashok\nGuest\nGuest"
+      },
+      "realWorldExample": {
+        "title": "Validating API Payload Shape (TS Runtime Boundary)",
+        "description": "Because TS types disappear at runtime, validate untrusted API JSON once at the edge!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "function isProduct(val) {\n  return (\n    val !== null &&\n    typeof val === 'object' &&\n    typeof val.id === 'number' &&\n    typeof val.price === 'number' &&\n    typeof val.title === 'string'\n  );\n}\n\nconst good = { id: 1, title: 'Mouse', price: 499 };\nconst bad = { id: '1', title: 'Mouse', price: 'free' };\nconsole.log('Good:', isProduct(good));\nconsole.log('Bad:', isProduct(bad));",
+        "expectedOutput": "Good: true\nBad: false"
+      },
+      "stepByStepExecution": [
+        "Build-time: TypeScript checks every property and parameter before shipping JS.",
+        "Runtime: Only JavaScript remains — so edge validators protect against bad external JSON.",
+        "`unknown` forces you to narrow types safely before calling `.trim()` or math."
+      ],
+      "expectedOutput": "Ashok\nGuest\nGuest",
+      "commonMistakes": [
+        {
+          "title": "Quickly silencing errors with `: any` everywhere",
+          "explanation": "`any` disables TypeScript completely — every caller loses safety! Use `unknown` and narrow cleanly.",
+          "wrongCode": "function handle(data: any) { return data.user.name; }",
+          "fixedCode": "function handle(data: unknown): string { /* narrow first */ }"
+        }
+      ],
+      "bestPractices": [
+        "Always turn on `\"strict\": true` in `tsconfig.json` for new projects.",
+        "Use `as const` and literal unions (`'idle' | 'loading' | 'error'`) instead of vague `string`."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "TypeScript mein `any` aur `unknown` mein kya difference hai?",
+          "answer": "`any` type-checking band kar deta hai (koi bhi operation allowed, unsafe). `unknown` mein koi value assign ho sakti hai, par use karne se pehle **type check/narrowing mandatory** hai.",
+          "difficulty": "Intermediate"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m24-ts1-ex1",
+          "title": "Safe `unknown` String Length",
+          "difficulty": "Beginner",
+          "prompt": "`safeLen(val)` likho: string ho to length return karo, warna `0`. Print:\n`5 | 0 | 0`",
+          "mode": "js",
+          "starterCode": "const safeLen = (val) => 0;\nconsole.log(`${safeLen('hello')} | ${safeLen(42)} | ${safeLen(null)}`);\n",
+          "expectedOutput": "5 | 0 | 0",
+          "functionName": "safeLen",
+          "testCases": [
+            { "name": "Normal string", "input": ["hello"], "expected": 5 },
+            { "name": "Empty string", "input": [""], "expected": 0 },
+            { "name": "Number input", "input": [42], "expected": 0 },
+            { "name": "null input", "input": [null], "expected": 0 },
+            { "name": "Boolean input", "input": [true], "expected": 0 }
+          ],
+          "hint": "`typeof val === 'string' ? val.length : 0`",
+          "solutionCode": "const safeLen = (val) => (typeof val === 'string' ? val.length : 0);\nconsole.log(`${safeLen('hello')} | ${safeLen(42)} | ${safeLen(null)}`);",
+          "solutionExplanation": "Checking `typeof val === 'string'` is exact TypeScript narrowing in runtime JS.",
+          "points": 10
+        },
+        {
+          "id": "m24-ts1-ex2",
+          "title": "Role Literal Union Guard",
+          "difficulty": "Intermediate",
+          "prompt": "`isValidRole(r)` check kare sirf `'admin' | 'editor' | 'viewer'`. Print:\n`true | false`",
+          "mode": "js",
+          "starterCode": "const ROLES = new Set(['admin', 'editor', 'viewer']);\nconst isValidRole = (r) => false;\nconsole.log(`${isValidRole('admin')} | ${isValidRole('super')}`);\n",
+          "expectedOutput": "true | false",
+          "hint": "`ROLES.has(r)`",
+          "solutionCode": "const ROLES = new Set(['admin', 'editor', 'viewer']);\nconst isValidRole = (r) => ROLES.has(r);\nconsole.log(`${isValidRole('admin')} | ${isValidRole('super')}`);",
+          "solutionExplanation": "Mirrors a TS string-literal union type at runtime for untrusted API inputs.",
+          "points": 15
+        }
+      ],
+      "miniChallenge": {
+        "title": "Safe Positive Number Guard",
+        "description": "`toPositive(v)` finite positive number ho to return kare, warna `null`. Print:\n`10 | null | null`",
+        "requirements": ["Use `typeof` and `Number.isFinite()`"],
+        "mode": "js",
+        "starterCode": "const toPositive = (v) => null;\nconsole.log(`${toPositive(10)} | ${toPositive(-3)} | ${toPositive('10')}`);\n",
+        "expectedOutput": "10 | null | null",
+        "solutionCode": "const toPositive = (v) => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : null);\nconsole.log(`${toPositive(10)} | ${toPositive(-3)} | ${toPositive('10')}`);"
+      },
+      "whatCanYouBuildNow": "Strict runtime boundary guards that mirror TypeScript's core type system safely.",
+      "nextLessonConnection": "Ab impossible UI states eliminate karte hain: **Type Narrowing & Discriminated Unions**!",
+      "quizzes": [
+        {
+          "id": "m24-ts1-q1",
+          "question": "TypeScript types runtime browser mein kya karte hain?",
+          "options": ["Runtime par memory allocate karte hain", "Compile-time par check hokar erase ho jate hain", "Slow JSON banate hain", "Security token add karte hain"],
+          "correctIndex": 1,
+          "explanation": "TS compiles to plain JS — types have zero runtime presence or overhead."
+        },
+        {
+          "id": "m24-ts1-q2",
+          "question": "External API data ke liye kaunsa type safer hai?",
+          "options": ["any", "unknown", "Function", "Object"],
+          "correctIndex": 1,
+          "explanation": "`unknown` forces explicit type narrowing before property access."
+        },
+        {
+          "id": "m24-ts1-q3",
+          "question": "New TypeScript projects mein kaunsa `tsconfig.json` flag best practice hai?",
+          "options": ["strict: true", "noImplicitAny: false", "allowJs: false only", "removeTypes: true"],
+          "correctIndex": 0,
+          "explanation": "`strict: true` enables strictNullChecks, noImplicitAny, and core safety guarantees."
+        }
+      ]
+    },
+    {
+      "slug": "typescript-narrowing-discriminated-unions",
+      "moduleCode": "M24",
+      "moduleTitle": "TypeScript Bridge for JavaScript Developers",
+      "orderIndex": 2,
+      "title": "Type Narrowing & Discriminated Unions",
+      "summary": "Separate `isLoading`, `error`, `data` booleans ke buggy combos khatam karo — clean `{ status: 'loading' | 'success' | 'error' }` state machines!",
+      "durationMinutes": 13,
+      "difficulty": "Advanced",
+      "runtimeBadge": "ECMAScript",
+      "executionMode": "js",
+      "prerequisites": ["Control Flow (M03)", "Error Envelopes (M17)"],
+      "diagramId": "promise-lifecycle",
+      "learningObjectives": [
+        "Use `typeof`, `in`, `instanceof`, and custom type guards for clean narrowing.",
+        "Model async UI states with Discriminated Unions so impossible states can never occur.",
+        "Enforce exhaustive `switch` handling so adding a new state never gets silently ignored."
+      ],
+      "realWorldProblem": "`{ loading: true, error: 'Failed', data: [1,2] }` jaise contradictory boolean flags UI mein spinner + error + old data ek saath dikha dete hain!",
+      "whatIsIt": "A **Discriminated Union** is a union of object shapes sharing one literal tag property (like `status` or `type`) that lets `switch`/`if` narrow the exact fields safely.",
+      "whyWeNeedIt": "Makes illegal states unrepresentable — UI rendering and reducer logic become rock-solid and crystal clear!",
+      "realWorldUse": "Async request states, Redux/signal action reducers, payment statuses (`pending` / `paid` / `refunded`), Result envelopes (`{ ok: true, data } | { ok: false, error }`).",
+      "dailyLifeAnalogy": "Traffic signal kabhi red + green ek saath nahi hota — ek hi `status` tag (`'red' | 'yellow' | 'green'`) exact state batata hai!",
+      "howItWorksInternally": "TypeScript control-flow analysis tracks every `if` / `switch` branch on the discriminant tag (`state.status`). In the `default` branch, assigning to `const _: never = state;` triggers a **compile error** if you forget to handle any newly added case!",
+      "syntax": "type AsyncState<T> =\n  | { status: 'idle' }\n  | { status: 'loading' }\n  | { status: 'success'; data: T }\n  | { status: 'error'; message: string };\n\n// In switch(state.status): default: const _ex: never = state;",
+      "basicExample": {
+        "title": "Exhaustive Async State Renderer (JS Runtime Pattern)",
+        "description": "Ek single `status` tag se impossible boolean combos completely eliminated!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "function assertNever(val) {\n  throw new Error(`Unhandled state: ${JSON.stringify(val)}`);\n}\n\nfunction renderState(state) {\n  switch (state.status) {\n    case 'idle': return 'Ready to search';\n    case 'loading': return 'Loading...';\n    case 'success': return `Loaded ${state.data.length} items`;\n    case 'error': return `Error: ${state.message}`;\n    default: return assertNever(state);\n  }\n}\n\nconsole.log(renderState({ status: 'idle' }));\nconsole.log(renderState({ status: 'loading' }));\nconsole.log(renderState({ status: 'success', data: ['a', 'b', 'c'] }));\nconsole.log(renderState({ status: 'error', message: 'Timeout' }));",
+        "expectedOutput": "Ready to search\nLoading...\nLoaded 3 items\nError: Timeout"
+      },
+      "realWorldExample": {
+        "title": "Result Envelope Narrowing (ok: true | false)",
+        "description": "Exceptions har jagah scatter karne ke bajaye predictable discriminated result return karo!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "function divide(a, b) {\n  if (b === 0) return { ok: false, error: 'Cannot divide by zero' };\n  return { ok: true, value: a / b };\n}\n\nfor (const [a, b] of [[10, 2], [10, 0]]) {\n  const res = divide(a, b);\n  console.log(res.ok ? `Result: ${res.value}` : `Failed: ${res.error}`);\n}",
+        "expectedOutput": "Result: 5\nFailed: Cannot divide by zero"
+      },
+      "stepByStepExecution": [
+        "Every state object carries a single literal discriminant (`status` or `ok`).",
+        "`switch` narrows each branch so `state.data` is only read on `'success'`.",
+        "`assertNever()` guarantees loud failure if a future developer adds a new state and forgets to handle it."
+      ],
+      "expectedOutput": "Ready to search\nLoading...\nLoaded 3 items\nError: Timeout",
+      "commonMistakes": [
+        {
+          "title": "Alag-alag optional flags (`loading?`, `error?`, `data?`) use karna",
+          "explanation": "4 booleans se 16 combinations bante hain — adhe invalid! Single discriminated union use karo.",
+          "wrongCode": "const state = { loading: true, error: 'Oops', data: [] };",
+          "fixedCode": "const state = { status: 'error', message: 'Oops' };"
+        }
+      ],
+      "bestPractices": [
+        "Use `status` or `kind` or `ok` as a consistent discriminant field across your codebase.",
+        "Always add an exhaustive `default: assertNever(x)` helper in reducers and state renderers."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "Exhaustiveness check mein `never` type ka kya role hai?",
+          "answer": "Saare union cases handle hone ke baad `default` branch mein variable ka type `never` ho jata hai. Agar koi naya case add karke handle karna bhool gaye to TS immediately compile error dega!",
+          "difficulty": "Advanced"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m24-ts2-ex1",
+          "title": "Shape Area Discriminated Switch",
+          "difficulty": "Beginner",
+          "prompt": "`{ kind: 'square', side: 4 }` aur `{ kind: 'rect', w: 3, h: 5 }` ka area print karo:\n`16 | 15`",
+          "mode": "js",
+          "starterCode": "function area(shape) {\n  // switch on shape.kind\n}\nconsole.log(`${area({ kind: 'square', side: 4 })} | ${area({ kind: 'rect', w: 3, h: 5 })}`);\n",
+          "expectedOutput": "16 | 15",
+          "functionName": "area",
+          "testCases": [
+            { "name": "Square 4x4", "input": [{ "kind": "square", "side": 4 }], "expected": 16 },
+            { "name": "Rect 3x5", "input": [{ "kind": "rect", "w": 3, "h": 5 }], "expected": 15 },
+            { "name": "Zero square", "input": [{ "kind": "square", "side": 0 }], "expected": 0 },
+            { "name": "Decimal rect", "input": [{ "kind": "rect", "w": 2.5, "h": 4 }], "expected": 10 }
+          ],
+          "hint": "Handle `case 'square': return shape.side * shape.side;` and `case 'rect': return shape.w * shape.h;`",
+          "solutionCode": "function area(shape) {\n  switch (shape.kind) {\n    case 'square': return shape.side * shape.side;\n    case 'rect': return shape.w * shape.h;\n    default: throw new Error('Unknown shape');\n  }\n}\nconsole.log(`${area({ kind: 'square', side: 4 })} | ${area({ kind: 'rect', w: 3, h: 5 })}`);",
+          "solutionExplanation": "Each `kind` branch cleanly accesses only the fields valid for that shape.",
+          "points": 10
+        },
+        {
+          "id": "m24-ts2-ex2",
+          "title": "Safe JSON Parse Result Envelope",
+          "difficulty": "Intermediate",
+          "prompt": "`safeJson('{\"a\":1}')` → `{ ok: true, data }` aur `safeJson('{bad')` → `{ ok: false }`. Print:\n`true | false`",
+          "mode": "js",
+          "starterCode": "function safeJson(raw) {\n  // try/catch returning { ok: true, data } or { ok: false, error }\n}\nconsole.log(`${safeJson('{\"a\":1}').ok} | ${safeJson('{bad').ok}`);\n",
+          "expectedOutput": "true | false",
+          "hint": "`try { return { ok: true, data: JSON.parse(raw) }; } catch (e) { return { ok: false, error: e.message }; }`",
+          "solutionCode": "function safeJson(raw) {\n  try {\n    return { ok: true, data: JSON.parse(raw) };\n  } catch (err) {\n    return { ok: false, error: err.message };\n  }\n}\nconsole.log(`${safeJson('{\"a\":1}').ok} | ${safeJson('{bad').ok}`);",
+          "solutionExplanation": "Discriminated result envelopes eliminate unexpected uncaught parse crashes.",
+          "points": 15
+        }
+      ],
+      "miniChallenge": {
+        "title": "Payment Status Label",
+        "description": "`'paid'` → `'Complete'`, `'pending'` → `'Waiting'`, `'failed'` → `'Retry'`. Print:\n`Complete | Retry`",
+        "requirements": ["Use `switch` with explicit fallback"],
+        "mode": "js",
+        "starterCode": "const label = (status) => '';\nconsole.log(`${label('paid')} | ${label('failed')}`);\n",
+        "expectedOutput": "Complete | Retry",
+        "solutionCode": "function label(status) {\n  switch (status) {\n    case 'paid': return 'Complete';\n    case 'pending': return 'Waiting';\n    case 'failed': return 'Retry';\n    default: throw new Error('Unknown status');\n  }\n}\nconsole.log(`${label('paid')} | ${label('failed')}`);"
+      },
+      "whatCanYouBuildNow": "Crash-proof UI state machines, action reducers, and predictable Result envelopes.",
+      "nextLessonConnection": "Ab reusable typed helpers seekhte hain: **Generics & Utility Types**!",
+      "quizzes": [
+        {
+          "id": "m24-ts2-q1",
+          "question": "Discriminated Union ka main benefit kya hai?",
+          "options": ["Faster CSS", "Impossible/contradictory states ko prevent karna", "Automatic minification", "Database indexing"],
+          "correctIndex": 1,
+          "explanation": "Single literal tag (`status`) invalid boolean combinations eliminate kar deta hai."
+        },
+        {
+          "id": "m24-ts2-q2",
+          "question": "`default` branch mein `never` check kya ensure karta hai?",
+          "options": ["Zero loops", "Saare union cases explicitly handle hue hain", "Faster fetch", "Strict equality"],
+          "correctIndex": 1,
+          "explanation": "Naya case add karke handle na karne par compile error milta hai."
+        },
+        {
+          "id": "m24-ts2-q3",
+          "question": "Object mein property existence narrow karne ka built-in JS operator kaunsa hai?",
+          "options": ["typeof", "in", "delete", "void"],
+          "correctIndex": 1,
+          "explanation": "`'email' in user` property check karke union types cleanly narrow karta hai."
+        }
+      ]
+    },
+    {
+      "slug": "typescript-generics-utility-types",
+      "moduleCode": "M24",
+      "moduleTitle": "TypeScript Bridge for JavaScript Developers",
+      "orderIndex": 3,
+      "title": "Generics & Utility Types (Partial, Pick, Omit, Record)",
+      "summary": "Copy-paste types band karo — reusable `<T>` generics aur built-in utility types (`Partial`, `Pick`, `Omit`, `Record`, `Readonly`)!",
+      "durationMinutes": 13,
+      "difficulty": "Advanced",
+      "runtimeBadge": "ECMAScript",
+      "executionMode": "js",
+      "prerequisites": ["HOF (M08)", "TS Core Types (M24)"],
+      "diagramId": "array-pipeline",
+      "learningObjectives": [
+        "Write reusable generic functions/wrappers (`ApiResponse<T>`, `groupBy<T>`).",
+        "Transform existing DTO types without duplication using `Partial`, `Pick`, `Omit`, `Record`, and `Readonly`.",
+        "Use `keyof` constraints (`<T, K extends keyof T>`) safely."
+      ],
+      "realWorldProblem": "Agar `User`, `UserUpdateDto`, `PublicUser`, aur `UserMap` chaaro alag manually copy-paste karo, to ek field add hote hi 4 jagah out-of-sync bug aata hai!",
+      "whatIsIt": "**Generics (`<T>`)** type placeholders hain jo functions/interfaces ko reusable *and* type-safe banate hain. **Utility Types** existing types se naye types derive karte hain.",
+      "whyWeNeedIt": "Single source of truth for DTOs/models — DRY types, zero `any`, full autocomplete.",
+      "realWorldUse": "`ApiResponse<User[]>`, `patchUser(id, data: Partial<User>)`, `type PublicUser = Omit<User, 'passwordHash'>`, `Record<Status, string>`.",
+      "dailyLifeAnalogy": "Generic `<T>` = reusable lunchbox shape — andar roti rakho ya biryani, dabba wahi hai aur label automatic content ka type dikhata hai!",
+      "howItWorksInternally": "Mapped types internally `[K in keyof T]` loop jaisa kaam karte hain. Built-ins like `Pick<T, K>` and `Omit<T, K>` are zero-runtime compile-time transformations!",
+      "syntax": "type User = { id: number; name: string; email: string; passwordHash: string };\ntype PublicUser = Omit<User, 'passwordHash'>;\ntype UpdateUser = Partial<Pick<User, 'name' | 'email'>>;\ntype RoleLabels = Record<'admin' | 'user', string>;",
+      "basicExample": {
+        "title": "Runtime Equivalents of Pick, Omit & Record",
+        "description": "TypeScript utility types ke exact runtime helper versions dekho!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "const pick = (obj, keys) =>\n  Object.fromEntries(keys.filter((k) => k in obj).map((k) => [k, obj[k]]));\n\nconst omit = (obj, keys) => {\n  const drop = new Set(keys);\n  return Object.fromEntries(Object.entries(obj).filter(([k]) => !drop.has(k)));\n};\n\nconst user = { id: 1, name: 'Ashok', email: 'a@x.com', passwordHash: 'SECRET' };\nconsole.log('PublicUser:', JSON.stringify(omit(user, ['passwordHash'])));\nconsole.log('UpdateDto:', JSON.stringify(pick(user, ['name', 'email'])));",
+        "expectedOutput": "PublicUser: {\"id\":1,\"name\":\"Ashok\",\"email\":\"a@x.com\"}\nUpdateDto: {\"name\":\"Ashok\",\"email\":\"a@x.com\"}"
+      },
+      "realWorldExample": {
+        "title": "Generic groupBy<T> Helper",
+        "description": "Kisi bhi object array ko ek key function se strongly-grouped dictionary mein badlo!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "function groupBy(items, keyFn) {\n  return items.reduce((acc, item) => {\n    const key = keyFn(item);\n    (acc[key] ??= []).push(item);\n    return acc;\n  }, {});\n}\n\nconst lessons = [\n  { title: 'Closures', track: 'mid' },\n  { title: 'Event Loop', track: 'adv' },\n  { title: 'Promises', track: 'mid' }\n];\nconst grouped = groupBy(lessons, (l) => l.track);\nconsole.log('mid:', grouped.mid.length, '| adv:', grouped.adv.length);",
+        "expectedOutput": "mid: 2 | adv: 1"
+      },
+      "stepByStepExecution": [
+        "`omit(user, ['passwordHash'])` removes sensitive fields before returning API responses.",
+        "`pick(user, ['name', 'email'])` builds a minimal allowlisted DTO.",
+        "`groupBy<T>` reuses one clean algorithm for users, orders, or lessons."
+      ],
+      "expectedOutput": "PublicUser: {\"id\":1,\"name\":\"Ashok\",\"email\":\"a@x.com\"}\nUpdateDto: {\"name\":\"Ashok\",\"email\":\"a@x.com\"}",
+      "commonMistakes": [
+        {
+          "title": "Generic `<T>` likh kar return type `any` de dena",
+          "explanation": "Inference toot jata hai — `<T>` ko input se output tak flow karne do!",
+          "wrongCode": "function first<T>(arr: T[]): any { return arr[0]; }",
+          "fixedCode": "function first<T>(arr: T[]): T | undefined { return arr[0]; }"
+        }
+      ],
+      "bestPractices": [
+        "Prefer `Omit`/`Pick`/`Partial` over duplicating DTO interfaces.",
+        "Use `Record<MyUnion, string>` so missing dictionary keys are caught immediately."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "`Pick<User, 'id' | 'name'>` aur `Omit<User, 'password'>` mein difference kya hai?",
+          "answer": "`Pick` sirf listed properties ko **include** karta hai; `Omit` listed properties ko **remove** karke baaki sab rakhta hai.",
+          "difficulty": "Beginner"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m24-ts3-ex1",
+          "title": "Implement Runtime Partial Patch",
+          "difficulty": "Beginner",
+          "prompt": "`applyPatch(user, { name: 'Riya' })` original mutate kiye bina merged name & age print kare:\n`Riya | 25`",
+          "mode": "js",
+          "starterCode": "const applyPatch = (base, patch) => ({ ...base, ...patch });\nconst next = applyPatch({ name: 'Ashok', age: 25 }, { name: 'Riya' });\nconsole.log(`${next.name} | ${next.age}`);\n",
+          "expectedOutput": "Riya | 25",
+          "functionName": "applyPatch",
+          "testCases": [
+            { "name": "Override single field", "input": [{ "name": "Ashok", "age": 25 }, { "name": "Riya" }], "expected": { "name": "Riya", "age": 25 } },
+            { "name": "Empty patch", "input": [{ "name": "Ashok", "age": 25 }, {}], "expected": { "name": "Ashok", "age": 25 } },
+            { "name": "Add new field", "input": [{ "id": 1 }, { "role": "admin" }], "expected": { "id": 1, "role": "admin" } }
+          ],
+          "hint": "Object spread mirrors `Partial<T>` immutable updates!",
+          "solutionCode": "const applyPatch = (base, patch) => ({ ...base, ...patch });\nconst next = applyPatch({ name: 'Ashok', age: 25 }, { name: 'Riya' });\nconsole.log(`${next.name} | ${next.age}`);",
+          "solutionExplanation": "Returns a brand-new merged object while preserving untouched fields.",
+          "points": 10
+        },
+        {
+          "id": "m24-ts3-ex2",
+          "title": "Implement Record Lookup",
+          "difficulty": "Intermediate",
+          "prompt": "`STATUS_LABELS` lookup use karke `'done'` aur `'pending'` print karo:\n`Completed | In Progress`",
+          "mode": "js",
+          "starterCode": "const STATUS_LABELS = { done: 'Completed', pending: 'In Progress' };\n// print formatted string\n",
+          "expectedOutput": "Completed | In Progress",
+          "hint": "`console.log(`${STATUS_LABELS.done} | ${STATUS_LABELS.pending}`);`",
+          "solutionCode": "const STATUS_LABELS = { done: 'Completed', pending: 'In Progress' };\nconsole.log(`${STATUS_LABELS.done} | ${STATUS_LABELS.pending}`);",
+          "solutionExplanation": "In TS, `Record<'done' | 'pending', string>` ensures every union key has a label.",
+          "points": 15
+        }
+      ],
+      "miniChallenge": {
+        "title": "Generic pluck<T, K>",
+        "description": "`pluck([{ id: 1, name: 'A' }, { id: 2, name: 'B' }], 'name')` se print karo:\n`A,B`",
+        "requirements": ["Keep function generic/reusable for any key name"],
+        "mode": "js",
+        "starterCode": "const pluck = (arr, key) => [];\nconsole.log(pluck([{ id: 1, name: 'A' }, { id: 2, name: 'B' }], 'name').join(','));\n",
+        "expectedOutput": "A,B",
+        "solutionCode": "const pluck = (arr, key) => arr.map((item) => item[key]);\nconsole.log(pluck([{ id: 1, name: 'A' }, { id: 2, name: 'B' }], 'name').join(','));"
+      },
+      "whatCanYouBuildNow": "Reusable, DRY, type-safe utility functions and API DTO transformations.",
+      "nextLessonConnection": "Final lesson! Real-world JS repo ko safely TS mein kaise migrate karein: **Migrating JS to TypeScript**!",
+      "quizzes": [
+        {
+          "id": "m24-ts3-q1",
+          "question": "Kaunsa utility type saari properties ko optional bana deta hai?",
+          "options": ["Required<T>", "Partial<T>", "Readonly<T>", "Pick<T, K>"],
+          "correctIndex": 1,
+          "explanation": "`Partial<T>` har property ke aage `?` laga kar update/patch DTOs banana easy karta hai."
+        },
+        {
+          "id": "m24-ts3-q2",
+          "question": "`User` type se sirf `password` field hatane ke liye kaunsa utility type use karoge?",
+          "options": ["Pick<User, 'password'>", "Omit<User, 'password'>", "Partial<User>", "Record<'password', User>"],
+          "correctIndex": 1,
+          "explanation": "`Omit` specified keys remove karke baaki exact fields preserve karta hai."
+        },
+        {
+          "id": "m24-ts3-q3",
+          "question": "`Record<Status, string>` kya guarantee deta hai?",
+          "options": ["Sirf numbers allowed", "Har `Status` key map mein present hogi aur value string hogi", "Object immutable hoga", "Runtime validation"],
+          "correctIndex": 1,
+          "explanation": "Agar ek bhi `Status` key missing ho to compile error milta hai."
+        }
+      ]
+    },
+    {
+      "slug": "migrating-js-to-typescript",
+      "moduleCode": "M24",
+      "moduleTitle": "TypeScript Bridge for JavaScript Developers",
+      "orderIndex": 4,
+      "title": "Migrating a Real JS App to TypeScript Safely",
+      "summary": "Big-bang rewrite mat karo! `allowJs`, JSDoc `// @ts-check`, leaf-first `.ts` conversion, aur CI `tsc --noEmit` gating!",
+      "durationMinutes": 12,
+      "difficulty": "Advanced",
+      "runtimeBadge": "ECMAScript",
+      "executionMode": "js",
+      "prerequisites": ["ES Modules (M21)", "Testing (M23)", "Generics (M24)"],
+      "diagramId": "runtime-layers",
+      "learningObjectives": [
+        "Execute a low-risk incremental migration (never freeze feature delivery for a full rewrite!).",
+        "Start converting **leaf utility modules** first, moving inward toward UI components.",
+        "Prevent regressions with `tsc --noEmit` in CI and a ban on new implicit `any`."
+      ],
+      "realWorldProblem": "100-file JS app ko ek weekend mein `.ts` rename karne par 2,400 errors aate hain aur team `// @ts-nocheck` ya `: any` daal kar sab defeat kar deti hai!",
+      "whatIsIt": "**Incremental TypeScript Migration** ek phased strategy hai jisme JS aur TS files side-by-side smoothly coexist karti hain jab tak poora repo strict `.ts` na ban jaye.",
+      "whyWeNeedIt": "Zero downtime, continuous shipping, high team confidence, and real bug reduction on every PR.",
+      "realWorldUse": "Production Angular/React/Node apps upgrading legacy `.js` utilities to strict TypeScript module by module.",
+      "dailyLifeAnalogy": "Purane ghar ki wiring ek din mein poori ukhad kar andhera nahi karte — **ek-ek room** upgrade karte jao taaki ghar chalta rahe!",
+      "howItWorksInternally": "1) Add `tsconfig.json` with `allowJs: true` & `checkJs: false`. 2) Run `tsc --noEmit` in CI. 3) Try `// @ts-check` + JSDoc on small utils. 4) Rename **leaf files** (zero internal imports) to `.ts`. 5) Gradually enable `noImplicitAny` and full `strict: true`.",
+      "syntax": "// Step 1: tsconfig.json\n// { \"compilerOptions\": { \"allowJs\": true, \"noEmit\": true, \"strict\": true } }\n// Step 2: Leaf utils first -> services -> components\n// Step 3: Add JSDoc /** @param {number} price */ before renaming",
+      "basicExample": {
+        "title": "Migration Order Planner (Leaf Files First!)",
+        "description": "Zero internal dependencies wale files pehle migrate karne se ripple errors minimum hote hain!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "const files = [\n  { path: 'app.js', deps: 5 },\n  { path: 'format.js', deps: 0 },\n  { path: 'api.js', deps: 2 },\n  { path: 'math.js', deps: 0 }\n];\n\nconst order = [...files].sort((a, b) => a.deps - b.deps);\norder.forEach((f, i) => console.log(`${i + 1}. ${f.path} (deps: ${f.deps})`));",
+        "expectedOutput": "1. format.js (deps: 0)\n2. math.js (deps: 0)\n3. api.js (deps: 2)\n4. app.js (deps: 5)"
+      },
+      "realWorldExample": {
+        "title": "Migration Progress Tracker",
+        "description": "Team ko visible metric dikhao: `.ts` coverage % badhta rahe har sprint mein!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "const repoFiles = ['math.ts', 'format.ts', 'cart.ts', 'legacy.js'];\nconst tsCount = repoFiles.filter((f) => f.endsWith('.ts')).length;\nconst pct = Math.round((tsCount / repoFiles.length) * 100);\nconsole.log(`TS Migration: ${tsCount}/${repoFiles.length} (${pct}%)`);",
+        "expectedOutput": "TS Migration: 3/4 (75%)"
+      },
+      "stepByStepExecution": [
+        "Sorting by `deps` ascending picks pure leaf utilities (`format.js`, `math.js`) first.",
+        "Once leaves are typed, higher layers (`api.js`, `app.js`) automatically get accurate autocomplete and checks.",
+        "Tracking `.ts` percentage motivates steady progress without big-bang risk."
+      ],
+      "expectedOutput": "1. format.js (deps: 0)\n2. math.js (deps: 0)\n3. api.js (deps: 2)\n4. app.js (deps: 5)",
+      "commonMistakes": [
+        {
+          "title": "Har nayi error ko `// @ts-ignore` se chhupa dena",
+          "explanation": "Use `// @ts-expect-error reason` only as a temporary documented escape hatch — jab bug fix hoga to TS khud batayega ki comment ab hata do!",
+          "wrongCode": "// @ts-ignore",
+          "fixedCode": "// @ts-expect-error legacy API migration tracked in #123"
+        }
+      ],
+      "bestPractices": [
+        "Never mix massive logic refactors with a `.js → .ts` rename PR — keep diffs clean and reviewable!",
+        "Enforce a rule: every **new** file must be `.ts` with zero `any`."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "`@ts-ignore` se `@ts-expect-error` kyun better hai?",
+          "answer": "`@ts-expect-error` error resolve hote hi warning/error dekar batata hai ki dead suppression hata do — `@ts-ignore` silently purana reh jata hai.",
+          "difficulty": "Intermediate"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m24-ts4-ex1",
+          "title": "Pick Next Leaf File to Migrate",
+          "difficulty": "Beginner",
+          "prompt": "`candidates` mein se sabse kam `deps` wala JS file name print karo:\n`date.js`",
+          "mode": "js",
+          "starterCode": "const candidates = [\n  { file: 'checkout.js', deps: 6 },\n  { file: 'date.js', deps: 0 },\n  { file: 'auth.js', deps: 3 }\n];\n// print file with lowest deps\n",
+          "expectedOutput": "date.js",
+          "hint": "`candidates.reduce((min, cur) => (cur.deps < min.deps ? cur : min)).file`",
+          "solutionCode": "const candidates = [\n  { file: 'checkout.js', deps: 6 },\n  { file: 'date.js', deps: 0 },\n  { file: 'auth.js', deps: 3 }\n];\nconst next = candidates.reduce((min, cur) => (cur.deps < min.deps ? cur : min));\nconsole.log(next.file);",
+          "solutionExplanation": "Leaf files convert cleanly with zero downstream churn.",
+          "points": 10
+        },
+        {
+          "id": "m24-ts4-ex2",
+          "title": "Count Remaining Legacy JS Files",
+          "difficulty": "Intermediate",
+          "prompt": "File list se remaining `.js` files count (`2`) print karo.",
+          "mode": "js",
+          "starterCode": "const files = ['a.ts', 'b.js', 'c.ts', 'd.js', 'e.ts'];\n// count .js files\n",
+          "expectedOutput": "2",
+          "hint": "`files.filter((f) => f.endsWith('.js')).length`",
+          "solutionCode": "const files = ['a.ts', 'b.js', 'c.ts', 'd.js', 'e.ts'];\nconsole.log(files.filter((f) => f.endsWith('.js')).length);",
+          "solutionExplanation": "CI metrics keep migration momentum steady until zero legacy files remain.",
+          "points": 15
+        }
+      ],
+      "miniChallenge": {
+        "title": "JSDoc Ready Check",
+        "description": "Line `'/** @param {string} name */'` mein `'@param'` present ho to `'JSDoc ready'` print karo.",
+        "requirements": ["Use string check"],
+        "mode": "js",
+        "starterCode": "const doc = '/** @param {string} name */';\nconsole.log(doc.includes('@param') ? 'JSDoc ready' : 'Missing');\n",
+        "expectedOutput": "JSDoc ready",
+        "solutionCode": "const doc = '/** @param {string} name */';\nconsole.log(doc.includes('@param') ? 'JSDoc ready' : 'Missing');"
+      },
+      "whatCanYouBuildNow": "Congratulations! You now have the complete M01–M24 Zero-to-Senior JavaScript & TypeScript foundation!",
+      "nextLessonConnection": "All 24 modules complete! Now apply everything in the **4 Progressive Playground Projects** and **Phase S5 interactive challenges**!",
+      "quizzes": [
+        {
+          "id": "m24-ts4-q1",
+          "question": "JS → TS incremental migration mein kaunse files **pehle** convert karne chahiye?",
+          "options": ["Root App component", "Leaf utility files (0 internal dependencies)", "Sab files ek saath", "Sirf test files"],
+          "correctIndex": 1,
+          "explanation": "Leaf utilities pehle type karne se ripple errors kam hote hain aur upar ke layers ko automatic types milte hain."
+        },
+        {
+          "id": "m24-ts4-q2",
+          "question": "`// @ts-ignore` ke badle kaunsa directive safer hai?",
+          "options": ["// @ts-nocheck", "// @ts-expect-error", "// eslint-disable", "// TODO"],
+          "correctIndex": 1,
+          "explanation": "Error fix hote hi `@ts-expect-error` batata hai ki ab comment remove karna hai."
+        },
+        {
+          "id": "m24-ts4-q3",
+          "question": "CI pipeline mein output files banaye bina sirf type checking ke liye kaunsa command use hota hai?",
+          "options": ["tsc --noEmit", "npm init", "node --eval", "vite preview"],
+          "correctIndex": 0,
+          "explanation": "`tsc --noEmit` pure repo ko type-check karta hai bina extra `.js` artifacts emit kiye."
+        }
+      ]
+    }
+  ]
+}

@@ -89,6 +89,15 @@
           "mode": "js",
           "starterCode": "const isEmpty = (a) => a === []; // BUG!\nconsole.log(`${isEmpty([])} | ${isEmpty([1])}`);\n",
           "expectedOutput": "true | false",
+          "functionName": "isEmpty",
+          "testCases": [
+            { "name": "Empty array", "input": [[]], "expected": true },
+            { "name": "Non-empty array", "input": [[1]], "expected": false },
+            { "name": "Array with null", "input": [[null]], "expected": false },
+            { "name": "null input", "input": [null], "expected": false },
+            { "name": "String input", "input": ["abc"], "expected": false },
+            { "name": "Plain object", "input": [{}], "expected": false }
+          ],
           "hint": "`Array.isArray(a) && a.length === 0`",
           "solutionCode": "const isEmpty = (a) => Array.isArray(a) && a.length === 0;\nconsole.log(`${isEmpty([])} | ${isEmpty([1])}`);",
           "solutionExplanation": "Array content length compare karo, Heap reference nahi.",

@@ -59,28 +59,43 @@
             </button>
           }
         </div>
+        <div class="sidebar-filter-chips mb-2" role="group" aria-label="Filter by completion status">
+          <button type="button" class="sf-chip" [class.active]="sidebarStatusFilter() === 'all'" (click)="setSidebarStatusFilter('all')">All</button>
+          <button type="button" class="sf-chip" [class.active]="sidebarStatusFilter() === 'pending'" (click)="setSidebarStatusFilter('pending')">Pending</button>
+          <button type="button" class="sf-chip" [class.active]="sidebarStatusFilter() === 'done'" (click)="setSidebarStatusFilter('done')">Done</button>
+        </div>
       </div>
-      <div class="p-3 pt-2 overflow-y-auto h-100">
-        @if (filteredModules().length === 0) {
+      <div class="p-3 pt-1 overflow-y-auto h-100">
+        @if (groupedModules().length === 0) {
           <div class="small text-jsa-muted text-center py-4">No matching modules or lessons.</div>
         } @else {
-          @for (mod of filteredModules(); track mod.id) {
-            <div class="mb-2">
-              @if (mod.lessons.length > 0) {
+          @for (grp of groupedModules(); track grp.id) {
+            <div class="track-group-label">{{ grp.label }}</div>
+            @for (mod of grp.modules; track mod.id) {
+              @let modDone = completedInModule(mod.id);
+              @let modTotal = totalInModule(mod.id);
+              @let modPct = moduleCompletionPct(mod.id);
+              <div class="mb-2">
                 <button
                   type="button"
                   class="mod-acc-btn"
+                  [class.has-active]="moduleSummary()?.id === mod.id"
                   [attr.aria-expanded]="isModuleExpanded(mod.id)"
                   (click)="toggleModule(mod.id)"
                 >
-                  <div class="min-w-0 text-start">
-                    <div class="mod-code-inline">{{ mod.code }}</div>
+                  <div class="min-w-0 text-start flex-grow-1">
+                    <div class="d-flex align-items-center gap-1">
+                      <span class="mod-code-inline">{{ mod.code }}</span>
+                      <span class="tiny tabular-nums" [class.mod-done-badge]="modPct === 100" [class.text-jsa-muted]="modPct < 100">
+                        {{ modDone }}/{{ modTotal }}
+                      </span>
+                    </div>
                     <div class="small fw-semibold">{{ mod.title }}</div>
+                    <div class="mod-mini-progress mt-1">
+                      <div class="mod-mini-progress-fill" [class.done]="modPct === 100" [style.width.%]="modPct"></div>
+                    </div>
                   </div>
-                  <div class="d-flex align-items-center gap-2 flex-shrink-0">
-                    <span class="tiny text-jsa-muted tabular-nums">{{ completedInModule(mod.id) }}/{{ mod.lessons.length }}</span>
-                    <i class="bi" [class.bi-chevron-down]="isModuleExpanded(mod.id)" [class.bi-chevron-right]="!isModuleExpanded(mod.id)"></i>
-                  </div>
+                  <i class="bi flex-shrink-0" [class.bi-chevron-down]="isModuleExpanded(mod.id)" [class.bi-chevron-right]="!isModuleExpanded(mod.id)"></i>
                 </button>
                 @if (isModuleExpanded(mod.id)) {
                   <div class="d-flex flex-column gap-1 mt-1 ps-2 border-start border-jsa ms-2">
@@ -89,106 +104,149 @@
                         [routerLink]="['/learn/javascript/tutorials', ref.slug]"
                         class="sidebar-link"
                         [class.active]="lesson()?.slug === ref.slug"
+                        [attr.aria-current]="lesson()?.slug === ref.slug ? 'page' : null"
                         (click)="closeDrawer(false)"
                       >
                         <i class="bi flex-shrink-0" [class.bi-check-circle-fill]="progress.isLessonCompleted(ref.slug)" [class.text-success]="progress.isLessonCompleted(ref.slug)" [class.bi-circle]="!progress.isLessonCompleted(ref.slug)"></i>
-                        <span>{{ ref.title }}</span>
+                        <span class="flex-grow-1 min-w-0">
+                          <span class="d-block">{{ ref.title }}</span>
+                          <span class="lesson-meta-line">
+                            <span class="meta-mode-pill" [class.dom]="ref.executionMode === 'dom'">{{ ref.executionMode === 'dom' ? 'DOM' : 'JS' }}</span>
+                            <span>{{ ref.durationMinutes }}m</span>
+                          </span>
+                        </span>
                       </a>
                     }
                   </div>
                 }
-              } @else {
-                <div class="mod-planned-row">
-                  <span class="tiny fw-semibold text-jsa-muted">{{ mod.code }}: {{ mod.title }}</span>
-                  <span class="tiny text-jsa-muted">Planned</span>
-                </div>
-              }
-            </div>
+              </div>
+            }
           }
         }
       </div>
     </aside>
   }
 
-  <!-- 3-Column Desktop Grid -->
-  <div class="tut-grid container-fluid px-3 px-xl-4 py-3 py-lg-4">
+  <!-- 3-Column Desktop Grid (supports collapsible sidebar focus mode) -->
+  <div class="tut-grid container-fluid px-3 px-xl-4 py-3 py-lg-4" [class.sidebar-collapsed]="sidebarCollapsed()">
     <!-- Left Sidebar (Desktop) -->
-    <aside class="tut-left d-none d-lg-block" aria-label="Course curriculum">
-      <div class="sticky-pane jsa-card p-3">
-        <div class="mb-2 pb-2 border-bottom border-jsa">
-          <div class="d-flex justify-content-between align-items-center mb-1">
-            <span class="fw-bold tiny text-uppercase text-jsa-muted">JS Curriculum</span>
-            <span class="badge rounded-pill planned-count tabular-nums">{{ progress.completedLessons().length }}/{{ curriculum.totalPublishedLessons() }}</span>
+    @if (!sidebarCollapsed()) {
+      <aside class="tut-left d-none d-lg-block" aria-label="Course curriculum">
+        <div class="sticky-pane jsa-card p-3">
+          <div class="mb-2 pb-2 border-bottom border-jsa">
+            <div class="d-flex justify-content-between align-items-center mb-1 gap-1">
+              <span class="fw-bold tiny text-uppercase text-jsa-muted">JS Curriculum</span>
+              <div class="d-flex align-items-center gap-1">
+                <button type="button" class="sidebar-icon-btn" (click)="expandAllModules()" title="Expand all modules" aria-label="Expand all modules">
+                  <i class="bi bi-arrows-expand"></i>
+                </button>
+                <button type="button" class="sidebar-icon-btn" (click)="collapseAllModules()" title="Collapse inactive modules" aria-label="Collapse inactive modules">
+                  <i class="bi bi-arrows-collapse"></i>
+                </button>
+                <button type="button" class="sidebar-icon-btn" (click)="toggleSidebarCollapse()" title="Hide sidebar (Focus Mode)" aria-label="Hide sidebar">
+                  <i class="bi bi-layout-sidebar-inset"></i>
+                </button>
+              </div>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="tiny text-jsa-muted">{{ overallCoursePct() }}% completed</span>
+              <span class="badge rounded-pill planned-count tabular-nums">{{ progress.completedLessons().length }}/{{ curriculum.totalPublishedLessons() }}</span>
+            </div>
+            <div class="jsa-progress">
+              <div class="jsa-progress-fill" [style.width.%]="overallCoursePct()"></div>
+            </div>
           </div>
-          <div class="jsa-progress">
-            <div class="jsa-progress-fill" [style.width.%]="overallCoursePct()"></div>
+
+          <div class="sidebar-search-wrap mb-2">
+            <i class="bi bi-search sidebar-search-ico"></i>
+            <input
+              type="search"
+              class="form-control form-control-sm sidebar-search-input"
+              placeholder="Filter lessons..."
+              aria-label="Filter curriculum lessons"
+              [value]="sidebarQuery()"
+              (input)="sidebarQuery.set($any($event.target).value)"
+            />
+            @if (sidebarQuery()) {
+              <button type="button" class="sidebar-search-clear" (click)="clearSidebarSearch()" aria-label="Clear filter">
+                <i class="bi bi-x"></i>
+              </button>
+            }
           </div>
-        </div>
-        <div class="sidebar-search-wrap mb-2">
-          <i class="bi bi-search sidebar-search-ico"></i>
-          <input
-            type="search"
-            class="form-control form-control-sm sidebar-search-input"
-            placeholder="Filter lessons..."
-            aria-label="Filter curriculum lessons"
-            [value]="sidebarQuery()"
-            (input)="sidebarQuery.set($any($event.target).value)"
-          />
-          @if (sidebarQuery()) {
-            <button type="button" class="sidebar-search-clear" (click)="clearSidebarSearch()" aria-label="Clear filter">
-              <i class="bi bi-x"></i>
-            </button>
+
+          <div class="sidebar-filter-chips mb-2" role="group" aria-label="Filter by completion status">
+            <button type="button" class="sf-chip" [class.active]="sidebarStatusFilter() === 'all'" (click)="setSidebarStatusFilter('all')">All</button>
+            <button type="button" class="sf-chip" [class.active]="sidebarStatusFilter() === 'pending'" (click)="setSidebarStatusFilter('pending')">Pending</button>
+            <button type="button" class="sf-chip" [class.active]="sidebarStatusFilter() === 'done'" (click)="setSidebarStatusFilter('done')">Done</button>
+          </div>
+
+          @if (sidebarQuery().trim() || sidebarStatusFilter() !== 'all') {
+            <div class="tiny text-jsa-muted mb-2 px-1">
+              {{ filteredLessonCount() }} lesson{{ filteredLessonCount() === 1 ? '' : 's' }} shown
+            </div>
           }
-        </div>
-        <div #desktopSidebarScroll class="sidebar-scroll">
-          @if (filteredModules().length === 0) {
-            <div class="small text-jsa-muted text-center py-4">No matches found.</div>
-          } @else {
-            @for (mod of filteredModules(); track mod.id) {
-              <div class="mb-2">
-                @if (mod.lessons.length > 0) {
-                  <button
-                    type="button"
-                    class="mod-acc-btn"
-                    [class.has-active]="moduleSummary()?.id === mod.id"
-                    [attr.aria-expanded]="isModuleExpanded(mod.id)"
-                    (click)="toggleModule(mod.id)"
-                  >
-                    <div class="min-w-0 text-start">
-                      <div class="d-flex align-items-center gap-1">
-                        <span class="mod-code-inline">{{ mod.code }}</span>
-                        <span class="tiny text-jsa-muted tabular-nums">{{ completedInModule(mod.id) }}/{{ mod.lessons.length }}</span>
+
+          <div #desktopSidebarScroll class="sidebar-scroll">
+            @if (groupedModules().length === 0) {
+              <div class="small text-jsa-muted text-center py-4">No matches found.</div>
+            } @else {
+              @for (grp of groupedModules(); track grp.id) {
+                <div class="track-group-label">{{ grp.label }}</div>
+                @for (mod of grp.modules; track mod.id) {
+                  @let modDone = completedInModule(mod.id);
+                  @let modTotal = totalInModule(mod.id);
+                  @let modPct = moduleCompletionPct(mod.id);
+                  <div class="mb-2">
+                    <button
+                      type="button"
+                      class="mod-acc-btn"
+                      [class.has-active]="moduleSummary()?.id === mod.id"
+                      [attr.aria-expanded]="isModuleExpanded(mod.id)"
+                      (click)="toggleModule(mod.id)"
+                    >
+                      <div class="min-w-0 text-start flex-grow-1">
+                        <div class="d-flex align-items-center gap-1">
+                          <span class="mod-code-inline">{{ mod.code }}</span>
+                          <span class="tiny tabular-nums" [class.mod-done-badge]="modPct === 100" [class.text-jsa-muted]="modPct < 100">
+                            {{ modDone }}/{{ modTotal }}
+                          </span>
+                        </div>
+                        <div class="mod-title-line">{{ mod.title }}</div>
+                        <div class="mod-mini-progress mt-1">
+                          <div class="mod-mini-progress-fill" [class.done]="modPct === 100" [style.width.%]="modPct"></div>
+                        </div>
                       </div>
-                      <div class="mod-title-line">{{ mod.title }}</div>
-                    </div>
-                    <i class="bi tiny flex-shrink-0" [class.bi-chevron-down]="isModuleExpanded(mod.id)" [class.bi-chevron-right]="!isModuleExpanded(mod.id)"></i>
-                  </button>
-                  @if (isModuleExpanded(mod.id)) {
-                    <div class="d-flex flex-column gap-1 mt-1 ps-2 border-start border-jsa ms-2">
-                      @for (ref of mod.lessons; track ref.slug) {
-                        <a
-                          [routerLink]="['/learn/javascript/tutorials', ref.slug]"
-                          class="sidebar-link"
-                          [class.active]="lesson()?.slug === ref.slug"
-                        >
-                          <i class="bi flex-shrink-0" [class.bi-check-circle-fill]="progress.isLessonCompleted(ref.slug)" [class.text-success]="progress.isLessonCompleted(ref.slug)" [class.bi-play-circle]="!progress.isLessonCompleted(ref.slug)"></i>
-                          <span>{{ ref.title }}</span>
-                        </a>
-                      }
-                    </div>
-                  }
-                } @else {
-                  <div class="mod-planned-row">
-                    <span class="tiny text-jsa-muted">{{ mod.code }} • {{ mod.title }}</span>
-                    <span class="tiny opacity-75">Soon</span>
+                      <i class="bi tiny flex-shrink-0" [class.bi-chevron-down]="isModuleExpanded(mod.id)" [class.bi-chevron-right]="!isModuleExpanded(mod.id)"></i>
+                    </button>
+                    @if (isModuleExpanded(mod.id)) {
+                      <div class="d-flex flex-column gap-1 mt-1 ps-2 border-start border-jsa ms-2">
+                        @for (ref of mod.lessons; track ref.slug) {
+                          <a
+                            [routerLink]="['/learn/javascript/tutorials', ref.slug]"
+                            class="sidebar-link"
+                            [class.active]="lesson()?.slug === ref.slug"
+                            [attr.aria-current]="lesson()?.slug === ref.slug ? 'page' : null"
+                          >
+                            <i class="bi flex-shrink-0" [class.bi-check-circle-fill]="progress.isLessonCompleted(ref.slug)" [class.text-success]="progress.isLessonCompleted(ref.slug)" [class.bi-play-circle]="!progress.isLessonCompleted(ref.slug)"></i>
+                            <span class="flex-grow-1 min-w-0">
+                              <span class="d-block">{{ ref.title }}</span>
+                              <span class="lesson-meta-line">
+                                <span class="meta-mode-pill" [class.dom]="ref.executionMode === 'dom'">{{ ref.executionMode === 'dom' ? 'DOM' : 'JS' }}</span>
+                                <span>{{ ref.durationMinutes }}m</span>
+                              </span>
+                            </span>
+                          </a>
+                        }
+                      </div>
+                    }
                   </div>
                 }
-              </div>
+              }
             }
-          }
+          </div>
         </div>
-      </div>
-    </aside>
+      </aside>
+    }
 
     <!-- Main Lesson Content -->
     <article class="tut-main min-w-0">
@@ -208,6 +266,17 @@
         <header class="lesson-hero jsa-card p-4 p-lg-5 mb-4">
           <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
             <div class="d-flex flex-wrap align-items-center gap-2">
+              @if (sidebarCollapsed()) {
+                <button
+                  type="button"
+                  class="btn btn-sm jsa-btn-soft d-none d-lg-inline-flex align-items-center gap-1"
+                  (click)="toggleSidebarCollapse()"
+                  title="Show curriculum sidebar"
+                >
+                  <i class="bi bi-layout-sidebar"></i>
+                  <span>Curriculum</span>
+                </button>
+              }
               <span class="badge rounded-pill mod-chip">{{ l.moduleCode }} • Lesson {{ l.orderIndex }}</span>
               <span class="jsa-badge-runtime" [class]="runtimeBadgeClass()">{{ l.runtimeBadge }}</span>
               <span class="badge rounded-pill" [class]="diffClass(l.difficulty)" style="font-size: 0.7rem;">{{ l.difficulty }}</span>
@@ -304,6 +373,11 @@
               <app-js-visual-diagram [diagramId]="l.diagramId" />
             </div>
           }
+          @if (l.moduleCode === 'M14') {
+            <div class="mt-3">
+              <app-js-event-loop-stepper />
+            </div>
+          }
         </section>
 
         <!-- 6. Syntax -->
@@ -390,11 +464,21 @@
               <div class="small text-jsa-muted mb-2" [innerHTML]="m.explanation | jsMarkdown"></div>
               <div class="row g-2">
                 <div class="col-12 col-md-6">
-                  <div class="code-label err"><i class="bi bi-x-circle me-1"></i>Avoid</div>
+                  <div class="code-label-row">
+                    <span class="code-label err mb-0"><i class="bi bi-x-circle me-1"></i>Avoid</span>
+                    <button type="button" class="mini-copy-btn" (click)="copySnippet('avoid-' + m.title, m.wrongCode)" [attr.aria-label]="'Copy avoid example'">
+                      <i class="bi" [class.bi-clipboard]="copiedBlock() !== 'avoid-' + m.title" [class.bi-check2]="copiedBlock() === 'avoid-' + m.title"></i>
+                    </button>
+                  </div>
                   <pre class="jsa-md-pre mt-0 mb-0"><code>{{ m.wrongCode }}</code></pre>
                 </div>
                 <div class="col-12 col-md-6">
-                  <div class="code-label ok"><i class="bi bi-check-circle me-1"></i>Prefer</div>
+                  <div class="code-label-row">
+                    <span class="code-label ok mb-0"><i class="bi bi-check-circle me-1"></i>Prefer</span>
+                    <button type="button" class="mini-copy-btn" (click)="copySnippet('prefer-' + m.title, m.fixedCode)" [attr.aria-label]="'Copy prefer example'">
+                      <i class="bi" [class.bi-clipboard]="copiedBlock() !== 'prefer-' + m.title" [class.bi-check2]="copiedBlock() === 'prefer-' + m.title"></i>
+                    </button>
+                  </div>
                   <pre class="jsa-md-pre mt-0 mb-0"><code>{{ m.fixedCode }}</code></pre>
                 </div>
               </div>
@@ -413,14 +497,32 @@
         </section>
 
         <section id="sec-interview" class="lesson-sec jsa-card p-4 mb-4">
-          <h2 class="sec-title"><span class="sec-num">13</span>Interview questions</h2>
-          @for (iq of l.interviewQuestions; track iq.question) {
-            <div class="iq-box p-3 rounded-3 mb-2">
-              <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
-                <strong class="small">{{ iq.question }}</strong>
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h2 class="sec-title mb-0"><span class="sec-num">13</span>Interview questions</h2>
+            @if (l.interviewQuestions.length > 0) {
+              <button type="button" class="btn btn-sm jsa-btn-soft py-1 px-2 tiny" (click)="toggleAllInterviews()">
+                <i class="bi me-1" [class.bi-eye]="!allInterviewsOpen()" [class.bi-eye-slash]="allInterviewsOpen()"></i>
+                {{ allInterviewsOpen() ? 'Hide All' : 'Show All' }}
+              </button>
+            }
+          </div>
+          @for (iq of l.interviewQuestions; track iq.question; let i = $index) {
+            <div class="iq-box rounded-3 mb-2 overflow-hidden">
+              <button
+                type="button"
+                class="iq-trigger w-100 text-start"
+                [attr.aria-expanded]="!!openInterviews()[i]"
+                (click)="toggleInterviewAnswer(i)"
+              >
+                <div class="d-flex align-items-start gap-2 min-w-0 flex-grow-1">
+                  <i class="bi iq-chev flex-shrink-0" [class.bi-chevron-down]="openInterviews()[i]" [class.bi-chevron-right]="!openInterviews()[i]"></i>
+                  <strong class="small">{{ iq.question }}</strong>
+                </div>
                 <span class="badge rounded-pill flex-shrink-0" [class]="diffClass(iq.difficulty)" style="font-size: 0.68rem;">{{ iq.difficulty }}</span>
-              </div>
-              <div class="small text-jsa-muted" [innerHTML]="iq.answer | jsMarkdown"></div>
+              </button>
+              @if (openInterviews()[i]) {
+                <div class="iq-answer small text-jsa-muted" [innerHTML]="iq.answer | jsMarkdown"></div>
+              }
             </div>
           }
         </section>
@@ -465,12 +567,21 @@
                   <div class="callout-box callout-indigo small mt-3" [innerHTML]="ex.hint | jsMarkdown"></div>
                 }
                 @if (exerciseSolutionOpen()[ex.id]) {
-                  <pre class="jsa-md-pre mt-3 mb-0"><code>{{ ex.solutionCode }}</code></pre>
+                  <div class="sol-code-head mt-3">
+                    <span class="tiny fw-bold text-uppercase text-jsa-muted">Reference Solution</span>
+                    <button type="button" class="mini-copy-btn" (click)="copySnippet('ex-sol-' + ex.id, ex.solutionCode)">
+                      <i class="bi me-1" [class.bi-clipboard]="copiedBlock() !== 'ex-sol-' + ex.id" [class.bi-check2]="copiedBlock() === 'ex-sol-' + ex.id"></i>
+                      <span>{{ copiedBlock() === 'ex-sol-' + ex.id ? 'Copied' : 'Copy' }}</span>
+                    </button>
+                  </div>
+                  <pre class="jsa-md-pre mt-1 mb-0"><code>{{ ex.solutionCode }}</code></pre>
                   @if (ex.solutionExplanation) {
                     <div class="small text-jsa-muted mt-2 p-2 px-3 rounded-2 explanation-box" [innerHTML]="'**Why this works:** ' + ex.solutionExplanation | jsMarkdown"></div>
                   }
                 }
-                @if (exerciseStatus()[ex.id]; as st) {
+                @if (exerciseMultiResults()[ex.id]; as mr) {
+                  <app-js-test-results [grade]="mr" />
+                } @else if (exerciseStatus()[ex.id]; as st) {
                   <div class="status-banner mt-3 small" [class.ok]="st.passed" [class.err]="!st.passed">
                     <div class="fw-semibold"><i class="bi me-1" [class.bi-check-circle-fill]="st.passed" [class.bi-exclamation-triangle-fill]="!st.passed"></i>{{ st.message }}</div>
                     @if (st.output) {
@@ -515,7 +626,14 @@
                 {{ miniChallengeSolutionOpen() ? 'Hide Solution' : 'Reveal Solution' }}
               </button>
               @if (miniChallengeSolutionOpen()) {
-                <pre class="jsa-md-pre mt-2 mb-0"><code>{{ l.miniChallenge.solutionCode }}</code></pre>
+                <div class="sol-code-head mt-2">
+                  <span class="tiny fw-bold text-uppercase text-jsa-muted">Challenge Solution</span>
+                  <button type="button" class="mini-copy-btn" (click)="copySnippet('ch-sol-' + l.slug, l.miniChallenge.solutionCode)">
+                    <i class="bi me-1" [class.bi-clipboard]="copiedBlock() !== 'ch-sol-' + l.slug" [class.bi-check2]="copiedBlock() === 'ch-sol-' + l.slug"></i>
+                    <span>{{ copiedBlock() === 'ch-sol-' + l.slug ? 'Copied' : 'Copy' }}</span>
+                  </button>
+                </div>
+                <pre class="jsa-md-pre mt-1 mb-0"><code>{{ l.miniChallenge.solutionCode }}</code></pre>
               }
             }
           </div>
@@ -587,6 +705,12 @@
               }
             } @else {
               <button type="button" class="btn jsa-btn-soft" (click)="retakeQuiz()">Retake Quiz</button>
+              @if (quizResult() && quizResult()!.pct >= 66 && !isCompleted()) {
+                <button type="button" class="btn btn-sm btn-success d-inline-flex align-items-center gap-1" (click)="toggleComplete()">
+                  <i class="bi bi-check-circle-fill"></i>
+                  Mark Lesson Complete
+                </button>
+              }
             }
           </div>
         </section>
@@ -619,6 +743,29 @@
             }
           </section>
         }
+
+        <!-- Bottom Lesson Complete Action Bar -->
+        <div class="bottom-complete-bar jsa-card p-3 mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+          <div class="small">
+            @if (isCompleted()) {
+              <strong style="color: var(--jsa-teal);"><i class="bi bi-check-circle-fill me-1"></i>Lesson completed!</strong>
+              <span class="text-jsa-muted ms-1">Aage next lesson par chalo.</span>
+            } @else {
+              <strong>Lesson samajh aa gaya?</strong>
+              <span class="text-jsa-muted ms-1">Progress track karne ke liye complete mark karo.</span>
+            }
+          </div>
+          <button
+            type="button"
+            class="btn btn-sm d-inline-flex align-items-center gap-1"
+            [class.btn-success]="isCompleted()"
+            [class.jsa-btn-primary]="!isCompleted()"
+            (click)="toggleComplete()"
+          >
+            <i class="bi" [class.bi-check-circle-fill]="isCompleted()" [class.bi-check2-circle]="!isCompleted()"></i>
+            {{ isCompleted() ? 'Completed' : 'Mark Complete' }}
+          </button>
+        </div>
 
         <!-- Prev / Next Pagination Cards -->
         <nav class="row g-2 mb-3" aria-label="Lesson pagination">

@@ -114,6 +114,34 @@ export interface InterviewItem {
   difficulty: Difficulty;
 }
 
+export interface MultiTestCase {
+  name?: string;
+  input: unknown[];
+  expected: unknown;
+}
+
+export interface MultiTestResultItem {
+  index: number;
+  name: string;
+  passed: boolean;
+  inputDisplay: string;
+  expectedDisplay: string;
+  actualDisplay: string;
+  error?: string;
+}
+
+export interface MultiTestGradeResult {
+  total: number;
+  passedCount: number;
+  failedCount: number;
+  percentage: number;
+  allPassed: boolean;
+  timedOut: boolean;
+  errorMessage?: string;
+  durationMs: number;
+  cases: MultiTestResultItem[];
+}
+
 export interface ExerciseItem {
   id: string;
   title: string;
@@ -124,6 +152,8 @@ export interface ExerciseItem {
   starterHtml?: string;
   starterCss?: string;
   expectedOutput: string;
+  functionName?: string;
+  testCases?: MultiTestCase[];
   hint: string;
   solutionCode: string;
   solutionExplanation?: string;
