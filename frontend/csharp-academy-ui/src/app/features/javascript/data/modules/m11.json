@@ -54,7 +54,7 @@
         "description": "Dekho `setTimeout(..., 0)` bhi saara synchronous code khatam hone ke **baad** chalta hai!",
         "mode": "js",
         "runtimeBadge": "Web API",
-        "code": "console.log('1. Sync start');\n\nsetTimeout(() => {\n  console.log('4. Timer 30ms done');\n}, 30);\n\nsetTimeout(() => {\n  console.log('3. Timer 0ms done');\n}, 0);\n\nconsole.log('2. Sync end');",
+        "code": "console.log('1. Sync start');\n\n// setTimeout(): schedules a callback to run once after at least N milliseconds\nsetTimeout(() => {\n  console.log('4. Timer 30ms done');\n}, 30);\n\n// setTimeout(): schedules a callback to run once after at least N milliseconds\nsetTimeout(() => {\n  console.log('3. Timer 0ms done');\n}, 0);\n\nconsole.log('2. Sync end');",
         "expectedOutput": "1. Sync start\n2. Sync end\n3. Timer 0ms done\n4. Timer 30ms done"
       },
       "realWorldExample": {
@@ -62,7 +62,7 @@
         "description": "Countdown 3 → 2 → 1 → Done! Notice karo 0 par `clearInterval(id)` call karna mandatory hai warna leak hoga.",
         "mode": "js",
         "runtimeBadge": "Web API",
-        "code": "let left = 3;\nconsole.log('Countdown start:', left);\n\nconst id = setInterval(() => {\n  left--;\n  if (left > 0) {\n    console.log('Tick:', left);\n  } else {\n    clearInterval(id);\n    console.log('Countdown done!');\n  }\n}, 20);",
+        "code": "let left = 3;\nconsole.log('Countdown start:', left);\n\n// setInterval(): schedules a callback to run repeatedly every N milliseconds\nconst id = setInterval(() => {\n  left--;\n  if (left > 0) {\n    console.log('Tick:', left);\n  } else {\n    // clearInterval(): stops the repeating interval to prevent memory leaks\n    clearInterval(id);\n    console.log('Countdown done!');\n  }\n}, 20);",
         "expectedOutput": "Countdown start: 3\nTick: 2\nTick: 1\nCountdown done!"
       },
       "stepByStepExecution": [
@@ -225,7 +225,7 @@
         "description": "Dekho `forEach` ka callback **immediately** chalta hai, jabki `setTimeout` callback baad mein!",
         "mode": "js",
         "runtimeBadge": "ECMAScript",
-        "code": "console.log('Start');\n\n[1, 2].forEach((n) => console.log('Sync cb:', n));\n\nsetTimeout(() => console.log('Async cb: timer finished'), 10);\n\nconsole.log('End');",
+        "code": "console.log('Start');\n\n[1, 2].forEach((n) => console.log('Sync cb:', n));\n\n// setTimeout(): schedules a callback to run once after at least N milliseconds\nsetTimeout(() => console.log('Async cb: timer finished'), 10);\n\nconsole.log('End');",
         "expectedOutput": "Start\nSync cb: 1\nSync cb: 2\nEnd\nAsync cb: timer finished"
       },
       "stepByStepExecution": [
@@ -378,7 +378,7 @@
         "description": "Notice karo failure par `err` first argument hai, success par `null` first argument hai!",
         "mode": "js",
         "runtimeBadge": "ECMAScript",
-        "code": "function fetchOrder(orderId, cb) {\n  setTimeout(() => {\n    if (orderId <= 0) {\n      return cb(new Error('Order ID must be positive'), null);\n    }\n    cb(null, { orderId, item: 'Headphones' });\n  }, 10);\n}\n\nfetchOrder(101, (err, order) => {\n  if (err) return console.log('Error:', err.message);\n  console.log('Success:', order.item);\n});\n\nfetchOrder(-5, (err, order) => {\n  if (err) return console.log('Handled:', err.message);\n  console.log('Success:', order.item);\n});",
+        "code": "function fetchOrder(orderId, cb) {\n  // setTimeout(): schedules a callback to run once after at least N milliseconds\n  setTimeout(() => {\n    if (orderId <= 0) {\n      return cb(new Error('Order ID must be positive'), null);\n    }\n    cb(null, { orderId, item: 'Headphones' });\n  }, 10);\n}\n\nfetchOrder(101, (err, order) => {\n  if (err) return console.log('Error:', err.message);\n  console.log('Success:', order.item);\n});\n\nfetchOrder(-5, (err, order) => {\n  if (err) return console.log('Handled:', err.message);\n  console.log('Success:', order.item);\n});",
         "expectedOutput": "Success: Headphones\nHandled: Order ID must be positive"
       },
       "realWorldExample": {
@@ -386,7 +386,7 @@
         "description": "Right-ward pyramid ke bajay clean vertical flow using named step functions!",
         "mode": "js",
         "runtimeBadge": "ECMAScript",
-        "code": "function step1(cb) {\n  setTimeout(() => cb(null, 'User#1'), 5);\n}\nfunction step2(user, cb) {\n  setTimeout(() => cb(null, user + ' -> Cart(2)'), 5);\n}\nfunction step3(cart, cb) {\n  setTimeout(() => cb(null, cart + ' -> Paid'), 5);\n}\n\nfunction onPaid(err, summary) {\n  if (err) return console.log('Fail:', err.message);\n  console.log('Flow:', summary);\n}\nfunction onCart(err, cart) {\n  if (err) return onPaid(err);\n  step3(cart, onPaid);\n}\nfunction onUser(err, user) {\n  if (err) return onPaid(err);\n  step2(user, onCart);\n}\n\nstep1(onUser);",
+        "code": "function step1(cb) {\n  // setTimeout(): schedules a callback to run once after at least N milliseconds\n  setTimeout(() => cb(null, 'User#1'), 5);\n}\nfunction step2(user, cb) {\n  // setTimeout(): schedules a callback to run once after at least N milliseconds\n  setTimeout(() => cb(null, user + ' -> Cart(2)'), 5);\n}\nfunction step3(cart, cb) {\n  // setTimeout(): schedules a callback to run once after at least N milliseconds\n  setTimeout(() => cb(null, cart + ' -> Paid'), 5);\n}\n\nfunction onPaid(err, summary) {\n  if (err) return console.log('Fail:', err.message);\n  console.log('Flow:', summary);\n}\nfunction onCart(err, cart) {\n  if (err) return onPaid(err);\n  step3(cart, onPaid);\n}\nfunction onUser(err, user) {\n  if (err) return onPaid(err);\n  step2(user, onCart);\n}\n\nstep1(onUser);",
         "expectedOutput": "Flow: User#1 -> Cart(2) -> Paid"
       },
       "stepByStepExecution": [
@@ -530,7 +530,7 @@
         "description": "Corrupt JSON se crash hone ke bajay graceful fallback return karo + `finally` cleanup verify karo!",
         "mode": "js",
         "runtimeBadge": "ECMAScript",
-        "code": "function parseConfig(raw) {\n  try {\n    const data = JSON.parse(raw);\n    console.log('Loaded theme:', data.theme);\n    return data;\n  } catch (err) {\n    console.log('Fallback used:', err.name);\n    return { theme: 'light' };\n  } finally {\n    console.log('Cleanup done');\n  }\n}\n\nparseConfig('{\"theme\":\"dark\"}');\nparseConfig('{broken-json}');",
+        "code": "function parseConfig(raw) {\n  try {\n    // JSON.parse(): converts a JSON string back into a JavaScript value\n    const data = JSON.parse(raw);\n    console.log('Loaded theme:', data.theme);\n    return data;\n  } catch (err) {\n    console.log('Fallback used:', err.name);\n    return { theme: 'light' };\n  } finally {\n    console.log('Cleanup done');\n  }\n}\n\nparseConfig('{\"theme\":\"dark\"}');\nparseConfig('{broken-json}');",
         "expectedOutput": "Loaded theme: dark\nCleanup done\nFallback used: SyntaxError\nCleanup done"
       },
       "realWorldExample": {

@@ -15,7 +15,9 @@
       "difficulty": "Beginner",
       "runtimeBadge": "ECMAScript",
       "executionMode": "js",
-      "prerequisites": ["M03: Control Flow"],
+      "prerequisites": [
+        "M03: Control Flow"
+      ],
       "whatIsIt": "Loops ek kaam ko **baar-baar cleanly repeat** karne ke liye use hote hain:\n- **`for`**: Classic counter loop (jab index `i` chahiye).\n- **`for...of`**: Iterables (**Arrays**, **Strings**) ki **values** ke liye best!\n- **`for...in`**: **Object keys** iterate karne ke liye!",
       "whyWeNeedIt": "Agar API ne 500 products bheje to 500 `console.log` nahi likh sakte — 3 lines ka loop poori list handle kar leta hai.",
       "realWorldUse": "Student roster display, shopping cart total sum, object config key inspection.",
@@ -27,7 +29,7 @@
         "description": "Teeno loops ka exact output dekhein.",
         "mode": "js",
         "runtimeBadge": "ECMAScript",
-        "code": "const fruits = ['apple', 'banana', 'cherry'];\nfor (const fruit of fruits) {\n  console.log('for..of:', fruit);\n}\n\nconst person = { fname: 'Mohit', role: 'Dev' };\nfor (const key in person) {\n  console.log('for..in:', key, '=', person[key]);\n}",
+        "code": "const fruits = ['apple', 'banana', 'cherry'];\n\n// for..of: iterates directly over array values\nfor (const fruit of fruits) {\n  console.log('for..of:', fruit);\n}\n\nconst person = { fname: 'Mohit', role: 'Dev' };\n\n// for..in: iterates over enumerable object property keys\nfor (const key in person) {\n  console.log('for..in:', key, '=', person[key]);\n}",
         "expectedOutput": "for..of: apple\nfor..of: banana\nfor..of: cherry\nfor..in: fname = Mohit\nfor..in: role = Dev"
       },
       "realWorldExample": {
@@ -51,19 +53,92 @@
           "fixedCode": "for (const val of ['a', 'b']) console.log(val);"
         }
       ],
-      "bestPractices": ["Arrays ke liye **`for...of`** ya `.forEach/.map` prefer karo.", "Objects ke keys ke liye **`for...in`** ya `Object.entries()` use karo."],
+      "bestPractices": [
+        "Arrays ke liye **`for...of`** ya `.forEach/.map` prefer karo.",
+        "Objects ke keys ke liye **`for...in`** ya `Object.entries()` use karo."
+      ],
       "interviewQuestions": [
-        { "question": "`for...of` aur `for...in` mein main difference?", "answer": "`for...of` values (iterables) deta hai; `for...in` keys (objects) deta hai.", "difficulty": "Beginner" }
+        {
+          "question": "`for...of` aur `for...in` mein main difference?",
+          "answer": "`for...of` values (iterables) deta hai; `for...in` keys (objects) deta hai.",
+          "difficulty": "Beginner"
+        }
       ],
       "exercises": [
-        { "id": "m04-l1-ex1", "title": "Sum Array Using for...of", "difficulty": "Beginner", "prompt": "`[10, 20, 30]` ka sum print karo:\n`Sum: 60`", "mode": "js", "starterCode": "const nums = [10, 20, 30];\nlet sum = 0;\n", "expectedOutput": "Sum: 60", "hint": "`for (const n of nums) sum += n;`", "solutionCode": "const nums = [10, 20, 30];\nlet sum = 0;\nfor (const n of nums) sum += n;\nconsole.log('Sum:', sum);", "points": 10 },
-        { "id": "m04-l1-ex2", "title": "Print Object Keys", "difficulty": "Beginner", "prompt": "`{ a: 1, b: 2 }` ki keys print karo:\n`a`\n`b`", "mode": "js", "starterCode": "const obj = { a: 1, b: 2 };\n", "expectedOutput": "a\nb", "hint": "`for (const k in obj) console.log(k);`", "solutionCode": "const obj = { a: 1, b: 2 };\nfor (const k in obj) console.log(k);", "points": 10 }
+        {
+          "id": "m04-l1-ex1",
+          "title": "Sum Array Using for...of",
+          "difficulty": "Beginner",
+          "prompt": "`[10, 20, 30]` ka sum print karo:\n`Sum: 60`",
+          "mode": "js",
+          "starterCode": "const nums = [10, 20, 30];\nlet sum = 0;\n",
+          "expectedOutput": "Sum: 60",
+          "hint": "`for (const n of nums) sum += n;`",
+          "solutionCode": "const nums = [10, 20, 30];\nlet sum = 0;\nfor (const n of nums) sum += n;\nconsole.log('Sum:', sum);",
+          "points": 10
+        },
+        {
+          "id": "m04-l1-ex2",
+          "title": "Print Object Keys",
+          "difficulty": "Beginner",
+          "prompt": "`{ a: 1, b: 2 }` ki keys print karo:\n`a`\n`b`",
+          "mode": "js",
+          "starterCode": "const obj = { a: 1, b: 2 };\n",
+          "expectedOutput": "a\nb",
+          "hint": "`for (const k in obj) console.log(k);`",
+          "solutionCode": "const obj = { a: 1, b: 2 };\nfor (const k in obj) console.log(k);",
+          "points": 10
+        }
       ],
-      "miniChallenge": { "title": "Count Passed Students", "description": "Count karo kitne marks `>= 40` hain.", "requirements": ["Use `for...of`", "Print `Passed: 3`"], "mode": "js", "starterCode": "const marks = [35, 50, 72, 20, 40];\nlet passed = 0;\n", "expectedOutput": "Passed: 3", "solutionCode": "const marks = [35, 50, 72, 20, 40];\nlet passed = 0;\nfor (const m of marks) { if (m >= 40) passed++; }\nconsole.log('Passed:', passed);" },
+      "miniChallenge": {
+        "title": "Count Passed Students",
+        "description": "Count karo kitne marks `>= 40` hain.",
+        "requirements": [
+          "Use `for...of`",
+          "Print `Passed: 3`"
+        ],
+        "mode": "js",
+        "starterCode": "const marks = [35, 50, 72, 20, 40];\nlet passed = 0;\n",
+        "expectedOutput": "Passed: 3",
+        "solutionCode": "const marks = [35, 50, 72, 20, 40];\nlet passed = 0;\nfor (const m of marks) { if (m >= 40) passed++; }\nconsole.log('Passed:', passed);"
+      },
       "quizzes": [
-        { "id": "m04-l1-q1", "question": "Array ki values iterate karne ke liye kaunsa loop best hai?", "options": ["for...in", "for...of", "switch", "with"], "correctIndex": 1, "explanation": "`for...of` seedha array ki values deta hai." },
-        { "id": "m04-l1-q2", "question": "`for...in` loop kya iterate karta hai?", "options": ["Values", "Enumerable property keys", "Sirf numbers", "Promises"], "correctIndex": 1, "explanation": "`for...in` object keys iterate karta hai." },
-        { "id": "m04-l1-q3", "question": "`for (let i = 0; i < 3; i++)` kitni baar chalega?", "options": ["2", "3", "4", "1"], "correctIndex": 1, "explanation": "`i` values: 0, 1, 2 (total 3 iterations)." }
+        {
+          "id": "m04-l1-q1",
+          "question": "Array ki values iterate karne ke liye kaunsa loop best hai?",
+          "options": [
+            "for...in",
+            "for...of",
+            "switch",
+            "with"
+          ],
+          "correctIndex": 1,
+          "explanation": "`for...of` seedha array ki values deta hai."
+        },
+        {
+          "id": "m04-l1-q2",
+          "question": "`for...in` loop kya iterate karta hai?",
+          "options": [
+            "Values",
+            "Enumerable property keys",
+            "Sirf numbers",
+            "Promises"
+          ],
+          "correctIndex": 1,
+          "explanation": "`for...in` object keys iterate karta hai."
+        },
+        {
+          "id": "m04-l1-q3",
+          "question": "`for (let i = 0; i < 3; i++)` kitni baar chalega?",
+          "options": [
+            "2",
+            "3",
+            "4",
+            "1"
+          ],
+          "correctIndex": 1,
+          "explanation": "`i` values: 0, 1, 2 (total 3 iterations)."
+        }
       ]
     },
     {
@@ -77,7 +152,9 @@
       "difficulty": "Beginner",
       "runtimeBadge": "ECMAScript",
       "executionMode": "js",
-      "prerequisites": ["for, for...in & for...of Loops"],
+      "prerequisites": [
+        "for, for...in & for...of Loops"
+      ],
       "whatIsIt": "- **`while`**: Condition **pehle** check hoti hai; agar false ho to 0 baar chalega.\n- **`do...while`**: Block **pehle 1 baar zaroor** chalta hai, phir condition check hoti hai.",
       "whyWeNeedIt": "Jab iteration count pehle se pata na ho (retry attempts, reading queue items, pagination) tab `while` perfect hai.",
       "realWorldUse": "Login retry limit (max 3 attempts), queue drain (`while (queue.length > 0)`), countdown timer.",
@@ -89,7 +166,7 @@
         "description": "Dekho `do...while` false condition par bhi exactly 1 baar run hota hai!",
         "mode": "js",
         "runtimeBadge": "ECMAScript",
-        "code": "let i = 0;\nwhile (i < 3) {\n  console.log('while:', i);\n  i++;\n}\n\nlet j = 10;\ndo {\n  console.log('do..while ran once, j =', j);\n  j++;\n} while (j < 5);",
+        "code": "let i = 0;\nwhile (i < 3) {\n  console.log('while:', i);\n  i++;\n}\n\nlet j = 10;\n\n// do..while: runs the body at least once before checking the condition\ndo {\n  console.log('do..while ran once, j =', j);\n  j++;\n} while (j < 5);",
         "expectedOutput": "while: 0\nwhile: 1\nwhile: 2\ndo..while ran once, j = 10"
       },
       "realWorldExample": {
@@ -100,20 +177,107 @@
         "code": "const attempts = ['1234', 'guest', 'admin'];\nlet idx = 0;\nlet granted = false;\n\nwhile (idx < attempts.length && !granted) {\n  if (attempts[idx] === 'admin') {\n    granted = true;\n    console.log('Access granted on attempt', idx + 1);\n  } else {\n    console.log('Wrong password:', attempts[idx]);\n  }\n  idx++;\n}",
         "expectedOutput": "Wrong password: 1234\nWrong password: guest\nAccess granted on attempt 3"
       },
-      "stepByStepExecution": ["Attempt 1 `'1234'` fails, `idx` → 1.", "Attempt 2 `'guest'` fails, `idx` → 2.", "Attempt 3 `'admin'` sets `granted = true` and loop exits cleanly."],
-      "expectedOutput": "Wrong password: 1234\nWrong password: guest\nAccess granted on attempt 3",
-      "commonMistakes": [{ "title": "Loop counter increment bhoolna / Cancel trap", "explanation": "Original ZIP mein `prompt()` par Cancel dabane se `null !== 'admin'` infinite loop ban jata tha!", "wrongCode": "while (pwd !== 'admin') { pwd = prompt('Pwd:'); }", "fixedCode": "while (pwd !== null && pwd !== 'admin' && tries < 3) { tries++; }" }],
-      "bestPractices": ["Hamesha max retry bound ya progress update ensure karo.", "Browser-only `prompt()` ko pure JS logic mein avoid karo."],
-      "interviewQuestions": [{ "question": "Kaunsa loop false condition par bhi kam se kam 1 baar chalta hai?", "answer": "`do...while` loop.", "difficulty": "Beginner" }],
-      "exercises": [
-        { "id": "m04-l2-ex1", "title": "Countdown With while", "difficulty": "Beginner", "prompt": "`3`, `2`, `1`, `Go!` print karo using `while`.", "mode": "js", "starterCode": "let n = 3;\n", "expectedOutput": "3\n2\n1\nGo!", "hint": "`while (n > 0) { console.log(n); n--; }`", "solutionCode": "let n = 3;\nwhile (n > 0) {\n  console.log(n);\n  n--;\n}\nconsole.log('Go!');", "points": 10 },
-        { "id": "m04-l2-ex2", "title": "do...while Guarantee", "difficulty": "Beginner", "prompt": "`let x = 5;` ke saath `do...while (x < 3)` se `'Ran: 5'` print karo.", "mode": "js", "starterCode": "let x = 5;\n", "expectedOutput": "Ran: 5", "hint": "`do { console.log('Ran:', x); } while (x < 3);`", "solutionCode": "let x = 5;\ndo {\n  console.log('Ran:', x);\n} while (x < 3);", "points": 10 }
+      "stepByStepExecution": [
+        "Attempt 1 `'1234'` fails, `idx` → 1.",
+        "Attempt 2 `'guest'` fails, `idx` → 2.",
+        "Attempt 3 `'admin'` sets `granted = true` and loop exits cleanly."
       ],
-      "miniChallenge": { "title": "Queue Processor", "description": "Ek job queue `['email', 'sms']` ko `while (jobs.length > 0)` + `shift()` se process karo.", "requirements": ["Print `Processing: email`", "Print `Processing: sms`", "Print `Done`"], "mode": "js", "starterCode": "const jobs = ['email', 'sms'];\n", "expectedOutput": "Processing: email\nProcessing: sms\nDone", "solutionCode": "const jobs = ['email', 'sms'];\nwhile (jobs.length > 0) {\n  console.log('Processing:', jobs.shift());\n}\nconsole.log('Done');" },
+      "expectedOutput": "Wrong password: 1234\nWrong password: guest\nAccess granted on attempt 3",
+      "commonMistakes": [
+        {
+          "title": "Loop counter increment bhoolna / Cancel trap",
+          "explanation": "Original ZIP mein `prompt()` par Cancel dabane se `null !== 'admin'` infinite loop ban jata tha!",
+          "wrongCode": "while (pwd !== 'admin') { pwd = prompt('Pwd:'); }",
+          "fixedCode": "while (pwd !== null && pwd !== 'admin' && tries < 3) { tries++; }"
+        }
+      ],
+      "bestPractices": [
+        "Hamesha max retry bound ya progress update ensure karo.",
+        "Browser-only `prompt()` ko pure JS logic mein avoid karo."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "Kaunsa loop false condition par bhi kam se kam 1 baar chalta hai?",
+          "answer": "`do...while` loop.",
+          "difficulty": "Beginner"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m04-l2-ex1",
+          "title": "Countdown With while",
+          "difficulty": "Beginner",
+          "prompt": "`3`, `2`, `1`, `Go!` print karo using `while`.",
+          "mode": "js",
+          "starterCode": "let n = 3;\n",
+          "expectedOutput": "3\n2\n1\nGo!",
+          "hint": "`while (n > 0) { console.log(n); n--; }`",
+          "solutionCode": "let n = 3;\nwhile (n > 0) {\n  console.log(n);\n  n--;\n}\nconsole.log('Go!');",
+          "points": 10
+        },
+        {
+          "id": "m04-l2-ex2",
+          "title": "do...while Guarantee",
+          "difficulty": "Beginner",
+          "prompt": "`let x = 5;` ke saath `do...while (x < 3)` se `'Ran: 5'` print karo.",
+          "mode": "js",
+          "starterCode": "let x = 5;\n",
+          "expectedOutput": "Ran: 5",
+          "hint": "`do { console.log('Ran:', x); } while (x < 3);`",
+          "solutionCode": "let x = 5;\ndo {\n  console.log('Ran:', x);\n} while (x < 3);",
+          "points": 10
+        }
+      ],
+      "miniChallenge": {
+        "title": "Queue Processor",
+        "description": "Ek job queue `['email', 'sms']` ko `while (jobs.length > 0)` + `shift()` se process karo.",
+        "requirements": [
+          "Print `Processing: email`",
+          "Print `Processing: sms`",
+          "Print `Done`"
+        ],
+        "mode": "js",
+        "starterCode": "const jobs = ['email', 'sms'];\n",
+        "expectedOutput": "Processing: email\nProcessing: sms\nDone",
+        "solutionCode": "const jobs = ['email', 'sms'];\nwhile (jobs.length > 0) {\n  console.log('Processing:', jobs.shift());\n}\nconsole.log('Done');"
+      },
       "quizzes": [
-        { "id": "m04-l2-q1", "question": "`while` aur `do...while` mein difference?", "options": ["Koi nahi", "do...while kam se kam 1 baar chalta hai", "while faster hai", "do...while sirf arrays ke liye"], "correctIndex": 1, "explanation": "`do...while` exit-controlled loop hai." },
-        { "id": "m04-l2-q2", "question": "Infinite loop ka sabse common reason?", "options": ["const use karna", "Loop variable update na karna", "console.log", "if block"], "correctIndex": 1, "explanation": "Condition kabhi false na hone par loop hamesha chalta rehta hai." },
-        { "id": "m04-l2-q3", "question": "`let k = 0; while (k < 0) { k++; }` kitni baar chalega?", "options": ["1", "0", "Infinite", "Error"], "correctIndex": 1, "explanation": "Entry condition `0 < 0` false hai, isliye 0 baar." }
+        {
+          "id": "m04-l2-q1",
+          "question": "`while` aur `do...while` mein difference?",
+          "options": [
+            "Koi nahi",
+            "do...while kam se kam 1 baar chalta hai",
+            "while faster hai",
+            "do...while sirf arrays ke liye"
+          ],
+          "correctIndex": 1,
+          "explanation": "`do...while` exit-controlled loop hai."
+        },
+        {
+          "id": "m04-l2-q2",
+          "question": "Infinite loop ka sabse common reason?",
+          "options": [
+            "const use karna",
+            "Loop variable update na karna",
+            "console.log",
+            "if block"
+          ],
+          "correctIndex": 1,
+          "explanation": "Condition kabhi false na hone par loop hamesha chalta rehta hai."
+        },
+        {
+          "id": "m04-l2-q3",
+          "question": "`let k = 0; while (k < 0) { k++; }` kitni baar chalega?",
+          "options": [
+            "1",
+            "0",
+            "Infinite",
+            "Error"
+          ],
+          "correctIndex": 1,
+          "explanation": "Entry condition `0 < 0` false hai, isliye 0 baar."
+        }
       ]
     },
     {
@@ -127,7 +291,9 @@
       "difficulty": "Beginner",
       "runtimeBadge": "ECMAScript",
       "executionMode": "js",
-      "prerequisites": ["while & do...while Loops"],
+      "prerequisites": [
+        "while & do...while Loops"
+      ],
       "whatIsIt": "- **`break`**: Loop ko **turant khatam** kar deta hai.\n- **`continue`**: Sirf **current iteration skip** karke next step par jump karta hai.",
       "whyWeNeedIt": "10,000 users mein user #5 mil jaye to baaki 9,995 check karna time waste hai — `break` CPU bachata hai!",
       "realWorldUse": "Out-of-stock products skip karo (`continue`), pehla matching coupon milte hi stop karo (`break`).",
@@ -139,7 +305,7 @@
         "description": "Skip 2, stop at 4!",
         "mode": "js",
         "runtimeBadge": "ECMAScript",
-        "code": "for (let i = 1; i <= 5; i++) {\n  if (i === 2) continue;\n  if (i === 4) break;\n  console.log('Value:', i);\n}",
+        "code": "for (let i = 1; i <= 5; i++) {\n  // continue: skips the rest of the current iteration\n  if (i === 2) continue;\n\n  // break: exits the entire loop immediately\n  if (i === 4) break;\n  console.log('Value:', i);\n}",
         "expectedOutput": "Value: 1\nValue: 3"
       },
       "realWorldExample": {
@@ -147,23 +313,107 @@
         "description": "Out-of-stock skip karke pehla available order pick karo.",
         "mode": "js",
         "runtimeBadge": "ECMAScript",
-        "code": "const items = [\n  { name: 'Phone', stock: 0 },\n  { name: 'Tablet', stock: 4 },\n  { name: 'Watch', stock: 9 }\n];\nfor (const item of items) {\n  if (item.stock === 0) continue;\n  console.log('First available:', item.name);\n  break;\n}",
+        "code": "const items = [\n  { name: 'Phone', stock: 0 },\n  { name: 'Tablet', stock: 4 },\n  { name: 'Watch', stock: 9 }\n];\nfor (const item of items) {\n  // continue: skips out-of-stock items\n  if (item.stock === 0) continue;\n  console.log('First available:', item.name);\n\n  // break: stops searching after finding the first available item\n  break;\n}",
         "expectedOutput": "First available: Tablet"
       },
-      "stepByStepExecution": ["`Phone` has stock 0 → skipped by `continue`.", "`Tablet` has stock 4 → printed, then `break` stops loop."],
-      "expectedOutput": "First available: Tablet",
-      "commonMistakes": [{ "title": "`forEach` ke andar `break` likhna", "explanation": "`forEach` callback mein `break` / `continue` SyntaxError deta hai — `for...of` use karo!", "wrongCode": "arr.forEach(x => { if (x === 2) break; });", "fixedCode": "for (const x of arr) { if (x === 2) break; }" }],
-      "bestPractices": ["Early exit searches ke liye `for...of` + `break` ya `Array.find()` use karo."],
-      "interviewQuestions": [{ "question": "`forEach()` mein `break` kaam karta hai kya?", "answer": "Nahi — `SyntaxError` aata hai. `for...of`, `some()`, ya `find()` use karein.", "difficulty": "Intermediate" }],
-      "exercises": [
-        { "id": "m04-l3-ex1", "title": "Skip Even Numbers", "difficulty": "Beginner", "prompt": "1 se 5 tak sirf odd numbers print karo using `continue`.", "mode": "js", "starterCode": "for (let i = 1; i <= 5; i++) {\n  // skip even\n}\n", "expectedOutput": "1\n3\n5", "hint": "`if (i % 2 === 0) continue;`", "solutionCode": "for (let i = 1; i <= 5; i++) {\n  if (i % 2 === 0) continue;\n  console.log(i);\n}", "points": 10 },
-        { "id": "m04-l3-ex2", "title": "Stop on Target", "difficulty": "Beginner", "prompt": "`[1, 3, 7, 9]` mein `7` milte hi print karke stop karo:\n`Found 7`", "mode": "js", "starterCode": "const arr = [1, 3, 7, 9];\n", "expectedOutput": "Found 7", "hint": "`if (n === 7) { console.log('Found 7'); break; }`", "solutionCode": "const arr = [1, 3, 7, 9];\nfor (const n of arr) {\n  if (n === 7) { console.log('Found 7'); break; }\n}", "points": 10 }
+      "stepByStepExecution": [
+        "`Phone` has stock 0 → skipped by `continue`.",
+        "`Tablet` has stock 4 → printed, then `break` stops loop."
       ],
-      "miniChallenge": { "title": "Filter & Cap", "description": "Negative numbers skip karo aur total > 10 hote hi break karo.", "requirements": ["Input: `[-2, 4, 5, 6, 10]`", "Print `Final Sum: 15`"], "mode": "js", "starterCode": "const nums = [-2, 4, 5, 6, 10];\nlet sum = 0;\n", "expectedOutput": "Final Sum: 15", "solutionCode": "const nums = [-2, 4, 5, 6, 10];\nlet sum = 0;\nfor (const n of nums) {\n  if (n < 0) continue;\n  sum += n;\n  if (sum > 10) break;\n}\nconsole.log('Final Sum:', sum);" },
+      "expectedOutput": "First available: Tablet",
+      "commonMistakes": [
+        {
+          "title": "`forEach` ke andar `break` likhna",
+          "explanation": "`forEach` callback mein `break` / `continue` SyntaxError deta hai — `for...of` use karo!",
+          "wrongCode": "arr.forEach(x => { if (x === 2) break; });",
+          "fixedCode": "for (const x of arr) { if (x === 2) break; }"
+        }
+      ],
+      "bestPractices": [
+        "Early exit searches ke liye `for...of` + `break` ya `Array.find()` use karo."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "`forEach()` mein `break` kaam karta hai kya?",
+          "answer": "Nahi — `SyntaxError` aata hai. `for...of`, `some()`, ya `find()` use karein.",
+          "difficulty": "Intermediate"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m04-l3-ex1",
+          "title": "Skip Even Numbers",
+          "difficulty": "Beginner",
+          "prompt": "1 se 5 tak sirf odd numbers print karo using `continue`.",
+          "mode": "js",
+          "starterCode": "for (let i = 1; i <= 5; i++) {\n  // skip even\n}\n",
+          "expectedOutput": "1\n3\n5",
+          "hint": "`if (i % 2 === 0) continue;`",
+          "solutionCode": "for (let i = 1; i <= 5; i++) {\n  if (i % 2 === 0) continue;\n  console.log(i);\n}",
+          "points": 10
+        },
+        {
+          "id": "m04-l3-ex2",
+          "title": "Stop on Target",
+          "difficulty": "Beginner",
+          "prompt": "`[1, 3, 7, 9]` mein `7` milte hi print karke stop karo:\n`Found 7`",
+          "mode": "js",
+          "starterCode": "const arr = [1, 3, 7, 9];\n",
+          "expectedOutput": "Found 7",
+          "hint": "`if (n === 7) { console.log('Found 7'); break; }`",
+          "solutionCode": "const arr = [1, 3, 7, 9];\nfor (const n of arr) {\n  if (n === 7) { console.log('Found 7'); break; }\n}",
+          "points": 10
+        }
+      ],
+      "miniChallenge": {
+        "title": "Filter & Cap",
+        "description": "Negative numbers skip karo aur total > 10 hote hi break karo.",
+        "requirements": [
+          "Input: `[-2, 4, 5, 6, 10]`",
+          "Print `Final Sum: 15`"
+        ],
+        "mode": "js",
+        "starterCode": "const nums = [-2, 4, 5, 6, 10];\nlet sum = 0;\n",
+        "expectedOutput": "Final Sum: 15",
+        "solutionCode": "const nums = [-2, 4, 5, 6, 10];\nlet sum = 0;\nfor (const n of nums) {\n  if (n < 0) continue;\n  sum += n;\n  if (sum > 10) break;\n}\nconsole.log('Final Sum:', sum);"
+      },
       "quizzes": [
-        { "id": "m04-l3-q1", "question": "`continue` kya karta hai?", "options": ["Poora loop band karta hai", "Current iteration skip karta hai", "Program crash karta hai", "Timer lagata hai"], "correctIndex": 1, "explanation": "`continue` next iteration par jump karta hai." },
-        { "id": "m04-l3-q2", "question": "`forEach` ke andar `break` use karne par kya hota hai?", "options": ["Loop rukta hai", "SyntaxError", "undefined", "Warning"], "correctIndex": 1, "explanation": "`break` sirf real loops/switch mein valid hai." },
-        { "id": "m04-l3-q3", "question": "Target milte hi search rokne ke liye kaunsa statement?", "options": ["break", "continue", "skip", "pass"], "correctIndex": 0, "explanation": "`break` loop turant exit karta hai." }
+        {
+          "id": "m04-l3-q1",
+          "question": "`continue` kya karta hai?",
+          "options": [
+            "Poora loop band karta hai",
+            "Current iteration skip karta hai",
+            "Program crash karta hai",
+            "Timer lagata hai"
+          ],
+          "correctIndex": 1,
+          "explanation": "`continue` next iteration par jump karta hai."
+        },
+        {
+          "id": "m04-l3-q2",
+          "question": "`forEach` ke andar `break` use karne par kya hota hai?",
+          "options": [
+            "Loop rukta hai",
+            "SyntaxError",
+            "undefined",
+            "Warning"
+          ],
+          "correctIndex": 1,
+          "explanation": "`break` sirf real loops/switch mein valid hai."
+        },
+        {
+          "id": "m04-l3-q3",
+          "question": "Target milte hi search rokne ke liye kaunsa statement?",
+          "options": [
+            "break",
+            "continue",
+            "skip",
+            "pass"
+          ],
+          "correctIndex": 0,
+          "explanation": "`break` loop turant exit karta hai."
+        }
       ]
     },
     {
@@ -177,7 +427,9 @@
       "difficulty": "Beginner",
       "runtimeBadge": "ECMAScript",
       "executionMode": "js",
-      "prerequisites": ["break & continue"],
+      "prerequisites": [
+        "break & continue"
+      ],
       "whatIsIt": "Ek loop ke andar doosra loop lagane ko **Nested Loop** kehte hain. Outer loop **rows** control karta hai, inner loop **columns**!",
       "whyWeNeedIt": "2D tables, seat booking grids, calendar matrices aur category → products listing mein nested loops use hote hain.",
       "realWorldUse": "Cinema hall rows (A–E) x seats (1–10), spreadsheet cells, order → orderItems processing.",
@@ -189,7 +441,7 @@
         "description": "Classic row-column star pattern build karo.",
         "mode": "js",
         "runtimeBadge": "ECMAScript",
-        "code": "for (let r = 1; r <= 4; r++) {\n  let line = '';\n  for (let c = 1; c <= r; c++) {\n    line += '* ';\n  }\n  console.log(line.trim());\n}",
+        "code": "for (let r = 1; r <= 4; r++) {\n  let line = '';\n  for (let c = 1; c <= r; c++) {\n    line += '* ';\n  }\n\n  // trim(): removes the trailing space at the end of each row\n  console.log(line.trim());\n}",
         "expectedOutput": "*\n* *\n* * *\n* * * *"
       },
       "realWorldExample": {
@@ -197,23 +449,107 @@
         "description": "2 rows aur 3 seats generate karo (`A1 A2 A3`, `B1 B2 B3`).",
         "mode": "js",
         "runtimeBadge": "ECMAScript",
-        "code": "const rows = ['A', 'B'];\nfor (const r of rows) {\n  let seats = '';\n  for (let s = 1; s <= 3; s++) {\n    seats += r + s + ' ';\n  }\n  console.log(seats.trim());\n}",
+        "code": "const rows = ['A', 'B'];\nfor (const r of rows) {\n  let seats = '';\n  for (let s = 1; s <= 3; s++) {\n    seats += r + s + ' ';\n  }\n\n  // trim(): removes the trailing space after the last seat label\n  console.log(seats.trim());\n}",
         "expectedOutput": "A1 A2 A3\nB1 B2 B3"
       },
-      "stepByStepExecution": ["Outer `r = 'A'` → inner prints `A1 A2 A3`.", "Outer `r = 'B'` → inner prints `B1 B2 B3`."],
-      "expectedOutput": "A1 A2 A3\nB1 B2 B3",
-      "commonMistakes": [{ "title": "Inner loop mein outer variable `i` reuse karna", "explanation": "Same variable name `i` dono loops mein rakhne se infinite loop ya wrong count ban jata hai!", "wrongCode": "for (let i = 0; i < 3; i++) { for (let i = 0; i < 2; i++) {} }", "fixedCode": "for (let r = 0; r < 3; r++) { for (let c = 0; c < 2; c++) {} }" }],
-      "bestPractices": ["Clear variable names (`row`, `col` instead of `i`, `j`) rakho.", "Large datasets par nested `O(n²)` loops ko `Map`/`Set` se optimize karo."],
-      "interviewQuestions": [{ "question": "Outer 10 aur inner 10 loops total kitni baar execute honge?", "answer": "`10 × 10 = 100` baar (`O(n²)`).", "difficulty": "Beginner" }],
-      "exercises": [
-        { "id": "m04-l4-ex1", "title": "2x2 Coordinate Pairs", "difficulty": "Beginner", "prompt": "Print karo `(1,1)`, `(1,2)`, `(2,1)`, `(2,2)` har ek alag line par.", "mode": "js", "starterCode": "// Nested loops for r=1..2, c=1..2\n", "expectedOutput": "(1,1)\n(1,2)\n(2,1)\n(2,2)", "hint": "`console.log('(' + r + ',' + c + ')');`", "solutionCode": "for (let r = 1; r <= 2; r++) {\n  for (let c = 1; c <= 2; c++) {\n    console.log(`(${r},${c})`);\n  }\n}", "points": 10 },
-        { "id": "m04-l4-ex2", "title": "Reverse Star Rows", "difficulty": "Beginner", "prompt": "Print:\n`***`\n`**`\n`*`", "mode": "js", "starterCode": "// Reverse loop from 3 down to 1\n", "expectedOutput": "***\n**\n*", "hint": "`for (let r = 3; r >= 1; r--)`", "solutionCode": "for (let r = 3; r >= 1; r--) {\n  let line = '';\n  for (let c = 1; c <= r; c++) line += '*';\n  console.log(line);\n}", "points": 15 }
+      "stepByStepExecution": [
+        "Outer `r = 'A'` → inner prints `A1 A2 A3`.",
+        "Outer `r = 'B'` → inner prints `B1 B2 B3`."
       ],
-      "miniChallenge": { "title": "Mini Multiplication Grid", "description": "Table of 2 and 3 (up to ×2) print karo.", "requirements": ["Print `2x1=2`, `2x2=4`, `3x1=3`, `3x2=6`"], "mode": "js", "starterCode": "// Nested table loop\n", "expectedOutput": "2x1=2\n2x2=4\n3x1=3\n3x2=6", "solutionCode": "for (let n = 2; n <= 3; n++) {\n  for (let k = 1; k <= 2; k++) {\n    console.log(`${n}x${k}=${n * k}`);\n  }\n}" },
+      "expectedOutput": "A1 A2 A3\nB1 B2 B3",
+      "commonMistakes": [
+        {
+          "title": "Inner loop mein outer variable `i` reuse karna",
+          "explanation": "Same variable name `i` dono loops mein rakhne se infinite loop ya wrong count ban jata hai!",
+          "wrongCode": "for (let i = 0; i < 3; i++) { for (let i = 0; i < 2; i++) {} }",
+          "fixedCode": "for (let r = 0; r < 3; r++) { for (let c = 0; c < 2; c++) {} }"
+        }
+      ],
+      "bestPractices": [
+        "Clear variable names (`row`, `col` instead of `i`, `j`) rakho.",
+        "Large datasets par nested `O(n²)` loops ko `Map`/`Set` se optimize karo."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "Outer 10 aur inner 10 loops total kitni baar execute honge?",
+          "answer": "`10 × 10 = 100` baar (`O(n²)`).",
+          "difficulty": "Beginner"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m04-l4-ex1",
+          "title": "2x2 Coordinate Pairs",
+          "difficulty": "Beginner",
+          "prompt": "Print karo `(1,1)`, `(1,2)`, `(2,1)`, `(2,2)` har ek alag line par.",
+          "mode": "js",
+          "starterCode": "// Nested loops for r=1..2, c=1..2\n",
+          "expectedOutput": "(1,1)\n(1,2)\n(2,1)\n(2,2)",
+          "hint": "`console.log('(' + r + ',' + c + ')');`",
+          "solutionCode": "for (let r = 1; r <= 2; r++) {\n  for (let c = 1; c <= 2; c++) {\n    console.log(`(${r},${c})`);\n  }\n}",
+          "points": 10
+        },
+        {
+          "id": "m04-l4-ex2",
+          "title": "Reverse Star Rows",
+          "difficulty": "Beginner",
+          "prompt": "Print:\n`***`\n`**`\n`*`",
+          "mode": "js",
+          "starterCode": "// Reverse loop from 3 down to 1\n",
+          "expectedOutput": "***\n**\n*",
+          "hint": "`for (let r = 3; r >= 1; r--)`",
+          "solutionCode": "for (let r = 3; r >= 1; r--) {\n  let line = '';\n  for (let c = 1; c <= r; c++) line += '*';\n  console.log(line);\n}",
+          "points": 15
+        }
+      ],
+      "miniChallenge": {
+        "title": "Mini Multiplication Grid",
+        "description": "Table of 2 and 3 (up to ×2) print karo.",
+        "requirements": [
+          "Print `2x1=2`, `2x2=4`, `3x1=3`, `3x2=6`"
+        ],
+        "mode": "js",
+        "starterCode": "// Nested table loop\n",
+        "expectedOutput": "2x1=2\n2x2=4\n3x1=3\n3x2=6",
+        "solutionCode": "for (let n = 2; n <= 3; n++) {\n  for (let k = 1; k <= 2; k++) {\n    console.log(`${n}x${k}=${n * k}`);\n  }\n}"
+      },
       "quizzes": [
-        { "id": "m04-l4-q1", "question": "Outer 3 baar aur inner 4 baar — total inner steps?", "options": ["7", "12", "3", "4"], "correctIndex": 1, "explanation": "3 × 4 = 12 steps." },
-        { "id": "m04-l4-q2", "question": "Nested loops ki typical time complexity?", "options": ["O(1)", "O(n)", "O(n²)", "O(log n)"], "correctIndex": 2, "explanation": "Do `n`-length nested loops `O(n²)` hote hain." },
-        { "id": "m04-l4-q3", "question": "Pattern printing mein outer loop kya control karta hai?", "options": ["Colors", "Rows", "Files", "Memory"], "correctIndex": 1, "explanation": "Outer loop rows, inner loop columns." }
+        {
+          "id": "m04-l4-q1",
+          "question": "Outer 3 baar aur inner 4 baar — total inner steps?",
+          "options": [
+            "7",
+            "12",
+            "3",
+            "4"
+          ],
+          "correctIndex": 1,
+          "explanation": "3 × 4 = 12 steps."
+        },
+        {
+          "id": "m04-l4-q2",
+          "question": "Nested loops ki typical time complexity?",
+          "options": [
+            "O(1)",
+            "O(n)",
+            "O(n²)",
+            "O(log n)"
+          ],
+          "correctIndex": 2,
+          "explanation": "Do `n`-length nested loops `O(n²)` hote hain."
+        },
+        {
+          "id": "m04-l4-q3",
+          "question": "Pattern printing mein outer loop kya control karta hai?",
+          "options": [
+            "Colors",
+            "Rows",
+            "Files",
+            "Memory"
+          ],
+          "correctIndex": 1,
+          "explanation": "Outer loop rows, inner loop columns."
+        }
       ]
     }
   ]

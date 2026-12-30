@@ -12,7 +12,12 @@
       "Framing clear architecture trade-off answers with concrete examples"
     ],
     "canBuild": "From-scratch utility polyfills and confident technical interview walkthroughs.",
-    "reusedConcepts": ["Arrays (M07)", "Closures (M08)", "this/bind (M09)", "Debounce (M16)"],
+    "reusedConcepts": [
+      "Arrays (M07)",
+      "Closures (M08)",
+      "this/bind (M09)",
+      "Debounce (M16)"
+    ],
     "nextChallenge": "Master modern npm, package.json, Vite & env secrets in M19!"
   },
   "lessons": [
@@ -27,7 +32,11 @@
       "difficulty": "Advanced",
       "runtimeBadge": "ECMAScript",
       "executionMode": "js",
-      "prerequisites": ["Closures (M08)", "this (M09)", "Event Loop (M14)"],
+      "prerequisites": [
+        "Closures (M08)",
+        "this (M09)",
+        "Event Loop (M14)"
+      ],
       "diagramId": "closure-bubble",
       "learningObjectives": [
         "Explain the exact JS spec reason behind each output (no rote memorization!).",
@@ -54,7 +63,7 @@
         "description": "Same loop mein `var` shared binding deta hai (`3,3,3`), `let` har iteration ka fresh binding (`0,1,2`)!",
         "mode": "js",
         "runtimeBadge": "ECMAScript",
-        "code": "const v = [];\nconst l = [];\nfor (var i = 0; i < 3; i++) setTimeout(() => v.push(i), 0);\nfor (let j = 0; j < 3; j++) setTimeout(() => l.push(j), 0);\n\nsetTimeout(() => {\n  console.log('var:', v.join(','));\n  console.log('let:', l.join(','));\n}, 20);",
+        "code": "const v = [];\nconst l = [];\n\n// setTimeout(): schedules a callback to run once after at least N milliseconds\nfor (var i = 0; i < 3; i++) setTimeout(() => v.push(i), 0);\n\n// setTimeout(): schedules a callback to run once after at least N milliseconds\nfor (let j = 0; j < 3; j++) setTimeout(() => l.push(j), 0);\n\n// setTimeout(): schedules a callback to run once after at least N milliseconds\nsetTimeout(() => {\n  console.log('var:', v.join(','));\n  console.log('let:', l.join(','));\n}, 20);",
         "expectedOutput": "var: 3,3,3\nlet: 0,1,2"
       },
       "stepByStepExecution": [
@@ -91,12 +100,52 @@
           "expectedOutput": "true | false",
           "functionName": "isEmpty",
           "testCases": [
-            { "name": "Empty array", "input": [[]], "expected": true },
-            { "name": "Non-empty array", "input": [[1]], "expected": false },
-            { "name": "Array with null", "input": [[null]], "expected": false },
-            { "name": "null input", "input": [null], "expected": false },
-            { "name": "String input", "input": ["abc"], "expected": false },
-            { "name": "Plain object", "input": [{}], "expected": false }
+            {
+              "name": "Empty array",
+              "input": [
+                []
+              ],
+              "expected": true
+            },
+            {
+              "name": "Non-empty array",
+              "input": [
+                [
+                  1
+                ]
+              ],
+              "expected": false
+            },
+            {
+              "name": "Array with null",
+              "input": [
+                [
+                  null
+                ]
+              ],
+              "expected": false
+            },
+            {
+              "name": "null input",
+              "input": [
+                null
+              ],
+              "expected": false
+            },
+            {
+              "name": "String input",
+              "input": [
+                "abc"
+              ],
+              "expected": false
+            },
+            {
+              "name": "Plain object",
+              "input": [
+                {}
+              ],
+              "expected": false
+            }
           ],
           "hint": "`Array.isArray(a) && a.length === 0`",
           "solutionCode": "const isEmpty = (a) => Array.isArray(a) && a.length === 0;\nconsole.log(`${isEmpty([])} | ${isEmpty([1])}`);",
@@ -120,7 +169,9 @@
       "miniChallenge": {
         "title": "Fix Coercion Bug",
         "description": "`add('10', '5')` ko numeric `15` print karwao (not `'105'`).",
-        "requirements": ["Use explicit `Number()`"],
+        "requirements": [
+          "Use explicit `Number()`"
+        ],
         "mode": "js",
         "starterCode": "const add = (a, b) => a + b;\nconsole.log(add('10', '5'));\n",
         "expectedOutput": "15",
@@ -132,21 +183,36 @@
         {
           "id": "m18-op-q1",
           "question": "`'5' + 2` aur `'5' - 2` ke results kya hain?",
-          "options": ["'52' aur 3", "7 aur 3", "'52' aur '3'", "NaN aur 3"],
+          "options": [
+            "'52' aur 3",
+            "7 aur 3",
+            "'52' aur '3'",
+            "NaN aur 3"
+          ],
           "correctIndex": 0,
           "explanation": "`+` string milte hi concatenate karta hai; `-` dono ko number mein coerce karta hai."
         },
         {
           "id": "m18-op-q2",
           "question": "`{} === {}` kya return karta hai?",
-          "options": ["true", "false", "undefined", "TypeError"],
+          "options": [
+            "true",
+            "false",
+            "undefined",
+            "TypeError"
+          ],
           "correctIndex": 1,
           "explanation": "Har object literal alag Heap reference banata hai."
         },
         {
           "id": "m18-op-q3",
           "question": "Float math `0.1 + 0.2 === 0.3` `false` kyun hota hai?",
-          "options": ["JS bug", "Strict mode", "IEEE-754 binary floating-point rounding", "Missing semicolon"],
+          "options": [
+            "JS bug",
+            "Strict mode",
+            "IEEE-754 binary floating-point rounding",
+            "Missing semicolon"
+          ],
           "correctIndex": 2,
           "explanation": "Binary representation mein `0.1` aur `0.2` exact terminate nahi hote."
         }
@@ -163,7 +229,10 @@
       "difficulty": "Advanced",
       "runtimeBadge": "ECMAScript",
       "executionMode": "js",
-      "prerequisites": ["Arrays & Objects (M07)", "structuredClone (M07)"],
+      "prerequisites": [
+        "Arrays & Objects (M07)",
+        "structuredClone (M07)"
+      ],
       "diagramId": "array-pipeline",
       "learningObjectives": [
         "Flatten nested objects/arrays cleanly with `flatMap()` and `reduce()`.",
@@ -190,7 +259,7 @@
         "description": "`structuredClone` nested `profile.tags` array ko completely independent rakhta hai!",
         "mode": "js",
         "runtimeBadge": "ECMAScript",
-        "code": "const orig = { user: 'Aman', profile: { tags: ['js'] } };\nconst deep = structuredClone(orig);\ndeep.profile.tags.push('ts');\n\nconsole.log('orig tags:', orig.profile.tags.join(','));\nconsole.log('deep tags:', deep.profile.tags.join(','));",
+        "code": "const orig = { user: 'Aman', profile: { tags: ['js'] } };\n\n// structuredClone(): creates a true deep copy including nested objects, Dates, Maps, and Sets\nconst deep = structuredClone(orig);\ndeep.profile.tags.push('ts');\n\nconsole.log('orig tags:', orig.profile.tags.join(','));\nconsole.log('deep tags:', deep.profile.tags.join(','));",
         "expectedOutput": "orig tags: js\ndeep tags: js,ts"
       },
       "stepByStepExecution": [
@@ -248,7 +317,9 @@
       "miniChallenge": {
         "title": "Count Frequency Map",
         "description": "`['a', 'b', 'a', 'c', 'a']` mein `'a'` count print karo: `a: 3`.",
-        "requirements": ["Use `reduce()`"],
+        "requirements": [
+          "Use `reduce()`"
+        ],
         "mode": "js",
         "starterCode": "const arr = ['a', 'b', 'a', 'c', 'a'];\n// build frequency object\n",
         "expectedOutput": "a: 3",
@@ -260,21 +331,36 @@
         {
           "id": "m18-bh-q1",
           "question": "`{ ...obj }` kitne levels tak copy karta hai?",
-          "options": ["Sirf 1 level (shallow copy)", "2 levels", "All levels (deep)", "0 levels"],
+          "options": [
+            "Sirf 1 level (shallow copy)",
+            "2 levels",
+            "All levels (deep)",
+            "0 levels"
+          ],
           "correctIndex": 0,
           "explanation": "Nested objects/arrays ka reference copy hota hai, value clone nahi."
         },
         {
           "id": "m18-bh-q2",
           "question": "Map + single-level flatten ek saath kaunsa method karta hai?",
-          "options": ["forEach()", "flatMap()", "join()", "find()"],
+          "options": [
+            "forEach()",
+            "flatMap()",
+            "join()",
+            "find()"
+          ],
           "correctIndex": 1,
           "explanation": "`flatMap()` map karke automatically 1 level flatten karta hai."
         },
         {
           "id": "m18-bh-q3",
           "question": "Modern built-in deep clone API jo `Date`/`Map`/`Set` support karta hai?",
-          "options": ["Object.assign", "JSON.stringify", "structuredClone", "Array.from"],
+          "options": [
+            "Object.assign",
+            "JSON.stringify",
+            "structuredClone",
+            "Array.from"
+          ],
           "correctIndex": 2,
           "explanation": "`structuredClone()` standard built-in deep clone algorithm hai."
         }
@@ -291,7 +377,11 @@
       "difficulty": "Advanced",
       "runtimeBadge": "ECMAScript",
       "executionMode": "js",
-      "prerequisites": ["Arrays (M07)", "call/apply/bind (M09)", "Debounce (M16)"],
+      "prerequisites": [
+        "Arrays (M07)",
+        "call/apply/bind (M09)",
+        "Debounce (M16)"
+      ],
       "diagramId": "polyfill-pattern",
       "learningObjectives": [
         "Implement `myMap`, `myFilter`, and `myReduce` passing `(item, index, arr)`.",
@@ -376,7 +466,9 @@
       "miniChallenge": {
         "title": "Custom myEvery Check",
         "description": "`myEvery([2, 4, 6], n => n % 2 === 0)` se `true` aur `[2, 3]` se `false` print karo: `true | false`.",
-        "requirements": ["Short-circuit immediately on first `false`"],
+        "requirements": [
+          "Short-circuit immediately on first `false`"
+        ],
         "mode": "js",
         "starterCode": "function myEvery(arr, cb) {\n  // return false immediately on failure\n}\nconsole.log(`${myEvery([2, 4, 6], n => n % 2 === 0)} | ${myEvery([2, 3], n => n % 2 === 0)}`);\n",
         "expectedOutput": "true | false",
@@ -388,21 +480,36 @@
         {
           "id": "m18-pl-q1",
           "question": "`myReduce` mein `if (init)` check kyun buggy hota hai?",
-          "options": ["Always true", "Always throws", "Falsy initial values jaise `0`, `''`, `false` ignore ho jate hain", "Slow hota hai"],
+          "options": [
+            "Always true",
+            "Always throws",
+            "Falsy initial values jaise `0`, `''`, `false` ignore ho jate hain",
+            "Slow hota hai"
+          ],
           "correctIndex": 2,
           "explanation": "`arguments.length >= 3` check karna safe hai kyunki `0` aur `''` valid initial values hain."
         },
         {
           "id": "m18-pl-q2",
           "question": "`myBind` returned function ke andar original function ko kis method se call karte hain?",
-          "options": ["fn.call()", "fn.bind()", "new fn()", "fn.apply(ctx, combinedArgs)"],
+          "options": [
+            "fn.call()",
+            "fn.bind()",
+            "new fn()",
+            "fn.apply(ctx, combinedArgs)"
+          ],
           "correctIndex": 3,
           "explanation": "`apply()` combined arguments array ko exact `ctx` ke saath invoke karta hai."
         },
         {
           "id": "m18-pl-q3",
           "question": "Native feature available ho to polyfill lagane se pehle kya check karte hain?",
-          "options": ["Feature detection (`if (!Array.prototype.fn)`)", "Browser name regex", "Window width", "Nothing"],
+          "options": [
+            "Feature detection (`if (!Array.prototype.fn)`)",
+            "Browser name regex",
+            "Window width",
+            "Nothing"
+          ],
           "correctIndex": 0,
           "explanation": "Feature detection native optimized engine methods ko overwrite hone se bachata hai."
         }
@@ -419,7 +526,10 @@
       "difficulty": "Advanced",
       "runtimeBadge": "ECMAScript",
       "executionMode": "js",
-      "prerequisites": ["Clean Architecture (M17)", "Performance (M16)"],
+      "prerequisites": [
+        "Clean Architecture (M17)",
+        "Performance (M16)"
+      ],
       "diagramId": "security-layers",
       "learningObjectives": [
         "Compare `localStorage` vs `HttpOnly Cookies` vs `IndexedDB` clearly.",
@@ -504,7 +614,9 @@
       "miniChallenge": {
         "title": "Clamp Page Number",
         "description": "`clampPage(99, 5)` returns `5`, `clampPage(0, 5)` returns `1`. Print `5 | 1`.",
-        "requirements": ["Use `Math.min`/`Math.max`"],
+        "requirements": [
+          "Use `Math.min`/`Math.max`"
+        ],
         "mode": "js",
         "starterCode": "const clampPage = (p, max) => p;\nconsole.log(`${clampPage(99, 5)} | ${clampPage(0, 5)}`);\n",
         "expectedOutput": "5 | 1",
@@ -516,21 +628,36 @@
         {
           "id": "m18-qa-q1",
           "question": "100MB offline structured data store karne ke liye browser mein kaunsa option best hai?",
-          "options": ["localStorage", "IndexedDB", "document.cookie", "sessionStorage"],
+          "options": [
+            "localStorage",
+            "IndexedDB",
+            "document.cookie",
+            "sessionStorage"
+          ],
           "correctIndex": 1,
           "explanation": "Web Storage ~5MB limited hota hai; `IndexedDB` large structured/binary storage support karta hai."
         },
         {
           "id": "m18-qa-q2",
           "question": "100,000 database rows ke table ke liye kaunsi pagination use karni chahiye?",
-          "options": ["Client-side only", "No pagination", "Server-side pagination", "Hidden DOM rows"],
+          "options": [
+            "Client-side only",
+            "No pagination",
+            "Server-side pagination",
+            "Hidden DOM rows"
+          ],
           "correctIndex": 2,
           "explanation": "Poora 100k dataset browser bhejne se network aur RAM dono overwhelm ho jate hain."
         },
         {
           "id": "m18-qa-q3",
           "question": "Debounce aur AbortController saath use karne se kya solve hota hai?",
-          "options": ["CSS layout", "DB indexing", "Password hashing", "API spam + out-of-order stale response races"],
+          "options": [
+            "CSS layout",
+            "DB indexing",
+            "Password hashing",
+            "API spam + out-of-order stale response races"
+          ],
           "correctIndex": 3,
           "explanation": "Dono milkar fast, accurate aur resource-friendly search UX dete hain."
         }

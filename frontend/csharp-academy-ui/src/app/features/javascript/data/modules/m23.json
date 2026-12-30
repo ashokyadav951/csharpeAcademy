@@ -1,0 +1,620 @@
+{
+  "moduleCode": "M23",
+  "slug": "senior-frontend-engineering-testing",
+  "title": "Senior Frontend Engineering: Accessibility, Web Vitals, Profiling & Testing",
+  "track": "professional",
+  "confidenceMilestone": {
+    "title": "Production Quality, Profiling & Automated Testing Mastered",
+    "understands": [
+      "Building keyboard-accessible, screen-reader-friendly UIs with semantic HTML, ARIA & focus return",
+      "Measuring and fixing Core Web Vitals (LCP, INP, CLS) in real web apps",
+      "Diagnosing detached DOM memory leaks and CPU hotspots with DevTools Heap Snapshots & Flame Charts",
+      "Writing isolated, reliable tests using Mocks, Stubs, Spies, and fake timers"
+    ],
+    "canBuild": "Accessible, fast, leak-free, well-tested production frontend features.",
+    "reusedConcepts": [
+      "DOM & Events (M10)",
+      "Performance (M16)",
+      "GC & Memory Leaks (M15)",
+      "Testing Fundamentals (M20)"
+    ],
+    "nextChallenge": "Bridge directly to TypeScript mastery (types, narrowing, generics, migration) in M24!"
+  },
+  "lessons": [
+    {
+      "slug": "accessibility-aria-focus-management",
+      "moduleCode": "M23",
+      "moduleTitle": "Senior Frontend Engineering: Accessibility, Web Vitals, Profiling & Testing",
+      "orderIndex": 1,
+      "title": "Web Accessibility (a11y), ARIA & Keyboard Focus Traps",
+      "summary": "Semantic HTML (`<button>` vs `<div>`), `aria-label`, `aria-live`, `Escape` handling, aur modal open/close par focus return!",
+      "durationMinutes": 13,
+      "difficulty": "Advanced",
+      "runtimeBadge": "Web API",
+      "executionMode": "dom",
+      "prerequisites": [
+        "DOM Events (M10)",
+        "Forms & Validation (M10)"
+      ],
+      "diagramId": "dom-tree",
+      "learningObjectives": [
+        "Always prefer native semantic elements (`<button>`, `<a>`, `<label>`) before reaching for ARIA.",
+        "Implement modal keyboard accessibility (`role='dialog'`, `aria-modal='true'`, `Escape`, focus return).",
+        "Use `aria-live='polite'` for dynamic status/toast updates read by screen readers."
+      ],
+      "realWorldProblem": "`<div onclick='save()'>Save</div>` mouse se chal jata hai, par keyboard (`Tab` / `Enter` / `Space`) aur screen-reader users ke liye completely broken hota hai!",
+      "whatIsIt": "**Web Accessibility (a11y)** apps ko aise banana hai ki har user — keyboard-only, low vision, screen reader, ya mobile — effortlessly use kar sake. **ARIA** semantic gaps fill karne ke attributes deta hai.",
+      "whyWeNeedIt": "Legal compliance (WCAG), better SEO, faster keyboard UX for power users, aur senior-level engineering quality bar.",
+      "realWorldUse": "Accessible drawers/modals, form error announcements (`aria-invalid` + `aria-describedby`), icon-only buttons (`aria-label`).",
+      "dailyLifeAnalogy": "Building mein wheelchair ramp sirf disabled visitors ke liye nahi — stroller, delivery trolley aur luggage wale sabke liye helpful hota hai!",
+      "howItWorksInternally": "Browser DOM se ek parallel **Accessibility Tree** banata hai (`role`, `name`, `state`, `value`) jo screen readers padhte hain. Native `<button>` automatically focusable, Enter/Space activatable, aur `role='button'` deta hai. Custom `<div>` ko ye sab manually add karna padta hai!",
+      "syntax": "<button type=\"button\" aria-label=\"Close dialog\">×</button>\n<div role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"dlg-title\">...</div>\n<p aria-live=\"polite\" role=\"status\">Saved successfully</p>",
+      "basicExample": {
+        "title": "Accessible Icon Button & Live Status Audit",
+        "description": "Dekho kaunse buttons screen readers ko readable `name` dete hain aur kaunse fail hote hain!",
+        "mode": "js",
+        "runtimeBadge": "Web API",
+        "code": "function auditButton(btn) {\n  const accessibleName = (btn.text || btn.ariaLabel || '').trim();\n  const issues = [];\n  if (btn.tag !== 'button') issues.push(`Use <button> instead of <${btn.tag}>`);\n  if (!accessibleName) issues.push('Missing accessible label');\n  return issues.length === 0 ? 'PASS' : `FAIL: ${issues.join('; ')}`;\n}\n\nconsole.log('Icon only:', auditButton({ tag: 'button', text: '', ariaLabel: '' }));\nconsole.log('Aria icon:', auditButton({ tag: 'button', text: '', ariaLabel: 'Close menu' }));\nconsole.log('Div click:', auditButton({ tag: 'div', text: 'Submit', ariaLabel: '' }));",
+        "expectedOutput": "Icon only: FAIL: Missing accessible label\nAria icon: PASS\nDiv click: FAIL: Use <button> instead of <div>"
+      },
+      "realWorldExample": {
+        "title": "Focus Trap Index Wrapping (Tab & Shift+Tab Inside Modal)",
+        "description": "Modal ke andar last item par `Tab` dabane par focus first item par wrap hota hai — background page leak nahi hota!",
+        "mode": "js",
+        "runtimeBadge": "Web API",
+        "code": "function nextFocusIndex(current, total, shiftKey = false) {\n  if (total <= 0) return -1;\n  return shiftKey ? (current - 1 + total) % total : (current + 1) % total;\n}\n\nconsole.log('Tab from last (2 of 3):', nextFocusIndex(2, 3, false));\nconsole.log('Shift+Tab from first (0 of 3):', nextFocusIndex(0, 3, true));\nconsole.log('Tab from middle (1 of 3):', nextFocusIndex(1, 3, false));",
+        "expectedOutput": "Tab from last (2 of 3): 0\nShift+Tab from first (0 of 3): 2\nTab from middle (1 of 3): 2"
+      },
+      "stepByStepExecution": [
+        "Native `<button>` gives free keyboard focus, `Enter`/`Space` handling, and Accessibility Tree role.",
+        "Icon-only buttons need `aria-label` so screen readers announce purpose instead of 'button'.",
+        "Modulo wrapping keeps `Tab` / `Shift+Tab` safely inside open modals."
+      ],
+      "expectedOutput": "Icon only: FAIL: Missing accessible label\nAria icon: PASS\nDiv click: FAIL: Use <button> instead of <div>",
+      "commonMistakes": [
+        {
+          "title": "`outline: none` lagakar keyboard focus ring gayab kar dena",
+          "explanation": "Keyboard users ko dikhta hi nahi cursor kahan hai! Hamesha `:focus-visible` style do.",
+          "wrongCode": "*:focus { outline: none; }",
+          "fixedCode": "*:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }"
+        }
+      ],
+      "bestPractices": [
+        "First rule of ARIA: don't use ARIA if a native HTML element already works.",
+        "Always return focus to the trigger button after closing a modal or drawer."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "`<div (click)>` se `<button>` kyun better hai?",
+          "answer": "`<button>` built-in Tab focus, Enter/Space activation, `disabled` semantics, aur screen-reader `button` role deta hai.",
+          "difficulty": "Beginner"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m23-a11y-ex1",
+          "title": "WCAG AA Contrast Ratio Check",
+          "difficulty": "Beginner",
+          "prompt": "Normal text ke liye `ratio >= 4.5` pass aur large text (`>= 18px`) ke liye `ratio >= 3` pass check karo. Print:\n`true | false`",
+          "mode": "js",
+          "starterCode": "const passesContrast = (ratio, isLarge = false) => false;\nconsole.log(`${passesContrast(4.8, false)} | ${passesContrast(3.5, false)}`);\n",
+          "expectedOutput": "true | false",
+          "hint": "`ratio >= (isLarge ? 3 : 4.5)`",
+          "solutionCode": "const passesContrast = (ratio, isLarge = false) => ratio >= (isLarge ? 3 : 4.5);\nconsole.log(`${passesContrast(4.8, false)} | ${passesContrast(3.5, false)}`);",
+          "solutionExplanation": "WCAG AA requires `4.5:1` for normal text and `3:1` for large text.",
+          "points": 10
+        },
+        {
+          "id": "m23-a11y-ex2",
+          "title": "Compute Accessible Name Fallback",
+          "difficulty": "Intermediate",
+          "prompt": "`ariaLabel`, warna `text`, warna `'Unlabelled'` return karke print karo:\n`Close | Save | Unlabelled`",
+          "mode": "js",
+          "starterCode": "const accName = (el) => '';\nconsole.log(`${accName({ ariaLabel: 'Close', text: '' })} | ${accName({ ariaLabel: '', text: 'Save' })} | ${accName({ ariaLabel: '', text: '  ' })}`);\n",
+          "expectedOutput": "Close | Save | Unlabelled",
+          "hint": "`(el.ariaLabel?.trim() || el.text?.trim() || 'Unlabelled')`",
+          "solutionCode": "const accName = (el) => el.ariaLabel?.trim() || el.text?.trim() || 'Unlabelled';\nconsole.log(`${accName({ ariaLabel: 'Close', text: '' })} | ${accName({ ariaLabel: '', text: 'Save' })} | ${accName({ ariaLabel: '', text: '  ' })}`);",
+          "solutionExplanation": "`aria-label` overrides inner text when present; blank text falls back clearly.",
+          "points": 15
+        }
+      ],
+      "miniChallenge": {
+        "title": "Modal Escape Handler Check",
+        "description": "`onKey('Escape', true)` return kare `'close'`, warna `'ignore'`. Print:\n`close | ignore`",
+        "requirements": [
+          "Check both key name and open state"
+        ],
+        "mode": "js",
+        "starterCode": "const onKey = (key, isOpen) => 'ignore';\nconsole.log(`${onKey('Escape', true)} | ${onKey('Escape', false)}`);\n",
+        "expectedOutput": "close | ignore",
+        "solutionCode": "const onKey = (key, isOpen) => (key === 'Escape' && isOpen ? 'close' : 'ignore');\nconsole.log(`${onKey('Escape', true)} | ${onKey('Escape', false)}`);"
+      },
+      "whatCanYouBuildNow": "Keyboard-navigable, WCAG-conscious UI components and accessible dialogs.",
+      "nextLessonConnection": "Ab real-world speed metrics seekhte hain: **Core Web Vitals (LCP, INP, CLS)**!",
+      "quizzes": [
+        {
+          "id": "m23-a11y-q1",
+          "question": "Icon-only close button (`<button>×</button>`) ko accessible kaise banate hain?",
+          "options": [
+            "title='x' se",
+            "aria-label='Close dialog' se",
+            "z-index badhakar",
+            "font-weight bold karke"
+          ],
+          "correctIndex": 1,
+          "explanation": "`aria-label` screen readers ko clear accessible name provide karta hai."
+        },
+        {
+          "id": "m23-a11y-q2",
+          "question": "Dynamic toast/status message screen reader ko announce karne ke liye kaunsa attribute use hota hai?",
+          "options": [
+            "aria-hidden",
+            "aria-live='polite'",
+            "tabindex='-1'",
+            "autocomplete='off'"
+          ],
+          "correctIndex": 1,
+          "explanation": "`aria-live='polite'` current sentence complete hone ke baad update announce karta hai."
+        },
+        {
+          "id": "m23-a11y-q3",
+          "question": "Normal body text ke liye WCAG AA minimum contrast ratio kya hai?",
+          "options": [
+            "2:1",
+            "3:1",
+            "4.5:1",
+            "10:1"
+          ],
+          "correctIndex": 2,
+          "explanation": "WCAG AA normal text ke liye `4.5:1` aur large text ke liye `3:1` demand karta hai."
+        }
+      ]
+    },
+    {
+      "slug": "core-web-vitals-lcp-inp-cls",
+      "moduleCode": "M23",
+      "moduleTitle": "Senior Frontend Engineering: Accessibility, Web Vitals, Profiling & Testing",
+      "orderIndex": 2,
+      "title": "Core Web Vitals: LCP, INP & CLS Optimization",
+      "summary": "Google & real users kaise speed measure karte hain: Largest Contentful Paint, Interaction to Next Paint, aur Cumulative Layout Shift!",
+      "durationMinutes": 13,
+      "difficulty": "Advanced",
+      "runtimeBadge": "Web API",
+      "executionMode": "js",
+      "prerequisites": [
+        "Performance & Debounce (M16)",
+        "requestAnimationFrame (M22)"
+      ],
+      "diagramId": "debounce-throttle",
+      "learningObjectives": [
+        "Recall exact Good / Needs Improvement / Poor thresholds for LCP, INP, and CLS.",
+        "Fix slow LCP (preload hero image, defer non-critical JS), bad INP (break up long tasks), and CLS (reserve image dimensions).",
+        "Interpret real-user field data (p75) vs lab Lighthouse scores."
+      ],
+      "realWorldProblem": "Site local laptop par fast lagti hai, par 4G mobile users ke liye hero image late aati hai, button click 600ms lag karta hai, aur ad load hote hi button niche khisak jata hai!",
+      "whatIsIt": "**Core Web Vitals** Google ke 3 user-experience metrics hain: **LCP** (loading speed), **INP** (click/tap responsiveness), aur **CLS** (visual stability).",
+      "whyWeNeedIt": "Direct SEO ranking impact, better conversion/retention, aur objective engineering metrics instead of guesswork.",
+      "realWorldUse": "Production perf audits, CI performance budgets, mobile checkout optimization.",
+      "dailyLifeAnalogy": "**LCP** = restaurant mein khana kitni der mein aaya. **INP** = waiter ko bulao to kitni der mein respond kare. **CLS** = khate waqt table koi baar-baar khiska de!",
+      "howItWorksInternally": "Good thresholds (p75 real users): **LCP <= 2.5s**, **INP <= 200ms**, **CLS <= 0.1**. Browser `PerformanceObserver` API se in metrics ko directly track karta hai (`largest-contentful-paint`, `event`, `layout-shift`).",
+      "syntax": "// Good Thresholds (p75):\n// LCP <= 2500ms  (loading)\n// INP <= 200ms   (responsiveness)\n// CLS <= 0.1     (visual stability)",
+      "basicExample": {
+        "title": "Core Web Vitals Grader Function",
+        "description": "Kisi bhi page ke LCP, INP, aur CLS measurements ko instant grade karo!",
+        "mode": "js",
+        "runtimeBadge": "Web API",
+        "code": "function gradeVital(metric, value) {\n  const rules = {\n    LCP: [2500, 4000],\n    INP: [200, 500],\n    CLS: [0.1, 0.25]\n  };\n  const [good, poor] = rules[metric];\n  if (value <= good) return 'good';\n  if (value <= poor) return 'needs-improvement';\n  return 'poor';\n}\n\nconsole.log('LCP 2100ms:', gradeVital('LCP', 2100));\nconsole.log('INP 320ms:', gradeVital('INP', 320));\nconsole.log('CLS 0.28:', gradeVital('CLS', 0.28));",
+        "expectedOutput": "LCP 2100ms: good\nINP 320ms: needs-improvement\nCLS 0.28: poor"
+      },
+      "realWorldExample": {
+        "title": "Computing p75 (75th Percentile) Real-User Latency",
+        "description": "Average (`mean`) outliers chhupa deta hai — Google Web Vitals **p75** use karta hai!",
+        "mode": "js",
+        "runtimeBadge": "Web API",
+        "code": "function p75(values) {\n  const sorted = [...values].sort((a, b) => a - b);\n  const idx = Math.ceil(sorted.length * 0.75) - 1;\n  return sorted[Math.max(0, idx)];\n}\n\nconst samples = [90, 110, 120, 140, 160, 210, 340, 520];\nconsole.log('p75 INP:', p75(samples) + 'ms');",
+        "expectedOutput": "p75 INP: 210ms"
+      },
+      "stepByStepExecution": [
+        "Thresholds strictly check Good (green), Needs Improvement (amber), and Poor (red).",
+        "`p75` sorts real user samples and picks the 75th percentile value — showing what most slow users actually experience."
+      ],
+      "expectedOutput": "LCP 2100ms: good\nINP 320ms: needs-improvement\nCLS 0.28: poor",
+      "commonMistakes": [
+        {
+          "title": "Hero images par `loading='lazy'` laga dena",
+          "explanation": "Above-the-fold LCP image ko lazy load karne se LCP **worse** ho jata hai! Hero par `fetchpriority='high'` lagao aur lazy sirf below-the-fold par.",
+          "wrongCode": "<img src=\"hero.webp\" loading=\"lazy\" />",
+          "fixedCode": "<img src=\"hero.webp\" width=\"1200\" height=\"600\" fetchpriority=\"high\" />"
+        }
+      ],
+      "bestPractices": [
+        "Always set `width` and `height` (or `aspect-ratio`) on images/ads to kill CLS.",
+        "Keep initial JS bundles slim (lazy routes + dynamic `import()` from M21)."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "CLS (layout shift) fix karne ke 2 sabse effective tarike batao.",
+          "answer": "1) Images/iframes/embeds par explicit `width`/`height` ya `aspect-ratio` reserve karo. 2) Dynamic banners/ads ke liye fixed skeleton space rakho instead of pushing existing content down.",
+          "difficulty": "Intermediate"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m23-cwv-ex1",
+          "title": "Check CLS Stability",
+          "difficulty": "Beginner",
+          "prompt": "`isClsGood(score)` banao (`score <= 0.1`). `0.05` aur `0.18` print karo:\n`true | false`",
+          "mode": "js",
+          "starterCode": "const isClsGood = (score) => false;\nconsole.log(`${isClsGood(0.05)} | ${isClsGood(0.18)}`);\n",
+          "expectedOutput": "true | false",
+          "hint": "`score <= 0.1`",
+          "solutionCode": "const isClsGood = (score) => score <= 0.1;\nconsole.log(`${isClsGood(0.05)} | ${isClsGood(0.18)}`);",
+          "solutionExplanation": "Google classifies `CLS <= 0.1` as Good visual stability.",
+          "points": 10
+        },
+        {
+          "id": "m23-cwv-ex2",
+          "title": "Calculate Aspect Ratio Reservation",
+          "difficulty": "Intermediate",
+          "prompt": "1200×600 image ka `aspectRatio` string (`'2 / 1'`) compute karke print karo.",
+          "mode": "js",
+          "starterCode": "const w = 1200, h = 600;\n// print simplified ratio string\n",
+          "expectedOutput": "2 / 1",
+          "hint": "Divide both by `gcd(w, h)` (`600`).",
+          "solutionCode": "const gcd = (a, b) => (b === 0 ? a : gcd(b, a % b));\nconst w = 1200, h = 600;\nconst g = gcd(w, h);\nconsole.log(`${w / g} / ${h / g}`);",
+          "solutionExplanation": "Reserving exact aspect ratio eliminates image load layout jumps completely.",
+          "points": 15
+        }
+      ],
+      "miniChallenge": {
+        "title": "Detect Passing Page Score",
+        "description": "Page pass tabhi hota hai jab `lcp <= 2500 && inp <= 200 && cls <= 0.1`. `{ lcp: 2200, inp: 180, cls: 0.04 }` check karke print karo:\n`PASS`",
+        "requirements": [
+          "Check all 3 Core Web Vitals thresholds"
+        ],
+        "mode": "js",
+        "starterCode": "const page = { lcp: 2200, inp: 180, cls: 0.04 };\n// print PASS or FAIL\n",
+        "expectedOutput": "PASS",
+        "solutionCode": "const page = { lcp: 2200, inp: 180, cls: 0.04 };\nconst ok = page.lcp <= 2500 && page.inp <= 200 && page.cls <= 0.1;\nconsole.log(ok ? 'PASS' : 'FAIL');"
+      },
+      "whatCanYouBuildNow": "Objective speed monitoring, performance budgets, and Core Web Vitals diagnostics.",
+      "nextLessonConnection": "Ab real memory leaks aur CPU spikes pakadte hain: **DevTools Heap Snapshots & Flame Charts**!",
+      "quizzes": [
+        {
+          "id": "m23-cwv-q1",
+          "question": "INP (Interaction to Next Paint) ka Good threshold kitna hai?",
+          "options": [
+            "<= 200ms",
+            "<= 1000ms",
+            "<= 2500ms",
+            "<= 50ms"
+          ],
+          "correctIndex": 0,
+          "explanation": "200ms ke andar visual feedback milna responsive feel deta hai."
+        },
+        {
+          "id": "m23-cwv-q2",
+          "question": "Hero/LCP image par `loading='lazy'` lagane se kya hota hai?",
+          "options": [
+            "LCP faster hota hai",
+            "LCP slow/worse ho jata hai",
+            "CLS zero ho jata hai",
+            "Koi fark nahi"
+          ],
+          "correctIndex": 1,
+          "explanation": "Lazy loading image download delay karta hai jabki hero image turant chahiye."
+        },
+        {
+          "id": "m23-cwv-q3",
+          "question": "CLS kis cheez ko measure karta hai?",
+          "options": [
+            "JavaScript bundle size",
+            "Unexpected layout shifts while page loads",
+            "API latency",
+            "Memory usage"
+          ],
+          "correctIndex": 1,
+          "explanation": "CLS Cumulative Layout Shift visual stability measure karta hai."
+        }
+      ]
+    },
+    {
+      "slug": "devtools-memory-heap-flamechart",
+      "moduleCode": "M23",
+      "moduleTitle": "Senior Frontend Engineering: Accessibility, Web Vitals, Profiling & Testing",
+      "orderIndex": 3,
+      "title": "DevTools Mastery: Memory Heap Snapshots & Flame Charts",
+      "summary": "Detached DOM nodes, uncleaned listeners/timers, CPU flame charts, aur `performance.mark()` / `measure()` profiling!",
+      "durationMinutes": 13,
+      "difficulty": "Advanced",
+      "runtimeBadge": "Web API",
+      "executionMode": "js",
+      "prerequisites": [
+        "GC & Memory Leaks (M15)",
+        "Debugger Breakpoints (M16)"
+      ],
+      "diagramId": "memory-stack",
+      "learningObjectives": [
+        "Use the 3-snapshot rule (Baseline → Action → Reverse Action) to spot real memory leaks.",
+        "Read Performance tab flame charts (wide bars = slow total time, deep stacks = call hierarchy).",
+        "Instrument real code timings with `performance.now()` and `performance.mark()`."
+      ],
+      "realWorldProblem": "App 5 minute use karne ke baad 1GB RAM kha jata hai ya Ek filter dropdown 400ms lag karta hai — guessing se bug nahi milta!",
+      "whatIsIt": "Chrome DevTools ke **Memory** (Heap Snapshot) aur **Performance** (Flame Chart) tabs memory leaks aur CPU bottlenecks ka X-ray dikhate hain.",
+      "whyWeNeedIt": "Data-driven profiling se exact culprit function aur leaked reference minutes mein mil jata hai.",
+      "realWorldUse": "Hunting detached DOM nodes after route switches, finding slow `sort()`/`JSON.parse()` calls in flame charts.",
+      "dailyLifeAnalogy": "Memory Heap Snapshot = almari ki photo before & after cleaning (jo samaan badh kar reh gaya wahi leak hai!). Flame Chart = time-log chart showing kis kaam ne sabse zyada time liya!",
+      "howItWorksInternally": "3-Snapshot workflow: 1) Heap Snapshot A (baseline), 2) Open/Close modal or switch routes 5 times, 3) Force GC & take Snapshot B. Agar `Detached HTMLDivElement` ya retained closures badhte hi rahein → **confirmed memory leak**!",
+      "syntax": "const t0 = performance.now();\nexpensiveWork();\nconsole.log('Elapsed ms:', (performance.now() - t0).toFixed(2));",
+      "basicExample": {
+        "title": "Leak Detector: Retained Count After Repeat Actions",
+        "description": "3-snapshot comparison helper jo badhte objects ko turant flag karta hai!",
+        "mode": "js",
+        "runtimeBadge": "Web API",
+        "code": "function findLeaks(before, after) {\n  const leaks = [];\n\n  // Object.entries(): returns an array of [key, value] pairs for iteration\n  for (const [type, endCount] of Object.entries(after)) {\n    const startCount = before[type] ?? 0;\n    if (endCount > startCount) {\n      leaks.push(`${type}: +${endCount - startCount}`);\n    }\n  }\n  return leaks;\n}\n\nconst before = { DetachedDiv: 0, Timer: 1, Listener: 2 };\nconst after = { DetachedDiv: 5, Timer: 1, Listener: 7 };\nconsole.log('Leaks:', findLeaks(before, after).join(' | '));",
+        "expectedOutput": "Leaks: DetachedDiv: +5 | Listener: +5"
+      },
+      "realWorldExample": {
+        "title": "Spot the Widest Hot Frame (Flame Chart Mental Model)",
+        "description": "Flame chart mein sabse zyada `selfTime` wala function optimize karo — micro-optimizing tiny frames waste hai!",
+        "mode": "js",
+        "runtimeBadge": "Web API",
+        "code": "const profile = [\n  { fn: 'renderList', selfMs: 6 },\n  { fn: 'formatDates', selfMs: 92 },\n  { fn: 'updateBadge', selfMs: 2 }\n];\n\nconst hottest = profile.reduce((max, cur) => (cur.selfMs > max.selfMs ? cur : max));\nconsole.log(`Optimize first: ${hottest.fn} (${hottest.selfMs}ms)`);",
+        "expectedOutput": "Optimize first: formatDates (92ms)"
+      },
+      "stepByStepExecution": [
+        "Baseline snapshot captures healthy resting memory.",
+        "Comparing `after - before` reveals objects never reclaimed by GC.",
+        "Flame chart `selfMs` pinpoints the single function spending the most CPU time."
+      ],
+      "expectedOutput": "Leaks: DetachedDiv: +5 | Listener: +5",
+      "commonMistakes": [
+        {
+          "title": "Sirf ek snapshot dekh kar leak conclude karna",
+          "explanation": "GC lazily run hota hai — hamesha force GC karke **repeat action delta** compare karo!",
+          "wrongCode": "// Take 1 snapshot and panic at high MB",
+          "fixedCode": "// Force GC -> Baseline -> Repeat action 5x -> Force GC -> Compare"
+        }
+      ],
+      "bestPractices": [
+        "Always profile production builds (not unminified dev mode) for realistic CPU timings.",
+        "Store clean unsubscribe/AbortController handles for every listener, observer, and timer."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "Detached DOM node memory leak kya hota hai?",
+          "answer": "Jab element page se remove (`el.remove()`) ho chuka ho, par koi JS variable/closure/listener abhi bhi uska reference hold kare — GC use free nahi kar pata.",
+          "difficulty": "Advanced"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m23-dt-ex1",
+          "title": "Compute Self-Time vs Total-Time",
+          "difficulty": "Beginner",
+          "prompt": "Agar function ka `totalMs = 120` aur child call time `childMs = 95` hai, uska `selfMs` (`25`) print karo.",
+          "mode": "js",
+          "starterCode": "const totalMs = 120, childMs = 95;\n// print selfMs\n",
+          "expectedOutput": "25",
+          "hint": "`totalMs - childMs`",
+          "solutionCode": "const totalMs = 120, childMs = 95;\nconsole.log(totalMs - childMs);",
+          "solutionExplanation": "`selfMs` excludes child function calls so you find where time is actually spent.",
+          "points": 10
+        },
+        {
+          "id": "m23-dt-ex2",
+          "title": "Sort Profile Hotspots Descending",
+          "difficulty": "Intermediate",
+          "prompt": "Functions ko `ms` descending sort karke top 2 names print karo:\n`parseJson,sortRows`",
+          "mode": "js",
+          "starterCode": "const frames = [\n  { name: 'draw', ms: 5 },\n  { name: 'parseJson', ms: 80 },\n  { name: 'sortRows', ms: 40 }\n];\n// sort desc and join top 2 names\n",
+          "expectedOutput": "parseJson,sortRows",
+          "hint": "`[...frames].sort((a, b) => b.ms - a.ms).slice(0, 2).map((f) => f.name).join(',')`",
+          "solutionCode": "const frames = [\n  { name: 'draw', ms: 5 },\n  { name: 'parseJson', ms: 80 },\n  { name: 'sortRows', ms: 40 }\n];\nconsole.log([...frames].sort((a, b) => b.ms - a.ms).slice(0, 2).map((f) => f.name).join(','));",
+          "solutionExplanation": "Always optimize the top hotspots first for maximum impact per line changed.",
+          "points": 15
+        }
+      ],
+      "miniChallenge": {
+        "title": "Check Memory Growth %",
+        "description": "Baseline `100` MB se `135` MB growth par percent print karo (`35%`).",
+        "requirements": [
+          "Round percentage cleanly"
+        ],
+        "mode": "js",
+        "starterCode": "const growthPct = (base, curr) => 0;\nconsole.log(`${growthPct(100, 135)}%`);\n",
+        "expectedOutput": "35%",
+        "solutionCode": "const growthPct = (base, curr) => Math.round(((curr - base) / base) * 100);\nconsole.log(`${growthPct(100, 135)}%`);"
+      },
+      "whatCanYouBuildNow": "Systematic memory leak hunting and performance flame-chart debugging skills.",
+      "nextLessonConnection": "Ab real automated testing depth seekhte hain: **Mocks, Stubs & Spies**!",
+      "quizzes": [
+        {
+          "id": "m23-dt-q1",
+          "question": "Flame chart mein `selfTime` ka matlab kya hai?",
+          "options": [
+            "Child functions samet total time",
+            "Sirf us function ke apne body ka time (excluding children)",
+            "Network time",
+            "Idle time"
+          ],
+          "correctIndex": 1,
+          "explanation": "`selfTime` exact hotspot function dhoondhne mein help karta hai."
+        },
+        {
+          "id": "m23-dt-q2",
+          "question": "Detached DOM leak ka sabse common reason kya hota hai?",
+          "options": [
+            "CSS comments",
+            "Uncleaned event listener ya closure reference",
+            "Using `let`",
+            "Using Flexbox"
+          ],
+          "correctIndex": 1,
+          "explanation": "Removed DOM nodes agar JS listeners/closures se referenced rahein to GC free nahi karta."
+        },
+        {
+          "id": "m23-dt-q3",
+          "question": "Realistic CPU timing kis build par profile karni chahiye?",
+          "options": [
+            "Unminified dev build",
+            "Production build",
+            "Unit test log",
+            "README"
+          ],
+          "correctIndex": 1,
+          "explanation": "Dev mode extra checks/warnings ki wajah se real prod speed se alag hota hai."
+        }
+      ]
+    },
+    {
+      "slug": "testing-mocks-stubs-spies",
+      "moduleCode": "M23",
+      "moduleTitle": "Senior Frontend Engineering: Accessibility, Web Vitals, Profiling & Testing",
+      "orderIndex": 4,
+      "title": "Real Testing Depth: Mocks, Stubs, Spies & Integration Tests",
+      "summary": "Network/timer dependencies isolate karo bina flaky tests ke — Dependency Injection, custom Spy, aur Stub `fetch`!",
+      "durationMinutes": 14,
+      "difficulty": "Advanced",
+      "runtimeBadge": "ECMAScript",
+      "executionMode": "js",
+      "prerequisites": [
+        "Testing Fundamentals (M20)",
+        "Pure Functions (M17)"
+      ],
+      "diagramId": "closure-bubble",
+      "learningObjectives": [
+        "Distinguish **Stub** (returns fake data), **Spy** (records calls/args), and **Mock** (verifies expectations).",
+        "Inject dependencies (`fetchFn`, `clock`) instead of hardcoding globals for fast deterministic tests.",
+        "Avoid over-mocking implementation details; test user-visible behavior!"
+      ],
+      "realWorldProblem": "Agar unit test real API call ya `setTimeout(..., 5000)` par depend kare, to network blip par CI randomly FAIL hota hai aur test suite slow ho jata hai!",
+      "whatIsIt": "**Test Doubles** (Stubs, Spies, Mocks) external dependencies (API, clock, storage) ko controlled fake versions se replace karte hain taaki tests **fast, deterministic, offline** chalein.",
+      "whyWeNeedIt": "Zero flaky CI runs, safe refactoring, aur edge-case testing (500 server error, empty array, slow timeout) seconds mein!",
+      "realWorldUse": "Vitest/Jest (`vi.fn()`, `vi.spyOn()`, `vi.useFakeTimers()`), testing checkout API failure UI without breaking prod server.",
+      "dailyLifeAnalogy": "Plane pilots storm emergencies real passengers ke saath nahi **flight simulator** (test double) mein practice karte hain!",
+      "howItWorksInternally": "A tiny spy function wraps a callback, pushes every call's `args` into a `calls` array, and exposes `calls.length`. Dependency injection (`loadUser(id, fetchFn = fetch)`) lets prod use real `fetch` and tests pass a 1-line stub!",
+      "syntax": "function createSpy(impl = () => undefined) {\n  const fn = (...args) => { fn.calls.push(args); return impl(...args); };\n  fn.calls = [];\n  return fn;\n}",
+      "basicExample": {
+        "title": "Build a Mini Spy + Stub fetch() From Scratch",
+        "description": "Kisi test library ke bina real Vitest-style spy aur stub API error test!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "function createSpy(impl = () => undefined) {\n  const fn = (...args) => {\n    fn.calls.push(args);\n    return impl(...args);\n  };\n  fn.calls = [];\n  return fn;\n}\n\nasync function fetchUserName(id, fetchFn) {\n  const res = await fetchFn(`/api/users/${id}`);\n  if (!res.ok) return 'Guest';\n  const data = await res.json();\n  return data.name;\n}\n\n(async () => {\n  const stubOk = createSpy(async () => ({ ok: true, json: async () => ({ name: 'Asha' }) }));\n  const stubFail = createSpy(async () => ({ ok: false }));\n  console.log('OK:', await fetchUserName(7, stubOk), '| calls:', stubOk.calls.length, '| url:', stubOk.calls[0][0]);\n  console.log('Fail:', await fetchUserName(9, stubFail));\n})();",
+        "expectedOutput": "OK: Asha | calls: 1 | url: /api/users/7\nFail: Guest"
+      },
+      "realWorldExample": {
+        "title": "Mini Assert Runner Covering Edge Cases",
+        "description": "Happy path ke saath negative & boundary cases verify karo!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "function applyCoupon(price, pct) {\n  if (price <= 0 || pct <= 0) return price;\n  if (pct > 50) return Math.round(price * 0.5);\n  return Math.round(price * (1 - pct / 100));\n}\n\nconst cases = [\n  ['normal 10%', applyCoupon(1000, 10), 900],\n  ['capped 80%', applyCoupon(1000, 80), 500],\n  ['zero pct', applyCoupon(500, 0), 500]\n];\ncases.forEach(([name, got, exp]) => {\n  console.log(`${got === exp ? 'PASS' : 'FAIL'} ${name}: ${got}`);\n});",
+        "expectedOutput": "PASS normal 10%: 900\nPASS capped 80%: 500\nPASS zero pct: 500"
+      },
+      "stepByStepExecution": [
+        "`stubOk` simulates a 200 JSON response AND records exact URL called.",
+        "`stubFail` verifies graceful fallback (`'Guest'`) without touching network.",
+        "Every edge case prints deterministic `PASS` / `FAIL` in milliseconds."
+      ],
+      "expectedOutput": "OK: Asha | calls: 1 | url: /api/users/7\nFail: Guest",
+      "commonMistakes": [
+        {
+          "title": "Private helper functions mock karke brittle tests likhna",
+          "explanation": "Code refactor karte hi tests toot jate hain even when behavior is still correct! **Public behavior** test karo, internal wiring nahi.",
+          "wrongCode": "// Assert internal private cache map shape",
+          "fixedCode": "// Assert returned output and user-visible side effects"
+        }
+      ],
+      "bestPractices": [
+        "Inject side effects (`fetchFn`, `nowFn`, `storage`) at boundaries for instant testability.",
+        "Follow AAA (Arrange → Act → Assert) — keep each test verifying one clear behavior."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "Stub aur Spy mein kya difference hai?",
+          "answer": "**Stub** fixed canned answer return karta hai (e.g. fake API JSON). **Spy** function calls, arguments, aur call count record karta hai verify karne ke liye.",
+          "difficulty": "Intermediate"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m23-tst-ex1",
+          "title": "Inject Fake Clock for Deterministic Output",
+          "difficulty": "Beginner",
+          "prompt": "`isExpired(expiry, nowFn)` ko fixed clock `() => 2000` se test karke `true | false` print karo.",
+          "mode": "js",
+          "starterCode": "const isExpired = (expiry, nowFn = Date.now) => nowFn() > expiry;\nconsole.log(`${isExpired(1500, () => 2000)} | ${isExpired(2500, () => 2000)}`);\n",
+          "expectedOutput": "true | false",
+          "hint": "Run with injected `nowFn` — zero dependency on system time!",
+          "solutionCode": "const isExpired = (expiry, nowFn = Date.now) => nowFn() > expiry;\nconsole.log(`${isExpired(1500, () => 2000)} | ${isExpired(2500, () => 2000)}`);",
+          "solutionExplanation": "Injecting `nowFn` eliminates time-dependent flaky tests permanently.",
+          "points": 10
+        },
+        {
+          "id": "m23-tst-ex2",
+          "title": "Verify Spy Call Count",
+          "difficulty": "Intermediate",
+          "prompt": "Tiny spy banao, 2 baar call karo, aur `calls.length` (`2`) print karo.",
+          "mode": "js",
+          "starterCode": "function createSpy() {\n  const fn = (...args) => { fn.calls.push(args); };\n  fn.calls = [];\n  return fn;\n}\nconst logSpy = createSpy();\n// call logSpy twice and print length\n",
+          "expectedOutput": "2",
+          "hint": "`logSpy('a'); logSpy('b'); console.log(logSpy.calls.length);`",
+          "solutionCode": "function createSpy() {\n  const fn = (...args) => { fn.calls.push(args); };\n  fn.calls = [];\n  return fn;\n}\nconst logSpy = createSpy();\nlogSpy('a');\nlogSpy('b');\nconsole.log(logSpy.calls.length);",
+          "solutionExplanation": "Recording arguments in `fn.calls` is the exact core of `vi.fn()` / `jest.fn()`.",
+          "points": 15
+        }
+      ],
+      "miniChallenge": {
+        "title": "Mini assertEqual Helper",
+        "description": "`assertEqual(4, 4)` → `'PASS'`, `assertEqual(4, 5)` → `'FAIL'`. Print:\n`PASS | FAIL`",
+        "requirements": [
+          "Use strict `===` comparison"
+        ],
+        "mode": "js",
+        "starterCode": "const assertEqual = (actual, expected) => 'todo';\nconsole.log(`${assertEqual(4, 4)} | ${assertEqual(4, 5)}`);\n",
+        "expectedOutput": "PASS | FAIL",
+        "solutionCode": "const assertEqual = (actual, expected) => (actual === expected ? 'PASS' : 'FAIL');\nconsole.log(`${assertEqual(4, 4)} | ${assertEqual(4, 5)}`);"
+      },
+      "whatCanYouBuildNow": "Deterministic, offline, lightning-fast unit and integration test suites using clean test doubles.",
+      "nextLessonConnection": "Shabaash — M23 complete! Final curriculum milestone: **M24: TypeScript Bridge for JS Developers**!",
+      "quizzes": [
+        {
+          "id": "m23-tst-q1",
+          "question": "Kaunsa test double fixed fake return value deta hai?",
+          "options": [
+            "Stub",
+            "Linter",
+            "Bundler",
+            "Proxy trap"
+          ],
+          "correctIndex": 0,
+          "explanation": "Stub external calls ko predictable fake data se replace karta hai."
+        },
+        {
+          "id": "m23-tst-q2",
+          "question": "Tests mein `Date.now()` directly call karne ke bajaye `nowFn` inject kyun karte hain?",
+          "options": [
+            "Fast JSON parse ke liye",
+            "Tests deterministic (non-flaky) banane ke liye",
+            "CSS fix karne ke liye",
+            "CORS allow karne ke liye"
+          ],
+          "correctIndex": 1,
+          "explanation": "Controlled clock har run par exact same result guarantee karta hai."
+        },
+        {
+          "id": "m23-tst-q3",
+          "question": "Sabse fragile/brittle tests kaunse hote hain?",
+          "options": [
+            "Pure function input/output tests",
+            "User-visible behavior tests",
+            "Private internal implementation detail mocks",
+            "Edge-case tests"
+          ],
+          "correctIndex": 2,
+          "explanation": "Internal details mock karne se har harmless refactor tests tod deta hai."
+        }
+      ]
+    }
+  ]
+}

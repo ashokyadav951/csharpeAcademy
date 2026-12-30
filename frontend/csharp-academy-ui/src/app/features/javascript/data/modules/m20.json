@@ -11,7 +11,9 @@
       "Designing clean layered Capstone apps: Pure Domain → Storage/API Adapters → Thin UI Controller"
     ],
     "canBuild": "End-to-end modular, tested, secure, responsive JavaScript applications ready for real portfolios & jobs!",
-    "reusedConcepts": ["Everything across M01–M19!"],
+    "reusedConcepts": [
+      "Everything across M01–M19!"
+    ],
     "nextChallenge": "Build & polish Live Sandbox Projects #2, #4, #16 & #19 — then ship your own capstone!"
   },
   "lessons": [
@@ -26,7 +28,9 @@
       "difficulty": "Intermediate",
       "runtimeBadge": "ECMAScript",
       "executionMode": "js",
-      "prerequisites": ["Pure Functions (M17)"],
+      "prerequisites": [
+        "Pure Functions (M17)"
+      ],
       "diagramId": "testing-pyramid",
       "learningObjectives": [
         "Explain the **Testing Pyramid** (Unit / Integration / E2E).",
@@ -111,7 +115,9 @@
       "miniChallenge": {
         "title": "Test Boundary Empty Array",
         "description": "`maxNum([])` returns `null`, `maxNum([3, 9, 2])` returns `9`. Print `null | 9`.",
-        "requirements": ["Handle empty array explicitly"],
+        "requirements": [
+          "Handle empty array explicitly"
+        ],
         "mode": "js",
         "starterCode": "function maxNum(arr) {\n  // implement\n}\nconsole.log(`${maxNum([])} | ${maxNum([3, 9, 2])}`);\n",
         "expectedOutput": "null | 9",
@@ -123,21 +129,36 @@
         {
           "id": "m20-tp-q1",
           "question": "Testing Pyramid ke base mein kaunse tests sabse zyada hote hain?",
-          "options": ["Unit Tests", "E2E Tests", "Manual QA only", "Load Tests"],
+          "options": [
+            "Unit Tests",
+            "E2E Tests",
+            "Manual QA only",
+            "Load Tests"
+          ],
           "correctIndex": 0,
           "explanation": "Unit tests milliseconds mein run hote hain aur pin-point failures dikhate hain."
         },
         {
           "id": "m20-tp-q2",
           "question": "AAA pattern mein `Act` step kya karta hai?",
-          "options": ["Test data banata hai", "Tested function ko invoke karta hai", "DB drop karta hai", "CSS check karta hai"],
+          "options": [
+            "Test data banata hai",
+            "Tested function ko invoke karta hai",
+            "DB drop karta hai",
+            "CSS check karta hai"
+          ],
           "correctIndex": 1,
           "explanation": "Arrange = setup, Act = run function, Assert = check outcome."
         },
         {
           "id": "m20-tp-q3",
           "question": "Strict assertion mein `==` ke bajay `===` kyun use karte hain?",
-          "options": ["Shorter code", "Faster JSON", "Type-coercion false positives rokne ke liye (`'5' == 5`)", "No difference"],
+          "options": [
+            "Shorter code",
+            "Faster JSON",
+            "Type-coercion false positives rokne ke liye (`'5' == 5`)",
+            "No difference"
+          ],
           "correctIndex": 2,
           "explanation": "`assertEqual('5', 5)` fail hona chahiye, silently pass nahi!"
         }
@@ -154,7 +175,10 @@
       "difficulty": "Intermediate",
       "runtimeBadge": "ECMAScript",
       "executionMode": "js",
-      "prerequisites": ["Testing Pyramid & AAA", "Promises & async/await (M12)"],
+      "prerequisites": [
+        "Testing Pyramid & AAA",
+        "Promises & async/await (M12)"
+      ],
       "diagramId": "testing-pyramid",
       "learningObjectives": [
         "Decouple external dependencies (`fetch`, `storage`, `clock`) via **Dependency Injection**.",
@@ -239,7 +263,9 @@
       "miniChallenge": {
         "title": "Test Case-Insensitive Search",
         "description": "Verify `match('Angular 20', 'ang')` returns `true` and print `PASS`.",
-        "requirements": ["Handle trim & lowercase"],
+        "requirements": [
+          "Handle trim & lowercase"
+        ],
         "mode": "js",
         "starterCode": "const match = (title, q) => title.toLowerCase().includes(q.trim().toLowerCase());\n// assert and print PASS\n",
         "expectedOutput": "PASS",
@@ -251,21 +277,36 @@
         {
           "id": "m20-tc-q1",
           "question": "External dependencies ko hardcode karne ke bajay parameter ke roop mein pass karna kya kehlata hai?",
-          "options": ["Hoisting", "Dependency Injection", "Memoization", "Debouncing"],
+          "options": [
+            "Hoisting",
+            "Dependency Injection",
+            "Memoization",
+            "Debouncing"
+          ],
           "correctIndex": 1,
           "explanation": "DI coupling kam karke testing aur swapping easy banata hai."
         },
         {
           "id": "m20-tc-q2",
           "question": "Async test mein `await` miss karne par kya khatra hota hai?",
-          "options": ["SyntaxError", "CSS crash", "False positive (test finishes before assertion runs)", "Memory leak"],
+          "options": [
+            "SyntaxError",
+            "CSS crash",
+            "False positive (test finishes before assertion runs)",
+            "Memory leak"
+          ],
           "correctIndex": 2,
           "explanation": "Always `return` or `await` promises inside tests."
         },
         {
           "id": "m20-tc-q3",
           "question": "Production API test karne ke liye unit tests mein kya use karna chahiye?",
-          "options": ["Live payment gateway", "Manual refresh", "Hardcoded prod password", "Lightweight stubs / fake adapters"],
+          "options": [
+            "Live payment gateway",
+            "Manual refresh",
+            "Hardcoded prod password",
+            "Lightweight stubs / fake adapters"
+          ],
           "correctIndex": 3,
           "explanation": "Stubs fast, free aur deterministic behavior guarantee karte hain."
         }
@@ -282,7 +323,10 @@
       "difficulty": "Advanced",
       "runtimeBadge": "ECMAScript",
       "executionMode": "js",
-      "prerequisites": ["All Modules M01–M19", "Testing & DI"],
+      "prerequisites": [
+        "All Modules M01–M19",
+        "Testing & DI"
+      ],
       "diagramId": "runtime-layers",
       "learningObjectives": [
         "Structure any medium/large JS app into **3 clean layers**: Domain Core, Adapters (Storage/API), and Thin UI.",
@@ -368,7 +412,9 @@
       "miniChallenge": {
         "title": "Full Mini Board Summary",
         "description": "Compute counts by status (`todo`, `done`) from 3 tasks: `'Todo: 2 | Done: 1'`.",
-        "requirements": ["Use pure `filter()` or `reduce()`"],
+        "requirements": [
+          "Use pure `filter()` or `reduce()`"
+        ],
         "mode": "js",
         "starterCode": "const board = [{ s: 'todo' }, { s: 'done' }, { s: 'todo' }];\n// count statuses\n",
         "expectedOutput": "Todo: 2 | Done: 1",
@@ -380,21 +426,36 @@
         {
           "id": "m20-cp-q1",
           "question": "3-layer frontend architecture mein pure business logic kahan honi chahiye?",
-          "options": ["Domain / Core layer", "Inline HTML onclick", "CSS file", "Random globals"],
+          "options": [
+            "Domain / Core layer",
+            "Inline HTML onclick",
+            "CSS file",
+            "Random globals"
+          ],
           "correctIndex": 0,
           "explanation": "Pure domain layer DOM/network se free hoti hai aur instant unit-testable hoti hai."
         },
         {
           "id": "m20-cp-q2",
           "question": "One-way data flow ka sahi cycle kaunsa hai?",
-          "options": ["Storage → CSS → Event", "UI Event → Pure State Update → Persist → Safe Render", "DOM → DB → HTML", "Alert → Reload"],
+          "options": [
+            "Storage → CSS → Event",
+            "UI Event → Pure State Update → Persist → Safe Render",
+            "DOM → DB → HTML",
+            "Alert → Reload"
+          ],
           "correctIndex": 1,
           "explanation": "Predictable unidirectional flow bugs ko trace karna easy banata hai."
         },
         {
           "id": "m20-cp-q3",
           "question": "Dynamic task lists render karne ka sabse safe tareeka kaunsa hai?",
-          "options": ["innerHTML += in loop", "eval()", "createElement + textContent + DocumentFragment", "document.write()"],
+          "options": [
+            "innerHTML += in loop",
+            "eval()",
+            "createElement + textContent + DocumentFragment",
+            "document.write()"
+          ],
           "correctIndex": 2,
           "explanation": "XSS-safe rendering + single batched DOM commit."
         }

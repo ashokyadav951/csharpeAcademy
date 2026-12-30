@@ -95,6 +95,7 @@ export class JsTutorialsComponent implements OnInit, OnDestroy {
   // Mobile/Tablet drawers, sidebar search, status filter & accordion
   readonly drawerOpen = signal<boolean>(false);
   readonly sidebarCollapsed = signal<boolean>(false);
+  readonly readingFontScale = signal<number>(this.loadFontScale());
   readonly sidebarQuery = signal<string>('');
   readonly sidebarStatusFilter = signal<'all' | 'pending' | 'done'>('all');
   readonly activeTocId = signal<string>('sec-what');
@@ -225,6 +226,25 @@ export class JsTutorialsComponent implements OnInit, OnDestroy {
 
   toggleSidebarCollapse(): void {
     this.sidebarCollapsed.update((v) => !v);
+  }
+
+  setReadingFontScale(scale: number): void {
+    this.readingFontScale.set(scale);
+    try {
+      localStorage.setItem('dev_academy_js_font_scale_v1', String(scale));
+    } catch {
+      // Ignore storage errors (private mode / quota)
+    }
+  }
+
+  private loadFontScale(): number {
+    try {
+      const raw = Number(localStorage.getItem('dev_academy_js_font_scale_v1'));
+      if (raw === 0.92 || raw === 1 || raw === 1.12) return raw;
+    } catch {
+      // Ignore storage errors
+    }
+    return 1;
   }
 
   setSidebarStatusFilter(filter: 'all' | 'pending' | 'done'): void {
@@ -432,7 +452,7 @@ export class JsTutorialsComponent implements OnInit, OnDestroy {
     const items = this.tocItems();
     if (items.length === 0) return;
 
-    const offset = this.getStickyHeaderOffset() + 16;
+    const offset = this.getStickyHeaderOffset() + 140;
     let currentId = items[0].id;
     for (const item of items) {
       const el = document.getElementById(item.id);

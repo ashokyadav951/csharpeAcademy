@@ -1,0 +1,801 @@
+{
+  "moduleCode": "M21",
+  "slug": "modern-js-core-gaps",
+  "title": "Modern JS Core Gaps: Modules, Map/Set, RegExp, Generators & Proxy",
+  "track": "professional",
+  "confidenceMilestone": {
+    "title": "Modern JavaScript Core Internals & Metaprogramming Mastered",
+    "understands": [
+      "Splitting real applications cleanly with ES Modules (named, default, dynamic `import()` & ESM vs CJS)",
+      "Choosing `Map` / `Set` over plain Objects / Arrays for O(1) lookups, deduplication, and non-string keys",
+      "Writing safe, readable Regular Expressions for validation, extraction, and avoiding ReDoS",
+      "Building lazy sequences and custom iterables with `Symbol.iterator` and Generators (`function*`, `yield`)",
+      "Intercepting property access and building mini reactive stores with `Proxy` and `Reflect`"
+    ],
+    "canBuild": "Modular, lazy-evaluated, reactive JavaScript utilities used in real frameworks and production apps.",
+    "reusedConcepts": [
+      "Objects & Arrays (M07)",
+      "Closures (M08)",
+      "Symbols & WeakMap (M15)",
+      "Vite Bundling (M19)"
+    ],
+    "nextChallenge": "Master Networking (CORS, Caching, WebSockets), IndexedDB, Web Workers & 60fps UI in M22!"
+  },
+  "lessons": [
+    {
+      "slug": "es-modules-import-export-dynamic",
+      "moduleCode": "M21",
+      "moduleTitle": "Modern JS Core Gaps: Modules, Map/Set, RegExp, Generators & Proxy",
+      "orderIndex": 1,
+      "title": "ES Modules (import/export, Dynamic import() & ESM vs CJS)",
+      "summary": "Real multi-file JS apps kaise organize hote hain: named vs default exports, namespace imports, dynamic lazy `import()`, aur ESM vs CommonJS differences!",
+      "durationMinutes": 14,
+      "difficulty": "Advanced",
+      "runtimeBadge": "ECMAScript",
+      "executionMode": "js",
+      "prerequisites": [
+        "Functions & Scope (M05)",
+        "script defer/module (M01)",
+        "Vite Bundling (M19)"
+      ],
+      "diagramId": "runtime-layers",
+      "learningObjectives": [
+        "Choose clearly between named exports, default exports, and barrel re-exports.",
+        "Explain live bindings in ES Modules vs copied values in CommonJS.",
+        "Use dynamic `import()` to lazy-load heavy features only when needed."
+      ],
+      "realWorldProblem": "Ek hi 3000-line `app.js` file mein saara auth, cart, analytics aur UI code likhne se merge conflicts, naming collisions aur slow initial page load hota hai.",
+      "whatIsIt": "**ES Modules (ESM)** JavaScript ka official standard system hai code ko chhote, reusable, isolated files mein todne ke liye using `export` and `import`.",
+      "whyWeNeedIt": "Bade apps mein clear boundaries, tree-shaking (unused code remove hona), strict-mode safety, aur on-demand lazy loading ke liye ESM zaroori hai.",
+      "realWorldUse": "Angular/React/Vite apps, shared utility libraries (`formatPrice`, `validateEmail`), aur route-level code splitting (`() => import('./chart.js')`).",
+      "dailyLifeAnalogy": "Jaise kitchen mein spices alag labelled jars mein hote hain (ek giant dabbe mein sab mix nahi) — jo masala chahiye wahi jar kholo!",
+      "howItWorksInternally": "ESM **static** hota hai — bundler aur engine code run hone se *pehle* `import`/`export` graph analyze kar lete hain (isliye tree-shaking possible hai). Imports **read-only live bindings** hote hain (exporter value update kare to importer ko updated value dikhti hai). Modules hamesha strict mode mein aur apne module scope mein execute hote hain, global `window` pollute nahi karte.",
+      "syntax": "// math.js\nexport const TAX_RATE = 0.18;\nexport function addTax(amount) { return amount * (1 + TAX_RATE); }\nexport default function formatINR(v) { return `Rs. ${v.toFixed(2)}`; }\n\n// checkout.js\nimport formatINR, { TAX_RATE, addTax as withGst } from './math.js';\n// Lazy load on demand:\nconst { exportPdf } = await import('./pdf-export.js');",
+      "basicExample": {
+        "title": "Simulating Named, Default & Module Scope Pattern",
+        "description": "Sandbox single-file hai, isliye hum ESM contract (public exports + private helper + consumer import) simulate karke dekhte hain!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "// Module A: priceModule (private helper hidden!)\nconst priceModule = (() => {\n  const GST_RATE = 0.18;\n  const round2 = (n) => Math.round(n * 100) / 100;\n\n  function addGst(amount) {\n    return round2(amount * (1 + GST_RATE));\n  }\n  function formatINR(amount) {\n    return `Rs. ${round2(amount).toFixed(2)}`;\n  }\n  return { GST_RATE, addGst, default: formatINR };\n})();\n\n// Consumer (like: import formatINR, { GST_RATE, addGst } from './price.js')\nconst { GST_RATE, addGst, default: formatINR } = priceModule;\nconst total = addGst(1000);\nconsole.log('GST:', GST_RATE);\nconsole.log('Final:', formatINR(total));",
+        "expectedOutput": "GST: 0.18\nFinal: Rs. 1180.00"
+      },
+      "realWorldExample": {
+        "title": "Dynamic Lazy Loader (Code Splitting Pattern)",
+        "description": "Heavy feature ko sirf button click par load karo — initial bundle light rehta hai!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "const registry = {\n  csv: async () => ({ export: (rows) => rows.join(',') }),\n  json: async () => ({ export: (rows) => JSON.stringify(rows) })\n};\n\nasync function loadExporter(type) {\n  const loader = registry[type];\n  if (!loader) throw new Error(`Unsupported exporter: ${type}`);\n  return loader(); // like await import(`./exporters/${type}.js`)\n}\n\n(async () => {\n  const mod = await loadExporter('csv');\n  console.log('CSV:', mod.export(['A', 'B', 'C']));\n  const jsonMod = await loadExporter('json');\n  console.log('JSON:', jsonMod.export([1, 2]));\n})();",
+        "expectedOutput": "CSV: A,B,C\nJSON: [1,2]"
+      },
+      "stepByStepExecution": [
+        "Module create hote hi private helpers (`round2`) module scope mein safe rehte hain.",
+        "Sirf explicitly exported symbols bahar ke consumer ko milte hain.",
+        "Static `import` build-time par analyze hota hai; dynamic `import()` Promise return karke runtime par load karta hai."
+      ],
+      "expectedOutput": "GST: 0.18\nFinal: Rs. 1180.00",
+      "commonMistakes": [
+        {
+          "title": "Circular imports (`a.js` imports `b.js` and `b.js` imports `a.js`)",
+          "explanation": "Initialization order toot sakta hai aur value `undefined`/TDZ error de sakti hai. Shared code ko teesri `shared.js` file mein nikaalo.",
+          "wrongCode": "// a.js <-> b.js direct cycle\nimport { b } from './b.js';",
+          "fixedCode": "// shared.js holds common types/constants\nimport { helper } from './shared.js';"
+        },
+        {
+          "title": "Barrel file (`index.js`) se sab re-export karke tree-shaking slow karna",
+          "explanation": "Huge nested barrel files dev server startup aur bundle size dono badha sakti hain — direct named imports prefer karo jab module bada ho.",
+          "wrongCode": "import * as Utils from './utils/index.js';",
+          "fixedCode": "import { formatINR } from './utils/currency.js';"
+        }
+      ],
+      "bestPractices": [
+        "Prefer **named exports** for utilities/services (easy refactor, exact autocomplete).",
+        "Use dynamic `import()` for heavy modals, charts, PDF exporters, and rarely visited routes.",
+        "Keep module dependency graph acyclic (one-way flow: UI → features → shared)."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "ES Modules (ESM) aur CommonJS (`require`) mein main differences kya hain?",
+          "answer": "ESM static hai (tree-shaking possible), async loading support karta hai, strict mode default hai, aur **live bindings** export karta hai. CommonJS dynamic (`require()` anywhere), synchronous, aur value snapshot/copy behavior deta hai.",
+          "difficulty": "Intermediate"
+        },
+        {
+          "question": "Live binding in ESM ka matlab kya hai?",
+          "answer": "Agar module `counter.js` `export let count = 0` aur `inc()` export kare, to `inc()` call karne ke baad importer ko `count === 1` dikhega — kyunki import same memory binding ko point karta hai, copy ko nahi.",
+          "difficulty": "Advanced"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m21-esm-ex1",
+          "title": "Create a Clean Module Export Contract",
+          "difficulty": "Beginner",
+          "prompt": "Ek `cartModule` banao jisme private `DISCOUNT = 10` ho aur sirf `applyDiscount(price)` export ho. `applyDiscount(200)` print karo:\n`180`",
+          "mode": "js",
+          "starterCode": "const cartModule = (() => {\n  const DISCOUNT = 10;\n  // return public API here\n})();\n\nconsole.log(cartModule.applyDiscount(200));\n",
+          "expectedOutput": "180",
+          "hint": "`applyDiscount: (price) => price - (price * DISCOUNT) / 100`",
+          "solutionCode": "const cartModule = (() => {\n  const DISCOUNT = 10;\n  const applyDiscount = (price) => price - (price * DISCOUNT) / 100;\n  return { applyDiscount };\n})();\n\nconsole.log(cartModule.applyDiscount(200));",
+          "solutionExplanation": "Private constant bahar leak nahi hota; sirf clean public API export hoti hai.",
+          "points": 10
+        },
+        {
+          "id": "m21-esm-ex2",
+          "title": "Dynamic Feature Loader",
+          "difficulty": "Intermediate",
+          "prompt": "`loadModule('upper')` se lazy module load karo aur `mod.run('namaste')` print karo:\n`NAMASTE`",
+          "mode": "js",
+          "starterCode": "const chunks = {\n  upper: async () => ({ run: (s) => s.toUpperCase() }),\n  lower: async () => ({ run: (s) => s.toLowerCase() })\n};\n\nasync function loadModule(name) {\n  // return awaited chunk\n}\n\nloadModule('upper').then((m) => console.log(m.run('namaste')));\n",
+          "expectedOutput": "NAMASTE",
+          "hint": "`if (!chunks[name]) throw new Error('Missing'); return chunks[name]();`",
+          "solutionCode": "const chunks = {\n  upper: async () => ({ run: (s) => s.toUpperCase() }),\n  lower: async () => ({ run: (s) => s.toLowerCase() })\n};\n\nasync function loadModule(name) {\n  if (!chunks[name]) throw new Error(`Unknown module: ${name}`);\n  return chunks[name]();\n}\n\nloadModule('upper').then((m) => console.log(m.run('namaste')));",
+          "solutionExplanation": "Dynamic `import()` Promise return karta hai, isliye unknown module handle karke cleanly await karte hain.",
+          "points": 15
+        }
+      ],
+      "miniChallenge": {
+        "title": "Live Binding Simulation",
+        "description": "Ek `counterModule` banao jisme `inc()` aur getter `get count()` ho. Do baar `inc()` call karke `count` print karo (`2`).",
+        "requirements": [
+          "Keep internal `let _count = 0` private",
+          "Expose read-only getter `get count()`"
+        ],
+        "mode": "js",
+        "starterCode": "const counterModule = (() => {\n  let _count = 0;\n  return {\n    // add inc and getter count\n  };\n})();\n\ncounterModule.inc();\ncounterModule.inc();\nconsole.log(counterModule.count);\n",
+        "expectedOutput": "2",
+        "solutionCode": "const counterModule = (() => {\n  let _count = 0;\n  return {\n    inc() { _count++; },\n    get count() { return _count; }\n  };\n})();\n\ncounterModule.inc();\ncounterModule.inc();\nconsole.log(counterModule.count);"
+      },
+      "whatCanYouBuildNow": "Clean multi-file frontend architecture with lazy-loaded heavy features and zero global leakage.",
+      "nextLessonConnection": "Ab fast O(1) lookups aur deduplication seekhte hain: **Map & Set Deep Dive**!",
+      "quizzes": [
+        {
+          "id": "m21-esm-q1",
+          "question": "ES Modules mein tree-shaking kyun possible hota hai?",
+          "options": [
+            "Runtime eval ki wajah se",
+            "Static import/export analysis ki wajah se",
+            "var hoisting ki wajah se",
+            "JSON parsing ki wajah se"
+          ],
+          "correctIndex": 1,
+          "explanation": "Static `import`/`export` structure build-time par unused exports detect karne deta hai."
+        },
+        {
+          "id": "m21-esm-q2",
+          "question": "Dynamic `import('./chart.js')` kya return karta hai?",
+          "options": [
+            "Direct object",
+            "String path",
+            "Promise resolving to module namespace",
+            "Boolean"
+          ],
+          "correctIndex": 2,
+          "explanation": "Dynamic `import()` hamesha ek Promise return karta hai jo loaded module namespace ke saath resolve hota hai."
+        },
+        {
+          "id": "m21-esm-q3",
+          "question": "Circular import problem ko best kaise avoid karein?",
+          "options": [
+            "Global variables use karke",
+            "Shared logic ko teesri module file mein extract karke",
+            "Sirf default export use karke",
+            "setTimeout lagakar"
+          ],
+          "correctIndex": 1,
+          "explanation": "One-way dependency graph banao — shared functions/types ko alag `shared.js` mein rakho."
+        }
+      ]
+    },
+    {
+      "slug": "map-and-set-collections",
+      "moduleCode": "M21",
+      "moduleTitle": "Modern JS Core Gaps: Modules, Map/Set, RegExp, Generators & Proxy",
+      "orderIndex": 2,
+      "title": "Map & Set Deep Dive (vs Object & Array)",
+      "summary": "O(1) key-value lookup, duplicate removal, non-string keys (objects/numbers), insertion order guarantee aur prototype-pollution safety!",
+      "durationMinutes": 13,
+      "difficulty": "Intermediate",
+      "runtimeBadge": "ECMAScript",
+      "executionMode": "js",
+      "prerequisites": [
+        "Objects & Arrays (M07)",
+        "WeakMap & WeakSet (M15)"
+      ],
+      "diagramId": "array-pipeline",
+      "learningObjectives": [
+        "Explain when `Map` beats plain Objects (dynamic keys, frequent add/delete, `.size`, non-string keys).",
+        "Use `Set` for O(1) membership checks and instant deduplication.",
+        "Apply modern Set operations & frequency counting patterns cleanly."
+      ],
+      "realWorldProblem": "10,000 items mein `arr.includes(id)` baar-baar chalana `O(n²)` slow ho jata hai, aur plain Object mein numeric key `1` aur string `'1'` collide kar jate hain.",
+      "whatIsIt": "**`Map`** ek ordered key-value collection hai jahan *koi bhi type* (object, number, function) key ban sakta hai. **`Set`** unique values ka ordered collection hai.",
+      "whyWeNeedIt": "Fast lookups (`O(1)` average), clean `.size`, guaranteed insertion order, aur inherited `Object.prototype` keys (`toString`, `constructor`) se zero collision!",
+      "realWorldUse": "Tag deduplication, frequency counters, API memoization cache, user permission sets (`roles.has('admin')`), graph adjacency lists.",
+      "dailyLifeAnalogy": "`Map` = real token counter (har token ka exact folder — chahe number ho ya card). `Set` = VIP guest list (ek naam sirf ek hi baar likha jata hai!).",
+      "howItWorksInternally": "Engines (V8) `Map` aur `Set` ko **hash table** ke saath implement karte hain using **SameValueZero** equality (so `NaN === NaN` is matched properly, `-0` and `+0` are equal). Objects ko JSON serialize karna easy hai, par `Map`/`Set` direct `JSON.stringify()` par `{}` ban jate hain — convert via `[...map]` or `Object.fromEntries(map)`.",
+      "syntax": "const m = new Map();\nm.set(1, 'one'); m.set('1', 'str-one');\nm.get(1); m.has('1'); m.size; m.delete(1);\n\nconst s = new Set([1, 2, 2, 3]); // {1, 2, 3}\ns.add(4); s.has(2); s.size; [...s];",
+      "basicExample": {
+        "title": "Frequency Counter with Map & Dedupe with Set",
+        "description": "Plain object prototype bugs se bachte hue words count aur unique tags nikalo!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "const tags = ['js', 'css', 'js', 'html', 'css', 'js'];\n\n// Set: stores unique values with O(1) membership checks via .has()\nconst uniqueTags = [...new Set(tags)];\nconsole.log('Unique:', uniqueTags.join(', '));\n\n// Map: ordered key-value collection supporting any key type with O(1) lookup\nconst freq = new Map();\nfor (const t of tags) {\n  freq.set(t, (freq.get(t) ?? 0) + 1);\n}\nconsole.log('js count:', freq.get('js'));\nconsole.log('size:', freq.size);\nfor (const [tag, count] of freq) {\n  console.log(`${tag}: ${count}`);\n}",
+        "expectedOutput": "Unique: js, css, html\njs count: 3\nsize: 3\njs: 3\ncss: 2\nhtml: 1"
+      },
+      "realWorldExample": {
+        "title": "Object Keys in Map (Caching Metadata Without Mutating Objects)",
+        "description": "API user objects ko touch kiye bina unka extra view-count metadata `Map` mein rakho!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "const userA = { id: 1, name: 'Asha' };\nconst userB = { id: 2, name: 'Ravi' };\n\n// Map: ordered key-value collection supporting any key type with O(1) lookup\nconst viewCounts = new Map();\nviewCounts.set(userA, 12);\nviewCounts.set(userB, 4);\n\nconsole.log('Asha views:', viewCounts.get(userA));\nconsole.log('Ravi views:', viewCounts.get(userB));\nconsole.log('Plain obj trap:', ({}[userA] === {}[userB])); // both become '[object Object]'!",
+        "expectedOutput": "Asha views: 12\nRavi views: 4\nPlain obj trap: true"
+      },
+      "stepByStepExecution": [
+        "`new Set(tags)` removes duplicate values while preserving first-seen order.",
+        "`freq.get(t) ?? 0` safely reads existing count without `undefined + 1 = NaN`.",
+        "Object keys inside `Map` compare by reference identity, never stringified `'[object Object]'`."
+      ],
+      "expectedOutput": "Unique: js, css, html\njs count: 3\nsize: 3\njs: 3\ncss: 2\nhtml: 1",
+      "commonMistakes": [
+        {
+          "title": "`Map` par bracket notation `map['key'] = val` use karna",
+          "explanation": "Ye internal Map storage ko update nahi karta — sirf plain object property chipka deta hai (`map.size` 0 hi rehta hai!).",
+          "wrongCode": "const m = new Map();\nm['name'] = 'Ashok';\nconsole.log(m.size); // 0!",
+          "fixedCode": "const m = new Map();\nm.set('name', 'Ashok');\nconsole.log(m.size); // 1"
+        },
+        {
+          "title": "`JSON.stringify(new Map(...))` directly call karna",
+          "explanation": "Result `'{}'` aata hai! Pehle `Object.fromEntries(map)` ya `Array.from(map.entries())` mein convert karo.",
+          "wrongCode": "JSON.stringify(new Map([['a', 1]])); // '{}'",
+          "fixedCode": "JSON.stringify(Object.fromEntries(new Map([['a', 1]])));"
+        }
+      ],
+      "bestPractices": [
+        "Use **plain Objects** for fixed JSON schemas/DTOs; use **`Map`** for dynamic dictionaries/caches.",
+        "Use **`Set`** whenever checking `has()` inside a loop (`O(1)` vs `Array.includes` `O(n)`).",
+        "If keys are objects and shouldn't prevent Garbage Collection, switch to **`WeakMap` / `WeakSet`** (M15)."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "`Map` aur plain `Object` mein 3 key differences batao.",
+          "answer": "1) `Map` accepts any key type (objects, numbers, functions); Object converts keys to string/symbol. 2) `Map` has `.size` and is directly iterable with `for...of`. 3) `Map` has no prototype keys (zero collision with `constructor`/`toString`).",
+          "difficulty": "Intermediate"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m21-ms-ex1",
+          "title": "Deduplicate & Sort Numbers with Set",
+          "difficulty": "Beginner",
+          "prompt": "`[4, 2, 4, 1, 2, 3]` se duplicates hata kar ascending order mein print karo:\n`1,2,3,4`",
+          "mode": "js",
+          "starterCode": "const nums = [4, 2, 4, 1, 2, 3];\n// use Set and numeric sort\n",
+          "expectedOutput": "1,2,3,4",
+          "hint": "`[...new Set(nums)].sort((a, b) => a - b).join(',')`",
+          "solutionCode": "const nums = [4, 2, 4, 1, 2, 3];\nconsole.log([...new Set(nums)].sort((a, b) => a - b).join(','));",
+          "solutionExplanation": "`Set` removes duplicates in O(n); numeric comparator sorts properly.",
+          "points": 10
+        },
+        {
+          "id": "m21-ms-ex2",
+          "title": "Build a Simple Permission Checker with Set",
+          "difficulty": "Intermediate",
+          "prompt": "Find common permissions between `userPerms` and `required` using `Set` and print:\n`read,write`",
+          "mode": "js",
+          "starterCode": "const userPerms = new Set(['read', 'write', 'comment']);\nconst required = ['read', 'write', 'admin'];\n// print granted items joined by comma\n",
+          "expectedOutput": "read,write",
+          "hint": "`required.filter((p) => userPerms.has(p)).join(',')`",
+          "solutionCode": "const userPerms = new Set(['read', 'write', 'comment']);\nconst required = ['read', 'write', 'admin'];\nconsole.log(required.filter((p) => userPerms.has(p)).join(','));",
+          "solutionExplanation": "`userPerms.has(p)` gives O(1) lookup per required permission.",
+          "points": 15
+        }
+      ],
+      "miniChallenge": {
+        "title": "First Unique Character Index",
+        "description": "`'swiss'` mein first non-repeating character (`'w'`) find karke print karo using `Map`.",
+        "requirements": [
+          "Count frequency with `Map`",
+          "Loop string second time to find count === 1"
+        ],
+        "mode": "js",
+        "starterCode": "function firstUnique(str) {\n  // use Map\n}\nconsole.log(firstUnique('swiss'));\n",
+        "expectedOutput": "w",
+        "solutionCode": "function firstUnique(str) {\n  const counts = new Map();\n  for (const ch of str) counts.set(ch, (counts.get(ch) ?? 0) + 1);\n  for (const ch of str) if (counts.get(ch) === 1) return ch;\n  return null;\n}\nconsole.log(firstUnique('swiss'));"
+      },
+      "whatCanYouBuildNow": "High-performance caches, tag managers, frequency analyzers, and O(1) permission checkers.",
+      "nextLessonConnection": "Ab practical text parsing & validation seekhte hain: **Regular Expressions (`RegExp`)**!",
+      "quizzes": [
+        {
+          "id": "m21-ms-q1",
+          "question": "`new Set([NaN, NaN, 1]).size` kya hoga?",
+          "options": [
+            "3",
+            "2",
+            "1",
+            "Throws error"
+          ],
+          "correctIndex": 1,
+          "explanation": "`Set` SameValueZero comparison use karta hai, jisme `NaN` ko `NaN` ke equal mana jata hai — so `{NaN, 1}`."
+        },
+        {
+          "id": "m21-ms-q2",
+          "question": "`Map` mein `1` aur `'1'` keys ka kya hota hai?",
+          "options": [
+            "Same key ban jati hain",
+            "Error throw hota hai",
+            "Dono alag-alag keys rehti hain",
+            "'1' overwrite ho jata hai"
+          ],
+          "correctIndex": 2,
+          "explanation": "Plain object keys ko string bana deta hai, par `Map` type preserve karta hai — number `1` aur string `'1'` alag hain."
+        },
+        {
+          "id": "m21-ms-q3",
+          "question": "`JSON.stringify(new Map([['a', 1]]))` kya return karta hai?",
+          "options": [
+            "'{\"a\":1}'",
+            "'[[\"a\",1]]'",
+            "'{}'",
+            "'null'"
+          ],
+          "correctIndex": 2,
+          "explanation": "`Map` enumerable own properties nahi rakhta, isliye pehle `Object.fromEntries(map)` ya `[...map]` karna padta hai."
+        }
+      ]
+    },
+    {
+      "slug": "regular-expressions-practical",
+      "moduleCode": "M21",
+      "moduleTitle": "Modern JS Core Gaps: Modules, Map/Set, RegExp, Generators & Proxy",
+      "orderIndex": 3,
+      "title": "Regular Expressions (RegExp) — Practical Mastery",
+      "summary": "Form validation, pattern extraction, named capture groups, flags (`g`, `i`, `m`), aur catastrophic backtracking (ReDoS) se bachna!",
+      "durationMinutes": 14,
+      "difficulty": "Intermediate",
+      "runtimeBadge": "ECMAScript",
+      "executionMode": "js",
+      "prerequisites": [
+        "Strings & Methods (M06)"
+      ],
+      "diagramId": "array-pipeline",
+      "learningObjectives": [
+        "Build clear validation patterns for phone numbers, SKUs, slugs, and basic emails.",
+        "Extract structured pieces using capture groups and `matchAll()`.",
+        "Avoid stateful `/g` `test()` bugs and dangerous ReDoS nested quantifiers."
+      ],
+      "realWorldProblem": "Simple `.includes('@')` validation `'@@@'` ko bhi pass kar deta hai, aur nested loops se logs parse karna slow aur messy hota hai.",
+      "whatIsIt": "**Regular Expressions (`RegExp`)** text pattern match, validate, aur extract karne ki mini language hai.",
+      "whyWeNeedIt": "Form validation, URL slugifying, log parsing, password rules, aur search highlighting ko concise aur reliable banata hai.",
+      "realWorldUse": "Indian 10-digit mobile check (`/^[6-9]\\d{9}$/`), order ID extraction (`ORD-2026-042`), sanitizing filenames, finding `#hashtags`.",
+      "dailyLifeAnalogy": "Jaise airport scanner template se bag mein sirf metal objects spot karta hai — regex text mein exact pattern spot karta hai!",
+      "howItWorksInternally": "JS regex engine backtracking NFA use karta hai. Isliye `/(a+)+$/` jaise nested quantifiers exponential time (`ReDoS`) le sakte hain! Saath hi `/g` flag wala regex `lastIndex` mutate karta hai — isliye `regex.test()` ko baar-baar call karne par alternate `true`/`false` aa sakta hai.",
+      "syntax": "const re = /^(?<prefix>ORD)-(?<year>\\d{4})-(?<id>\\d+)$/;\nre.test('ORD-2026-042'); // true\n'ORD-2026-042'.match(re)?.groups; // { prefix: 'ORD', year: '2026', id: '042' }",
+      "basicExample": {
+        "title": "Indian Phone Validation & Order ID Capture",
+        "description": "Anchors (`^`, `$`) aur named capture groups se clean validation aur parsing!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "const indianMobile = /^[6-9]\\d{9}$/;\nconsole.log('9876543210:', indianMobile.test('9876543210'));\nconsole.log('1234567890:', indianMobile.test('1234567890'));\n\nconst orderRe = /^(?<prefix>ORD)-(?<year>\\d{4})-(?<num>\\d{3,})$/;\nconst parsed = 'ORD-2026-042'.match(orderRe);\nconsole.log('Year:', parsed?.groups?.year, '| Num:', parsed?.groups?.num);",
+        "expectedOutput": "9876543210: true\n1234567890: false\nYear: 2026 | Num: 042"
+      },
+      "realWorldExample": {
+        "title": "Extract All Hashtags Safely with matchAll()",
+        "description": "`matchAll()` se saare matches aur groups ek saath nikalo bina `lastIndex` bug ke!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "const post = 'Learning #JavaScript, #ESModules and #WebDev in 2026!';\n\n// matchAll(): returns an iterator of all regex matches with capture groups\nconst tags = [...post.matchAll(/#([a-zA-Z0-9_]+)/g)].map((m) => m[1]);\nconsole.log('Tags:', tags.join(', '));\n\nconst slug = '  Hello, World! 2026  '\n  .trim()\n  .toLowerCase()\n  .replace(/[^a-z0-9]+/g, '-')\n  .replace(/^-|-$/g, '');\nconsole.log('Slug:', slug);",
+        "expectedOutput": "Tags: JavaScript, ESModules, WebDev\nSlug: hello-world-2026"
+      },
+      "stepByStepExecution": [
+        "`^` aur `$` anchors poori string check karte hain (warna partial match pass ho jayega).",
+        "`(?<year>\\d{4})` match ko readable `groups.year` property mein store karta hai.",
+        "`matchAll()` global regex ke sab matches iterator ke roop mein safely return karta hai."
+      ],
+      "expectedOutput": "9876543210: true\n1234567890: false\nYear: 2026 | Num: 042",
+      "commonMistakes": [
+        {
+          "title": "Validation regex par `/g` flag lagana",
+          "explanation": "`/g` ke saath `re.test()` `lastIndex` aage badha deta hai, isliye doosri call `false` de sakti hai!",
+          "wrongCode": "const re = /\\d+/g;\nconsole.log(re.test('123'), re.test('123')); // true, false!",
+          "fixedCode": "const re = /^\\d+$/;\nconsole.log(re.test('123'), re.test('123')); // true, true"
+        },
+        {
+          "title": "Nested quantifiers se ReDoS vulnerability banana",
+          "explanation": "`/(a+)+$/` long non-matching input par browser tab freeze kar sakta hai. Flat patterns aur max-length checks use karo.",
+          "wrongCode": "const bad = /^(a+)+$/;",
+          "fixedCode": "const safe = /^a+$/;"
+        }
+      ],
+      "bestPractices": [
+        "Always anchor validation regexes with `^` and `$`.",
+        "Limit input length *before* running regex on untrusted user text.",
+        "Simple checks (`startsWith`, `includes`, `new URL()`) ke liye overcomplicated regex mat likho."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "`/g` flag ke saath `regex.test()` repeat call karne par weird output kyun aata hai?",
+          "answer": "Global regex stateful hota hai aur har match ke baad `regex.lastIndex` update karta hai. Validation ke liye `/g` mat lagao ya `lastIndex = 0` reset karo.",
+          "difficulty": "Intermediate"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m21-re-ex1",
+          "title": "Validate 6-Digit Indian PIN Code",
+          "difficulty": "Beginner",
+          "prompt": "Check karo ki `400001` valid aur `000123` / `40001` invalid ho (start 1–9, total 6 digits):\n`true | false | false`",
+          "mode": "js",
+          "starterCode": "const pinRe = /replace-me/;\nconsole.log(`${pinRe.test('400001')} | ${pinRe.test('000123')} | ${pinRe.test('40001')}`);\n",
+          "expectedOutput": "true | false | false",
+          "hint": "`/^[1-9]\\d{5}$/`",
+          "solutionCode": "const pinRe = /^[1-9]\\d{5}$/;\nconsole.log(`${pinRe.test('400001')} | ${pinRe.test('000123')} | ${pinRe.test('40001')}`);",
+          "solutionExplanation": "`[1-9]` first digit 1–9 enforce karta hai, `\\d{5}` agle 5 digits, `^...$` exact length.",
+          "points": 10
+        },
+        {
+          "id": "m21-re-ex2",
+          "title": "Mask Email Username",
+          "difficulty": "Intermediate",
+          "prompt": "`'ashok.yadav@example.com'` ka username first letter ke baad `***` se mask karke print karo:\n`a***@example.com`",
+          "mode": "js",
+          "starterCode": "const email = 'ashok.yadav@example.com';\n// use replace with capture groups\n",
+          "expectedOutput": "a***@example.com",
+          "hint": "`email.replace(/^(.)[^@]*(@.*)$/, '$1***$2')`",
+          "solutionCode": "const email = 'ashok.yadav@example.com';\nconsole.log(email.replace(/^(.)[^@]*(@.*)$/, '$1***$2'));",
+          "solutionExplanation": "Capture group 1 first char rakhta hai, middle username mask hota hai, group 2 domain preserve karta hai.",
+          "points": 15
+        }
+      ],
+      "miniChallenge": {
+        "title": "Extract All Prices",
+        "description": "`'Shirt Rs.499, Shoes Rs.1299, Cap Rs.199'` se numeric prices nikalkar unka sum (`1997`) print karo.",
+        "requirements": [
+          "Use `matchAll()` with `/Rs\\.(\\d+)/g`",
+          "Sum with `reduce()`"
+        ],
+        "mode": "js",
+        "starterCode": "const text = 'Shirt Rs.499, Shoes Rs.1299, Cap Rs.199';\n// extract and sum prices\n",
+        "expectedOutput": "1997",
+        "solutionCode": "const text = 'Shirt Rs.499, Shoes Rs.1299, Cap Rs.199';\nconst total = [...text.matchAll(/Rs\\.(\\d+)/g)].reduce((s, m) => s + Number(m[1]), 0);\nconsole.log(total);"
+      },
+      "whatCanYouBuildNow": "Reliable form validators, URL slug generators, text parsers, and masked privacy displays.",
+      "nextLessonConnection": "Ab lazy data streams aur custom iteration seekhte hain: **Iterators & Generators**!",
+      "quizzes": [
+        {
+          "id": "m21-re-q1",
+          "question": "`/^\\d{4}$/.test('2026abc')` kya return karega?",
+          "options": [
+            "true",
+            "false",
+            "null",
+            "SyntaxError"
+          ],
+          "correctIndex": 1,
+          "explanation": "`^` aur `$` poori string match enforce karte hain, isliye trailing `'abc'` ki wajah se `false`."
+        },
+        {
+          "id": "m21-re-q2",
+          "question": "ReDoS attack kis type ke regex se hota hai?",
+          "options": [
+            "Simple literal string",
+            "Case-insensitive `/i` flag",
+            "Nested quantifiers like `(a+)+$`",
+            "Named capture groups"
+          ],
+          "correctIndex": 2,
+          "explanation": "Nested quantifiers catastrophic backtracking create karke CPU hang kar sakte hain."
+        },
+        {
+          "id": "m21-re-q3",
+          "question": "Global matches ke saath capture groups nikalne ka modern clean method kaunsa hai?",
+          "options": [
+            "str.split()",
+            "str.matchAll()",
+            "re.test()",
+            "str.search()"
+          ],
+          "correctIndex": 1,
+          "explanation": "`matchAll()` har match ke full capture groups cleanly iterate karne deta hai."
+        }
+      ]
+    },
+    {
+      "slug": "iterators-and-generators",
+      "moduleCode": "M21",
+      "moduleTitle": "Modern JS Core Gaps: Modules, Map/Set, RegExp, Generators & Proxy",
+      "orderIndex": 4,
+      "title": "Iterators, Symbol.iterator & Generators (function*, yield)",
+      "summary": "Custom objects ko `for...of` mein iterable banao aur Generators se lazy/infinite sequences memory-efficient tareeke se chalao!",
+      "durationMinutes": 14,
+      "difficulty": "Advanced",
+      "runtimeBadge": "ECMAScript",
+      "executionMode": "js",
+      "prerequisites": [
+        "Loops & Iteration (M04)",
+        "Symbol (M15)"
+      ],
+      "diagramId": "closure-bubble",
+      "learningObjectives": [
+        "Explain the iterator protocol (`next()` returning `{ value, done }`).",
+        "Make any custom object work with `for...of`, spread (`...`), and destructuring via `[Symbol.iterator]`.",
+        "Use `function*` and `yield` for lazy pagination, ID sequences, and memory-safe pipelines."
+      ],
+      "realWorldProblem": "Agar aapko 1 million IDs ya giant log file process karni hai, poora array RAM mein bana lena memory blow kar dega.",
+      "whatIsIt": "Ek **Iterator** object values *ek-ek karke* demand par deta hai. **Generator (`function*`)** pause/resume hone wala function hai jo `yield` se values lazily produce karta hai.",
+      "whyWeNeedIt": "Lazy evaluation (sirf utna compute karo jitna chahiye), infinite sequences (order ID generator), aur custom collections ko clean `for...of` API dena.",
+      "realWorldUse": "Batch pagination readers, unique ID generators, custom Range/Tree traversal, Redux-Saga / async streaming patterns.",
+      "dailyLifeAnalogy": "Array = poori book ek hi baar print karke table par rakhna. Generator = Netflix episode streaming — jab next play dabao tabhi agla minute download hota hai!",
+      "howItWorksInternally": "Generator call karne par code turant run *nahi* hota — ek paused Generator object milta hai. Har `.next()` call `yield` tak execute karke stack frame preserve rakhta hai aur `{ value, done: false }` return karta hai. `return` par `done: true` ho jata hai.",
+      "syntax": "function* idGen(start = 1) {\n  let id = start;\n  while (true) yield `ORD-${id++}`;\n}\nconst nextId = idGen(100);\nnextId.next().value; // 'ORD-100'",
+      "basicExample": {
+        "title": "Lazy Order ID Generator (Infinite Loop Without Freezing!)",
+        "description": "`while (true)` inside a generator is 100% safe because `yield` pauses execution until `.next()` is called!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "function* orderIds(start = 1001) {\n  let current = start;\n  while (true) {\n    yield `ORD-${current++}`;\n  }\n}\n\nconst gen = orderIds(500);\nconsole.log(gen.next().value);\nconsole.log(gen.next().value);\nconsole.log(gen.next().value);",
+        "expectedOutput": "ORD-500\nORD-501\nORD-502"
+      },
+      "realWorldExample": {
+        "title": "Custom Iterable Range Using [Symbol.iterator] Generator",
+        "description": "Apne object ko `for...of` aur spread (`[...]`) compatible banao!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "const range = {\n  from: 1,\n  to: 4,\n  *[Symbol.iterator]() {\n    for (let n = this.from; n <= this.to; n++) {\n      yield n;\n    }\n  }\n};\n\nconsole.log('Spread:', [...range].join(', '));\nfor (const n of range) {\n  console.log('Step:', n);\n}",
+        "expectedOutput": "Spread: 1, 2, 3, 4\nStep: 1\nStep: 2\nStep: 3\nStep: 4"
+      },
+      "stepByStepExecution": [
+        "`orderIds(500)` returns a paused generator object — body hasn't started yet.",
+        "First `.next()` runs until first `yield`, pauses, and returns `{ value: 'ORD-500', done: false }`.",
+        "Calling `.next()` again resumes right after `yield` with `current` preserved."
+      ],
+      "expectedOutput": "ORD-500\nORD-501\nORD-502",
+      "commonMistakes": [
+        {
+          "title": "Infinite generator par directly `[...gen]` spread lagana",
+          "explanation": "Spread generator ko `done: true` tak drain karne ki koshish karta hai — infinite generator tab freeze/OOM kar dega!",
+          "wrongCode": "const all = [...orderIds(1)]; // hangs forever!",
+          "fixedCode": "const first3 = [gen.next().value, gen.next().value, gen.next().value];"
+        }
+      ],
+      "bestPractices": [
+        "Always write a `take(iterable, count)` helper when consuming potentially unbounded generators.",
+        "Use `*[Symbol.iterator]()` inside custom collection classes for instant `for...of` & spread support."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "Iterable aur Iterator mein kya difference hai?",
+          "answer": "**Iterable** wo object hai jisme `[Symbol.iterator]()` method ho (jaise Array, String, Set, Map). **Iterator** wo object hai jo `.next()` method implement karta hai aur `{ value, done }` return karta hai.",
+          "difficulty": "Advanced"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m21-gen-ex1",
+          "title": "Yield Even Numbers Generator",
+          "difficulty": "Beginner",
+          "prompt": "`evens(6)` generator banao jo `2, 4, 6` yield kare aur spread se print karo:\n`2,4,6`",
+          "mode": "js",
+          "starterCode": "function* evens(max) {\n  // yield even numbers from 2 to max\n}\nconsole.log([...evens(6)].join(','));\n",
+          "expectedOutput": "2,4,6",
+          "hint": "`for (let i = 2; i <= max; i += 2) yield i;`",
+          "solutionCode": "function* evens(max) {\n  for (let i = 2; i <= max; i += 2) yield i;\n}\nconsole.log([...evens(6)].join(','));",
+          "solutionExplanation": "Generator har even number yield karke pause hota hai, bina intermediate array banaye.",
+          "points": 10
+        },
+        {
+          "id": "m21-gen-ex2",
+          "title": "Build a Lazy take() Helper",
+          "difficulty": "Intermediate",
+          "prompt": "`take(gen, 3)` helper banao jo infinite generator se sirf pehle 3 items (`1,2,3`) le!",
+          "mode": "js",
+          "starterCode": "function* naturals() {\n  let n = 1;\n  while (true) yield n++;\n}\nfunction take(iterable, count) {\n  // collect only first count values\n}\nconsole.log(take(naturals(), 3).join(','));\n",
+          "expectedOutput": "1,2,3",
+          "hint": "Use `for (const v of iterable)` and `break` once `out.length === count`.",
+          "solutionCode": "function* naturals() {\n  let n = 1;\n  while (true) yield n++;\n}\nfunction take(iterable, count) {\n  const out = [];\n  for (const v of iterable) {\n    out.push(v);\n    if (out.length === count) break;\n  }\n  return out;\n}\nconsole.log(take(naturals(), 3).join(','));",
+          "solutionExplanation": "`break` stops pulling values immediately after `count`, keeping infinite streams completely safe.",
+          "points": 15
+        }
+      ],
+      "miniChallenge": {
+        "title": "Chunk Array Lazily",
+        "description": "`chunk([1,2,3,4,5], 2)` generator banao jo `[1,2]`, `[3,4]`, `[5]` yield kare aur print karo:\n`1-2 | 3-4 | 5`",
+        "requirements": [
+          "Use `function*` and `slice()`"
+        ],
+        "mode": "js",
+        "starterCode": "function* chunk(arr, size) {\n  // yield slices\n}\nconsole.log([...chunk([1,2,3,4,5], 2)].map((c) => c.join('-')).join(' | '));\n",
+        "expectedOutput": "1-2 | 3-4 | 5",
+        "solutionCode": "function* chunk(arr, size) {\n  for (let i = 0; i < arr.length; i += size) {\n    yield arr.slice(i, i + size);\n  }\n}\nconsole.log([...chunk([1,2,3,4,5], 2)].map((c) => c.join('-')).join(' | '));"
+      },
+      "whatCanYouBuildNow": "Memory-safe batch processors, infinite ID generators, and custom iterable data structures.",
+      "nextLessonConnection": "Ab frameworks (Vue/MobX) ki reactivity samajhte hain: **Proxy & Reflect**!",
+      "quizzes": [
+        {
+          "id": "m21-gen-q1",
+          "question": "Generator function call karne par turant kya hota hai?",
+          "options": [
+            "Poora body immediately run hota hai",
+            "Paused Generator object return hota hai",
+            "Promise return hota hai",
+            "Error aata hai"
+          ],
+          "correctIndex": 1,
+          "explanation": "Code execution first `.next()` call par start hota hai."
+        },
+        {
+          "id": "m21-gen-q2",
+          "question": "Iterator `.next()` method kis shape ka object return karta hai?",
+          "options": [
+            "{ data, ok }",
+            "{ value, done }",
+            "{ item, next }",
+            "{ result, finished }"
+          ],
+          "correctIndex": 1,
+          "explanation": "Standard iterator protocol `{ value, done }` return karta hai."
+        },
+        {
+          "id": "m21-gen-q3",
+          "question": "Custom object ko `for...of` se iterate karne ke liye kaunsa symbol implement karte hain?",
+          "options": [
+            "Symbol.toStringTag",
+            "Symbol.hasInstance",
+            "Symbol.iterator",
+            "Symbol.species"
+          ],
+          "correctIndex": 2,
+          "explanation": "`[Symbol.iterator]` method `for...of`, spread, aur array destructuring enable karta hai."
+        }
+      ]
+    },
+    {
+      "slug": "proxy-and-reflect-reactivity",
+      "moduleCode": "M21",
+      "moduleTitle": "Modern JS Core Gaps: Modules, Map/Set, RegExp, Generators & Proxy",
+      "orderIndex": 5,
+      "title": "Proxy & Reflect — How Frameworks Build Reactivity",
+      "summary": "Object read/write/delete intercept karo, automatic validation lagao, aur Vue-style mini reactive state store khud banao!",
+      "durationMinutes": 15,
+      "difficulty": "Advanced",
+      "runtimeBadge": "ECMAScript",
+      "executionMode": "js",
+      "prerequisites": [
+        "Objects & Prototypes (M09)",
+        "Closures (M08)"
+      ],
+      "diagramId": "prototype-chain",
+      "learningObjectives": [
+        "Use `Proxy` traps (`get`, `set`, `deleteProperty`) cleanly.",
+        "Always pair `Proxy` with `Reflect` to preserve proper `this` (`receiver`) semantics.",
+        "Build a tiny reactive store that notifies subscribers whenever state changes."
+      ],
+      "realWorldProblem": "Plain JS objects ko pata nahi chalta jab koi `state.count = 5` kare — UI ko manual re-render call karni padti hai.",
+      "whatIsIt": "**`Proxy`** kisi object ke aage ek programmable wrapper lagata hai jo read/write/delete operations intercept kar sakta hai. **`Reflect`** default object operations ko safely forward karne ka standard API hai.",
+      "whyWeNeedIt": "Reactive UI state (Vue 3 reactivity core!), runtime schema validation, safe read-only views, API mocking, aur debugging property mutations.",
+      "realWorldUse": "Reactive state management, negative-array indexing, config immutability guards, audit logging on model updates.",
+      "dailyLifeAnalogy": "Proxy = office receptionist — har visitor (read/write request) pehle receptionist se guzarta hai, jo check karta hai aur entry log karta hai!",
+      "howItWorksInternally": "Proxy traps JS engine ke internal object slots (`[[Get]]`, `[[Set]]`) hook karte hain. `Reflect.get(target, prop, receiver)` default behavior trigger karta hai *without* infinite recursion aur getters ke andar `this` sahi proxy object par rakhta hai.",
+      "syntax": "const proxy = new Proxy(target, {\n  get(t, prop, receiver) { return Reflect.get(t, prop, receiver); },\n  set(t, prop, val, receiver) { return Reflect.set(t, prop, val, receiver); }\n});",
+      "basicExample": {
+        "title": "Validated User Profile with Proxy + Reflect",
+        "description": "Invalid age assign hote hi block karo — zero silent bad data!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "// Proxy: wraps an object to intercept get/set/delete operations\nconst user = new Proxy(\n  { name: 'Ashok', age: 28 },\n  {\n    set(target, prop, value, receiver) {\n      if (prop === 'age' && (typeof value !== 'number' || value < 0)) {\n        console.log('Blocked invalid age:', value);\n        return true; // handled without throwing\n      }\n      return Reflect.set(target, prop, value, receiver);\n    }\n  }\n);\n\nuser.age = -5;\nuser.age = 29;\nconsole.log('Final age:', user.age);",
+        "expectedOutput": "Blocked invalid age: -5\nFinal age: 29"
+      },
+      "realWorldExample": {
+        "title": "Mini Reactive Store (Vue 3 Concept in 12 Lines!)",
+        "description": "State mutate hote hi subscriber automatically notify hota hai!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "function createReactive(initial, onChange) {\n  return new Proxy(initial, {\n    set(target, prop, value, receiver) {\n      // Reflect: forwards default object operations safely while preserving `this`\n      const prev = Reflect.get(target, prop, receiver);\n\n      // Reflect: forwards default object operations safely while preserving `this`\n      const ok = Reflect.set(target, prop, value, receiver);\n      if (ok && prev !== value) onChange(String(prop), prev, value);\n      return ok;\n    }\n  });\n}\n\nconst state = createReactive({ count: 0, theme: 'dark' }, (k, oldV, newV) => {\n  console.log(`Changed ${k}: ${oldV} -> ${newV}`);\n});\nstate.count = 1;\nstate.count = 1; // no duplicate notification!\nstate.theme = 'light';",
+        "expectedOutput": "Changed count: 0 -> 1\nChanged theme: dark -> light"
+      },
+      "stepByStepExecution": [
+        "`state.count = 1` triggers the `set` trap with `prev = 0`, `value = 1`.",
+        "`Reflect.set()` writes the new value cleanly onto `target`.",
+        "Second `state.count = 1` skips notification because `prev === value`."
+      ],
+      "expectedOutput": "Blocked invalid age: -5\nFinal age: 29",
+      "commonMistakes": [
+        {
+          "title": "`set` trap mein boolean `return` bhool jana",
+          "explanation": "Strict mode (aur ES Modules) mein `set` trap agar falsy/`undefined` return kare to **`TypeError: 'set' on proxy returned falsish`** throw hota hai!",
+          "wrongCode": "set(target, prop, value) {\n  target[prop] = value; // returns undefined -> TypeError in strict mode!\n}",
+          "fixedCode": "set(target, prop, value, receiver) {\n  return Reflect.set(target, prop, value, receiver);\n}"
+        }
+      ],
+      "bestPractices": [
+        "Always forward default behavior with `Reflect.*` and pass `receiver`.",
+        "Avoid wrapping hot-path loops with deep Proxies unless you need reactivity."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "`Proxy` ke saath `Reflect` use karna kyun recommended hai?",
+          "answer": "`Reflect` matching trap signatures deta hai, proper boolean return karta hai, aur `receiver` pass karke getters/inherited properties mein `this` binding sahi rakhta hai.",
+          "difficulty": "Advanced"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m21-prx-ex1",
+          "title": "Default Value Proxy for Missing Keys",
+          "difficulty": "Beginner",
+          "prompt": "Proxy banao jo missing property read karne par `'N/A'` return kare:\n`Ashok | N/A`",
+          "mode": "js",
+          "starterCode": "const profile = new Proxy({ name: 'Ashok' }, {\n  // implement get trap\n});\nconsole.log(`${profile.name} | ${profile.city}`);\n",
+          "expectedOutput": "Ashok | N/A",
+          "hint": "`prop in target ? Reflect.get(target, prop, receiver) : 'N/A'`",
+          "solutionCode": "const profile = new Proxy({ name: 'Ashok' }, {\n  get(target, prop, receiver) {\n    return prop in target ? Reflect.get(target, prop, receiver) : 'N/A';\n  }\n});\nconsole.log(`${profile.name} | ${profile.city}`);",
+          "solutionExplanation": "`prop in target` existing properties ko intact rakhta hai aur missing keys par clean fallback deta hai.",
+          "points": 10
+        },
+        {
+          "id": "m21-prx-ex2",
+          "title": "Read-Only Guard Proxy",
+          "difficulty": "Intermediate",
+          "prompt": "`config.env = 'hack'` ko ignore/block karo aur print karo:\n`prod`",
+          "mode": "js",
+          "starterCode": "const config = new Proxy({ env: 'prod' }, {\n  // block set safely (return true)\n});\nconfig.env = 'hack';\nconsole.log(config.env);\n",
+          "expectedOutput": "prod",
+          "hint": "`set() { return true; }`",
+          "solutionCode": "const config = new Proxy({ env: 'prod' }, {\n  set() {\n    return true;\n  }\n});\nconfig.env = 'hack';\nconsole.log(config.env);",
+          "solutionExplanation": "Strict mode mein silent block ke liye `return true` karo bina `target` mutate kiye (ya throw karo).",
+          "points": 15
+        }
+      ],
+      "miniChallenge": {
+        "title": "Track Property Writes Count",
+        "description": "Ek Proxy banao jo count kare ki `obj` par kitni baar property set hui. `obj.a = 1; obj.b = 2; obj.a = 3;` ke baad `3` print karo.",
+        "requirements": [
+          "Use `Reflect.set()`",
+          "Increment a closure counter"
+        ],
+        "mode": "js",
+        "starterCode": "let writes = 0;\nconst obj = new Proxy({}, {\n  // increment writes\n});\nobj.a = 1; obj.b = 2; obj.a = 3;\nconsole.log(writes);\n",
+        "expectedOutput": "3",
+        "solutionCode": "let writes = 0;\nconst obj = new Proxy({}, {\n  set(target, prop, value, receiver) {\n    writes++;\n    return Reflect.set(target, prop, value, receiver);\n  }\n});\nobj.a = 1; obj.b = 2; obj.a = 3;\nconsole.log(writes);"
+      },
+      "whatCanYouBuildNow": "Reactive mini-stores, runtime validators, read-only wrappers, and audit-logged models.",
+      "nextLessonConnection": "Shabaash — M21 complete! Agla step **M22: CORS, Caching, WebSockets, IndexedDB & Web Workers**!",
+      "quizzes": [
+        {
+          "id": "m21-prx-q1",
+          "question": "Strict mode mein Proxy `set` trap agar `undefined` return kare to kya hota hai?",
+          "options": [
+            "Silently succeeds",
+            "TypeError throw hota hai",
+            "Value null set hoti hai",
+            "Target freeze ho jata hai"
+          ],
+          "correctIndex": 1,
+          "explanation": "Strict mode mein `set` trap ko `true` return karna zaroori hai, warna `TypeError` aata hai."
+        },
+        {
+          "id": "m21-prx-q2",
+          "question": "Kaunsa modern JS framework core reactivity ke liye `Proxy` use karta hai?",
+          "options": [
+            "jQuery",
+            "Bootstrap",
+            "Vue 3",
+            "ESLint"
+          ],
+          "correctIndex": 2,
+          "explanation": "Vue 3 ne `Object.defineProperty` ki jagah `Proxy` + `Reflect` adopt kiya."
+        },
+        {
+          "id": "m21-prx-q3",
+          "question": "`Reflect.get(target, prop, receiver)` mein `receiver` kyun pass karte hain?",
+          "options": [
+            "Memory delete karne ke liye",
+            "Inherited getter ke andar `this` sahi proxy par rakhne ke liye",
+            "JSON convert karne ke liye",
+            "Strict mode disable karne ke liye"
+          ],
+          "correctIndex": 1,
+          "explanation": "`receiver` pass karne se getter ke andar `this` original target ke bajaye proxy ko point karta hai."
+        }
+      ]
+    }
+  ]
+}

@@ -15,7 +15,9 @@
       "difficulty": "Beginner",
       "runtimeBadge": "ECMAScript",
       "executionMode": "js",
-      "prerequisites": ["M05: Functions"],
+      "prerequisites": [
+        "M05: Functions"
+      ],
       "whatIsIt": "**String** text data hoti hai. JS mein 3 quotes hain: `'single'`, `\"double\"`, aur **`` `backticks` `` (Template Literals)** jo `${expression}` interpolation aur multi-line strings allow karte hain.",
       "whyWeNeedIt": "Dynamic UI messages, emails, API URLs, aur receipts bina ugly `+ ' ' +` concatenation ke cleanly build karne ke liye template literals essential hain.",
       "realWorldUse": "URL builder `` `/api/users/${userId}` ``, invoice summary lines, welcome emails.",
@@ -38,20 +40,102 @@
         "code": "const base = 'https://api.shop.example';\nconst category = 'laptops';\nconst page = 2;\nconsole.log(`${base}/products?cat=${category}&page=${page}`);",
         "expectedOutput": "https://api.shop.example/products?cat=laptops&page=2"
       },
-      "stepByStepExecution": ["`${base}`, `${category}`, aur `${page}` runtime par evaluate hoke ek URL string banate hain."],
-      "expectedOutput": "https://api.shop.example/products?cat=laptops&page=2",
-      "commonMistakes": [{ "title": "Single quotes mein `${}` likhna", "explanation": "Interpolation sirf **backticks** (`` ` ``) ke andar kaam karti hai!", "wrongCode": "console.log('Hi ${name}'); // literal ${name}!", "fixedCode": "console.log(`Hi ${name}`);" }],
-      "bestPractices": ["String building ke liye hamesha backtick template literals prefer karo."],
-      "interviewQuestions": [{ "question": "Kya strings JavaScript mein mutable hoti hain?", "answer": "Nahi — strings immutable hain (`s[0] = 'X'` silently fail hota hai / strict mode mein TypeError).", "difficulty": "Beginner" }],
-      "exercises": [
-        { "id": "m06-l1-ex1", "title": "Dynamic Greeting", "difficulty": "Beginner", "prompt": "`user = 'Neha'`, `items = 3` ke saath print karo:\n`Neha has 3 items`", "mode": "js", "starterCode": "const user = 'Neha';\nconst items = 3;\n", "expectedOutput": "Neha has 3 items", "hint": "Backticks use karo: `` `${user} has ${items} items` ``", "solutionCode": "const user = 'Neha';\nconst items = 3;\nconsole.log(`${user} has ${items} items`);", "points": 10 },
-        { "id": "m06-l1-ex2", "title": "Expression Inside Template", "difficulty": "Beginner", "prompt": "`a = 10, b = 5` ke liye template literal se print karo:\n`Sum is 15`", "mode": "js", "starterCode": "const a = 10;\nconst b = 5;\n", "expectedOutput": "Sum is 15", "hint": "`` `Sum is ${a + b}` ``", "solutionCode": "const a = 10;\nconst b = 5;\nconsole.log(`Sum is ${a + b}`);", "points": 10 }
+      "stepByStepExecution": [
+        "`${base}`, `${category}`, aur `${page}` runtime par evaluate hoke ek URL string banate hain."
       ],
-      "miniChallenge": { "title": "Email Subject Formatter", "description": "`orderId = 'ORD-77'` aur `status = 'Shipped'` format karo.", "requirements": ["Print `[ORD-77] Status: Shipped`"], "mode": "js", "starterCode": "const orderId = 'ORD-77';\nconst status = 'Shipped';\n", "expectedOutput": "[ORD-77] Status: Shipped", "solutionCode": "const orderId = 'ORD-77';\nconst status = 'Shipped';\nconsole.log(`[${orderId}] Status: ${status}`);" },
+      "expectedOutput": "https://api.shop.example/products?cat=laptops&page=2",
+      "commonMistakes": [
+        {
+          "title": "Single quotes mein `${}` likhna",
+          "explanation": "Interpolation sirf **backticks** (`` ` ``) ke andar kaam karti hai!",
+          "wrongCode": "console.log('Hi ${name}'); // literal ${name}!",
+          "fixedCode": "console.log(`Hi ${name}`);"
+        }
+      ],
+      "bestPractices": [
+        "String building ke liye hamesha backtick template literals prefer karo."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "Kya strings JavaScript mein mutable hoti hain?",
+          "answer": "Nahi — strings immutable hain (`s[0] = 'X'` silently fail hota hai / strict mode mein TypeError).",
+          "difficulty": "Beginner"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m06-l1-ex1",
+          "title": "Dynamic Greeting",
+          "difficulty": "Beginner",
+          "prompt": "`user = 'Neha'`, `items = 3` ke saath print karo:\n`Neha has 3 items`",
+          "mode": "js",
+          "starterCode": "const user = 'Neha';\nconst items = 3;\n",
+          "expectedOutput": "Neha has 3 items",
+          "hint": "Backticks use karo: `` `${user} has ${items} items` ``",
+          "solutionCode": "const user = 'Neha';\nconst items = 3;\nconsole.log(`${user} has ${items} items`);",
+          "points": 10
+        },
+        {
+          "id": "m06-l1-ex2",
+          "title": "Expression Inside Template",
+          "difficulty": "Beginner",
+          "prompt": "`a = 10, b = 5` ke liye template literal se print karo:\n`Sum is 15`",
+          "mode": "js",
+          "starterCode": "const a = 10;\nconst b = 5;\n",
+          "expectedOutput": "Sum is 15",
+          "hint": "`` `Sum is ${a + b}` ``",
+          "solutionCode": "const a = 10;\nconst b = 5;\nconsole.log(`Sum is ${a + b}`);",
+          "points": 10
+        }
+      ],
+      "miniChallenge": {
+        "title": "Email Subject Formatter",
+        "description": "`orderId = 'ORD-77'` aur `status = 'Shipped'` format karo.",
+        "requirements": [
+          "Print `[ORD-77] Status: Shipped`"
+        ],
+        "mode": "js",
+        "starterCode": "const orderId = 'ORD-77';\nconst status = 'Shipped';\n",
+        "expectedOutput": "[ORD-77] Status: Shipped",
+        "solutionCode": "const orderId = 'ORD-77';\nconst status = 'Shipped';\nconsole.log(`[${orderId}] Status: ${status}`);"
+      },
       "quizzes": [
-        { "id": "m06-l1-q1", "question": "Interpolation `${}` kis quote mein kaam karti hai?", "options": ["Single '", "Double \"", "Backtick `", "Sab mein"], "correctIndex": 2, "explanation": "Sirf backticks (template literals) mein." },
-        { "id": "m06-l1-q2", "question": "`let s = 'hi'; s[0] = 'H';` ke baad `s` kya hoga?", "options": ["'Hi'", "'hi'", "''", "null"], "correctIndex": 1, "explanation": "Strings immutable hoti hain." },
-        { "id": "m06-l1-q3", "question": "New line escape sequence kaunsa hai?", "options": ["\\t", "\\n", "\\r", "\\s"], "correctIndex": 1, "explanation": "`\\n` new line insert karta hai." }
+        {
+          "id": "m06-l1-q1",
+          "question": "Interpolation `${}` kis quote mein kaam karti hai?",
+          "options": [
+            "Single '",
+            "Double \"",
+            "Backtick `",
+            "Sab mein"
+          ],
+          "correctIndex": 2,
+          "explanation": "Sirf backticks (template literals) mein."
+        },
+        {
+          "id": "m06-l1-q2",
+          "question": "`let s = 'hi'; s[0] = 'H';` ke baad `s` kya hoga?",
+          "options": [
+            "'Hi'",
+            "'hi'",
+            "''",
+            "null"
+          ],
+          "correctIndex": 1,
+          "explanation": "Strings immutable hoti hain."
+        },
+        {
+          "id": "m06-l1-q3",
+          "question": "New line escape sequence kaunsa hai?",
+          "options": [
+            "\\t",
+            "\\n",
+            "\\r",
+            "\\s"
+          ],
+          "correctIndex": 1,
+          "explanation": "`\\n` new line insert karta hai."
+        }
       ]
     },
     {
@@ -65,7 +149,9 @@
       "difficulty": "Beginner",
       "runtimeBadge": "ECMAScript",
       "executionMode": "js",
-      "prerequisites": ["Strings & Template Literals"],
+      "prerequisites": [
+        "Strings & Template Literals"
+      ],
       "whatIsIt": "Built-in string methods bina manual loop ke text manipulate karte hain:\n- `trim()` — extra spaces hatao\n- `toLowerCase()` / `toUpperCase()` — case normalize\n- `includes()` / `indexOf()` — search\n- `slice(start, end)` — negative index support karta hai!\n- `replace()` / `replaceAll()` — substitute\n- `split(',')` — string → Array",
       "whyWeNeedIt": "User email `'  USER@MAIL.COM  '` ko save karne se pehle `trim().toLowerCase()` karna har login form ka standard hai.",
       "realWorldUse": "Search normalization, tag CSV parsing (`'HTML,CSS,JS'.split(',')`), masking phone numbers.",
@@ -77,7 +163,7 @@
         "description": "ZIP `15_StringMethods.js` ke saare main methods ek saath run karo!",
         "mode": "js",
         "runtimeBadge": "ECMAScript",
-        "code": "const str = 'Mohit Kumar';\nconsole.log('length:', str.length);\nconsole.log('includes Kumar:', str.includes('Kumar'));\nconsole.log('slice(-5):', str.slice(-5));\nconsole.log('substring(-5):', str.substring(-5));\nconsole.log('replace:', str.replace('Kumar', 'Singh'));\nconsole.log('split:', 'HTML,CSS,JS'.split(',').join(' | '));\nconsole.log('trim:', '   Mohit    '.trim());",
+        "code": "const str = 'Mohit Kumar';\nconsole.log('length:', str.length);\n\n// includes(): checks if substring exists (case-sensitive)\nconsole.log('includes Kumar:', str.includes('Kumar'));\n\n// slice(-5): extracts last 5 characters (supports negative index)\nconsole.log('slice(-5):', str.slice(-5));\n\n// substring(-5): treats negative index as 0 (returns full string)\nconsole.log('substring(-5):', str.substring(-5));\n\n// replace(): substitutes the first matching substring\nconsole.log('replace:', str.replace('Kumar', 'Singh'));\n\n// split(','): breaks CSV string into an array; join(): merges back with separator\nconsole.log('split:', 'HTML,CSS,JS'.split(',').join(' | '));\n\n// trim(): removes leading and trailing whitespace\nconsole.log('trim:', '   Mohit    '.trim());",
         "expectedOutput": "length: 11\nincludes Kumar: true\nslice(-5): Kumar\nsubstring(-5): Mohit Kumar\nreplace: Mohit Singh\nsplit: HTML | CSS | JS\ntrim: Mohit"
       },
       "realWorldExample": {
@@ -88,20 +174,104 @@
         "code": "const rawEmail = '   Aarav.Sharma@Gmail.COM  ';\nconst clean = rawEmail.trim().toLowerCase();\nconsole.log('Clean Email:', clean);",
         "expectedOutput": "Clean Email: aarav.sharma@gmail.com"
       },
-      "stepByStepExecution": ["`rawEmail.trim()` removes leading/trailing spaces.", "`.toLowerCase()` converts uppercase characters cleanly."],
-      "expectedOutput": "Clean Email: aarav.sharma@gmail.com",
-      "commonMistakes": [{ "title": "`substring(-5)` se last 5 chars expect karna", "explanation": "`substring` negative numbers ko `0` treat karta hai! Last chars ke liye **`slice(-5)`** use karo.", "wrongCode": "'Mohit Kumar'.substring(-5); // full string!", "fixedCode": "'Mohit Kumar'.slice(-5); // 'Kumar'" }],
-      "bestPractices": ["User inputs par compare karne se pehle `.trim().toLowerCase()` lagao.", "`slice()` prefer karo `substring()` ke upar."],
-      "interviewQuestions": [{ "question": "`slice()` aur `substring()` mein difference?", "answer": "`slice()` negative indexes accept karta hai (peeche se count karta hai), `substring()` negative ko `0` bana deta hai.", "difficulty": "Beginner" }],
-      "exercises": [
-        { "id": "m06-l2-ex1", "title": "Normalize Username", "difficulty": "Beginner", "prompt": "`'  RoHiT  '` ko clean karke `'rohit'` print karo.", "mode": "js", "starterCode": "const raw = '  RoHiT  ';\n", "expectedOutput": "rohit", "hint": "`raw.trim().toLowerCase()`", "solutionCode": "const raw = '  RoHiT  ';\nconsole.log(raw.trim().toLowerCase());", "points": 10 },
-        { "id": "m06-l2-ex2", "title": "Last 4 Digits", "difficulty": "Beginner", "prompt": "`'9876543210'` ke last 4 digits print karo:\n`3210`", "mode": "js", "starterCode": "const phone = '9876543210';\n", "expectedOutput": "3210", "hint": "`phone.slice(-4)`", "solutionCode": "const phone = '9876543210';\nconsole.log(phone.slice(-4));", "points": 10 }
+      "stepByStepExecution": [
+        "`rawEmail.trim()` removes leading/trailing spaces.",
+        "`.toLowerCase()` converts uppercase characters cleanly."
       ],
-      "miniChallenge": { "title": "CSV Tag Counter", "description": "`'js,dom,async,fetch'` split karke total tags count print karo.", "requirements": ["Print `Count: 4`"], "mode": "js", "starterCode": "const csv = 'js,dom,async,fetch';\n", "expectedOutput": "Count: 4", "solutionCode": "const csv = 'js,dom,async,fetch';\nconsole.log('Count:', csv.split(',').length);" },
+      "expectedOutput": "Clean Email: aarav.sharma@gmail.com",
+      "commonMistakes": [
+        {
+          "title": "`substring(-5)` se last 5 chars expect karna",
+          "explanation": "`substring` negative numbers ko `0` treat karta hai! Last chars ke liye **`slice(-5)`** use karo.",
+          "wrongCode": "'Mohit Kumar'.substring(-5); // full string!",
+          "fixedCode": "'Mohit Kumar'.slice(-5); // 'Kumar'"
+        }
+      ],
+      "bestPractices": [
+        "User inputs par compare karne se pehle `.trim().toLowerCase()` lagao.",
+        "`slice()` prefer karo `substring()` ke upar."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "`slice()` aur `substring()` mein difference?",
+          "answer": "`slice()` negative indexes accept karta hai (peeche se count karta hai), `substring()` negative ko `0` bana deta hai.",
+          "difficulty": "Beginner"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m06-l2-ex1",
+          "title": "Normalize Username",
+          "difficulty": "Beginner",
+          "prompt": "`'  RoHiT  '` ko clean karke `'rohit'` print karo.",
+          "mode": "js",
+          "starterCode": "const raw = '  RoHiT  ';\n",
+          "expectedOutput": "rohit",
+          "hint": "`raw.trim().toLowerCase()`",
+          "solutionCode": "const raw = '  RoHiT  ';\nconsole.log(raw.trim().toLowerCase());",
+          "points": 10
+        },
+        {
+          "id": "m06-l2-ex2",
+          "title": "Last 4 Digits",
+          "difficulty": "Beginner",
+          "prompt": "`'9876543210'` ke last 4 digits print karo:\n`3210`",
+          "mode": "js",
+          "starterCode": "const phone = '9876543210';\n",
+          "expectedOutput": "3210",
+          "hint": "`phone.slice(-4)`",
+          "solutionCode": "const phone = '9876543210';\nconsole.log(phone.slice(-4));",
+          "points": 10
+        }
+      ],
+      "miniChallenge": {
+        "title": "CSV Tag Counter",
+        "description": "`'js,dom,async,fetch'` split karke total tags count print karo.",
+        "requirements": [
+          "Print `Count: 4`"
+        ],
+        "mode": "js",
+        "starterCode": "const csv = 'js,dom,async,fetch';\n",
+        "expectedOutput": "Count: 4",
+        "solutionCode": "const csv = 'js,dom,async,fetch';\nconsole.log('Count:', csv.split(',').length);"
+      },
       "quizzes": [
-        { "id": "m06-l2-q1", "question": "Negative index kaunsa method support karta hai?", "options": ["substring()", "slice()", "charAt()", "indexOf()"], "correctIndex": 1, "explanation": "`slice(-4)` last 4 characters deta hai." },
-        { "id": "m06-l2-q2", "question": "`'  hi  '.trim()` kya return karta hai?", "options": ["'  hi  '", "'hi'", "'hi  '", "''"], "correctIndex": 1, "explanation": "Start aur end spaces dono hat jaati hain." },
-        { "id": "m06-l2-q3", "question": "`'a,b,c'.split(',')` kya return karta hai?", "options": ["String", "Array ['a','b','c']", "Object", "Number"], "correctIndex": 1, "explanation": "`split()` separator ke basis par Array banata hai." }
+        {
+          "id": "m06-l2-q1",
+          "question": "Negative index kaunsa method support karta hai?",
+          "options": [
+            "substring()",
+            "slice()",
+            "charAt()",
+            "indexOf()"
+          ],
+          "correctIndex": 1,
+          "explanation": "`slice(-4)` last 4 characters deta hai."
+        },
+        {
+          "id": "m06-l2-q2",
+          "question": "`'  hi  '.trim()` kya return karta hai?",
+          "options": [
+            "'  hi  '",
+            "'hi'",
+            "'hi  '",
+            "''"
+          ],
+          "correctIndex": 1,
+          "explanation": "Start aur end spaces dono hat jaati hain."
+        },
+        {
+          "id": "m06-l2-q3",
+          "question": "`'a,b,c'.split(',')` kya return karta hai?",
+          "options": [
+            "String",
+            "Array ['a','b','c']",
+            "Object",
+            "Number"
+          ],
+          "correctIndex": 1,
+          "explanation": "`split()` separator ke basis par Array banata hai."
+        }
       ]
     },
     {
@@ -115,7 +285,9 @@
       "difficulty": "Beginner",
       "runtimeBadge": "ECMAScript",
       "executionMode": "js",
-      "prerequisites": ["Essential String Methods"],
+      "prerequisites": [
+        "Essential String Methods"
+      ],
       "whatIsIt": "JavaScript IEEE-754 **64-bit floating-point** numbers use karta hai. Isliye `0.1 + 0.2 === 0.30000000000000004` hota hai! Money display ke liye **`Intl.NumberFormat`** aur rounding ke liye **`Math`** use karte hain.",
       "whyWeNeedIt": "E-commerce checkout mein `Rs.199.9999999997` dikhana unprofessional hai — `Math.round` / integer paise / `Intl.NumberFormat` exact financial output deta hai.",
       "realWorldUse": "INR formatting (`₹1,25,000.00`), random OTP/game number (`Math.floor(Math.random() * 20) + 1`).",
@@ -138,20 +310,104 @@
         "code": "const item1Paise = 10; // Rs. 0.10\nconst item2Paise = 20; // Rs. 0.20\nconst totalPaise = item1Paise + item2Paise;\nconsole.log('Exact Rs:', (totalPaise / 100).toFixed(2));",
         "expectedOutput": "Exact Rs: 0.30"
       },
-      "stepByStepExecution": ["`10 + 20 = 30` exact integer.", "`30 / 100` formatted with `.toFixed(2)` → `'0.30'`."],
-      "expectedOutput": "Exact Rs: 0.30",
-      "commonMistakes": [{ "title": "`.toFixed(2)` ko Number samajhna", "explanation": "`toFixed()` hamesha **String** return karta hai (`'10.00' + 5 === '10.005'`)!", "wrongCode": "const total = (10).toFixed(2) + 5; // '10.005'!", "fixedCode": "const total = Number((10).toFixed(2)) + 5; // 15" }],
-      "bestPractices": ["Display ke liye `Intl.NumberFormat` use karo.", "Financial calculations integers (paise/cents) mein rakho."],
-      "interviewQuestions": [{ "question": "`0.1 + 0.2 === 0.3` false kyun hota hai?", "answer": "IEEE-754 binary floating-point representation mein `0.1` aur `0.2` exact represent nahi ho sakte.", "difficulty": "Intermediate" }],
-      "exercises": [
-        { "id": "m06-l3-ex1", "title": "Round Up Delivery Charge", "difficulty": "Beginner", "prompt": "`Math.ceil(4.2)` print karo:\n`5`", "mode": "js", "starterCode": "const val = 4.2;\n", "expectedOutput": "5", "hint": "`Math.ceil(val)`", "solutionCode": "const val = 4.2;\nconsole.log(Math.ceil(val));", "points": 10 },
-        { "id": "m06-l3-ex2", "title": "Convert toFixed Back to Number", "difficulty": "Beginner", "prompt": "`typeof (10.5).toFixed(2)` print karo:\n`string`", "mode": "js", "starterCode": "// Print typeof\n", "expectedOutput": "string", "hint": "`console.log(typeof (10.5).toFixed(2));`", "solutionCode": "console.log(typeof (10.5).toFixed(2));", "points": 10 }
+      "stepByStepExecution": [
+        "`10 + 20 = 30` exact integer.",
+        "`30 / 100` formatted with `.toFixed(2)` → `'0.30'`."
       ],
-      "miniChallenge": { "title": "Format Indian Lakh", "description": "`new Intl.NumberFormat('en-IN').format(250000)` print karo.", "requirements": ["Print `2,50,000`"], "mode": "js", "starterCode": "const salary = 250000;\n", "expectedOutput": "2,50,000", "solutionCode": "const salary = 250000;\nconsole.log(new Intl.NumberFormat('en-IN').format(salary));" },
+      "expectedOutput": "Exact Rs: 0.30",
+      "commonMistakes": [
+        {
+          "title": "`.toFixed(2)` ko Number samajhna",
+          "explanation": "`toFixed()` hamesha **String** return karta hai (`'10.00' + 5 === '10.005'`)!",
+          "wrongCode": "const total = (10).toFixed(2) + 5; // '10.005'!",
+          "fixedCode": "const total = Number((10).toFixed(2)) + 5; // 15"
+        }
+      ],
+      "bestPractices": [
+        "Display ke liye `Intl.NumberFormat` use karo.",
+        "Financial calculations integers (paise/cents) mein rakho."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "`0.1 + 0.2 === 0.3` false kyun hota hai?",
+          "answer": "IEEE-754 binary floating-point representation mein `0.1` aur `0.2` exact represent nahi ho sakte.",
+          "difficulty": "Intermediate"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m06-l3-ex1",
+          "title": "Round Up Delivery Charge",
+          "difficulty": "Beginner",
+          "prompt": "`Math.ceil(4.2)` print karo:\n`5`",
+          "mode": "js",
+          "starterCode": "const val = 4.2;\n",
+          "expectedOutput": "5",
+          "hint": "`Math.ceil(val)`",
+          "solutionCode": "const val = 4.2;\nconsole.log(Math.ceil(val));",
+          "points": 10
+        },
+        {
+          "id": "m06-l3-ex2",
+          "title": "Convert toFixed Back to Number",
+          "difficulty": "Beginner",
+          "prompt": "`typeof (10.5).toFixed(2)` print karo:\n`string`",
+          "mode": "js",
+          "starterCode": "// Print typeof\n",
+          "expectedOutput": "string",
+          "hint": "`console.log(typeof (10.5).toFixed(2));`",
+          "solutionCode": "console.log(typeof (10.5).toFixed(2));",
+          "points": 10
+        }
+      ],
+      "miniChallenge": {
+        "title": "Format Indian Lakh",
+        "description": "`new Intl.NumberFormat('en-IN').format(250000)` print karo.",
+        "requirements": [
+          "Print `2,50,000`"
+        ],
+        "mode": "js",
+        "starterCode": "const salary = 250000;\n",
+        "expectedOutput": "2,50,000",
+        "solutionCode": "const salary = 250000;\nconsole.log(new Intl.NumberFormat('en-IN').format(salary));"
+      },
       "quizzes": [
-        { "id": "m06-l3-q1", "question": "`(5.678).toFixed(2)` kis type ki value return karta hai?", "options": ["number", "string", "boolean", "object"], "correctIndex": 1, "explanation": "`toFixed()` hamesha String return karta hai." },
-        { "id": "m06-l3-q2", "question": "`Math.floor(4.9)` kya deta hai?", "options": ["5", "4", "4.9", "4.5"], "correctIndex": 1, "explanation": "`Math.floor()` neeche round karta hai → `4`." },
-        { "id": "m06-l3-q3", "question": "Indian comma format (`1,25,000`) ke liye built-in API?", "options": ["Math.format", "Intl.NumberFormat('en-IN')", "Number.india", "Array.comma"], "correctIndex": 1, "explanation": "`Intl.NumberFormat('en-IN')` natively Indian grouping karta hai." }
+        {
+          "id": "m06-l3-q1",
+          "question": "`(5.678).toFixed(2)` kis type ki value return karta hai?",
+          "options": [
+            "number",
+            "string",
+            "boolean",
+            "object"
+          ],
+          "correctIndex": 1,
+          "explanation": "`toFixed()` hamesha String return karta hai."
+        },
+        {
+          "id": "m06-l3-q2",
+          "question": "`Math.floor(4.9)` kya deta hai?",
+          "options": [
+            "5",
+            "4",
+            "4.9",
+            "4.5"
+          ],
+          "correctIndex": 1,
+          "explanation": "`Math.floor()` neeche round karta hai → `4`."
+        },
+        {
+          "id": "m06-l3-q3",
+          "question": "Indian comma format (`1,25,000`) ke liye built-in API?",
+          "options": [
+            "Math.format",
+            "Intl.NumberFormat('en-IN')",
+            "Number.india",
+            "Array.comma"
+          ],
+          "correctIndex": 1,
+          "explanation": "`Intl.NumberFormat('en-IN')` natively Indian grouping karta hai."
+        }
       ]
     },
     {
@@ -165,7 +421,9 @@
       "difficulty": "Beginner",
       "runtimeBadge": "ECMAScript",
       "executionMode": "js",
-      "prerequisites": ["Numbers & Math"],
+      "prerequisites": [
+        "Numbers & Math"
+      ],
       "whatIsIt": "`new Date()` milliseconds since **1 Jan 1970 (Unix Epoch)** store karta hai. Note: **`getMonth()` 0-indexed hota hai (`0 = Jan`, `11 = Dec`)!**",
       "whyWeNeedIt": "Subscription expiry, booking nights count, age calculation, aur leave duration har app mein chahiye.",
       "realWorldUse": "Hotel check-in/check-out night calculator: `(end - start) / (1000 * 60 * 60 * 24)`.",
@@ -188,20 +446,308 @@
         "code": "const today = new Date('2025-05-01');\nconst expiry = new Date('2025-05-08');\nconst left = Math.round((expiry - today) / 86400000);\nconsole.log(`Plan expires in ${left} days.`);",
         "expectedOutput": "Plan expires in 7 days."
       },
-      "stepByStepExecution": ["`expiry - today` returns milliseconds gap.", "Divide by `86400000` (`1000*60*60*24`) → `7` days."],
-      "expectedOutput": "Plan expires in 7 days.",
-      "commonMistakes": [{ "title": "`getMonth()` ko 1–12 samajhna", "explanation": "`new Date('2025-01-15').getMonth()` **`0`** return karta hai, `1` nahi!", "wrongCode": "const month = date.getMonth(); // 0 for Jan!", "fixedCode": "const month = date.getMonth() + 1; // 1 for Jan" }],
-      "bestPractices": ["Formatting ke liye `Intl.DateTimeFormat` prefer karo.", "ISO format `'YYYY-MM-DD'` consistent parsing deta hai."],
-      "interviewQuestions": [{ "question": "`new Date('2025-12-25').getMonth()` kya return karta hai?", "answer": "`11` (kyunki months `0–11` indexed hote hain).", "difficulty": "Beginner" }],
-      "exercises": [
-        { "id": "m06-l4-ex1", "title": "Fix Month Display", "difficulty": "Beginner", "prompt": "`new Date('2025-01-10')` ka human month number `1` print karo.", "mode": "js", "starterCode": "const d = new Date('2025-01-10');\nconsole.log(d.getMonth());\n", "expectedOutput": "1", "hint": "`d.getMonth() + 1`", "solutionCode": "const d = new Date('2025-01-10');\nconsole.log(d.getMonth() + 1);", "points": 10 },
-        { "id": "m06-l4-ex2", "title": "Compute Booking Nights", "difficulty": "Beginner", "prompt": "`2025-06-10` se `2025-06-14` tak kitni nights hui? Print `Nights: 4`.", "mode": "js", "starterCode": "const inDate = new Date('2025-06-10');\nconst outDate = new Date('2025-06-14');\n", "expectedOutput": "Nights: 4", "hint": "`(outDate - inDate) / 86400000`", "solutionCode": "const inDate = new Date('2025-06-10');\nconst outDate = new Date('2025-06-14');\nconsole.log('Nights:', (outDate - inDate) / 86400000);", "points": 10 }
+      "stepByStepExecution": [
+        "`expiry - today` returns milliseconds gap.",
+        "Divide by `86400000` (`1000*60*60*24`) → `7` days."
       ],
-      "miniChallenge": { "title": "Days Left Calculator", "description": "Calculate days between `2025-01-01` and `2025-01-31`.", "requirements": ["Print `Gap: 30`"], "mode": "js", "starterCode": "const a = new Date('2025-01-01');\nconst b = new Date('2025-01-31');\n", "expectedOutput": "Gap: 30", "solutionCode": "const a = new Date('2025-01-01');\nconst b = new Date('2025-01-31');\nconsole.log('Gap:', (b - a) / 86400000);" },
+      "expectedOutput": "Plan expires in 7 days.",
+      "commonMistakes": [
+        {
+          "title": "`getMonth()` ko 1–12 samajhna",
+          "explanation": "`new Date('2025-01-15').getMonth()` **`0`** return karta hai, `1` nahi!",
+          "wrongCode": "const month = date.getMonth(); // 0 for Jan!",
+          "fixedCode": "const month = date.getMonth() + 1; // 1 for Jan"
+        }
+      ],
+      "bestPractices": [
+        "Formatting ke liye `Intl.DateTimeFormat` prefer karo.",
+        "ISO format `'YYYY-MM-DD'` consistent parsing deta hai."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "`new Date('2025-12-25').getMonth()` kya return karta hai?",
+          "answer": "`11` (kyunki months `0–11` indexed hote hain).",
+          "difficulty": "Beginner"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m06-l4-ex1",
+          "title": "Fix Month Display",
+          "difficulty": "Beginner",
+          "prompt": "`new Date('2025-01-10')` ka human month number `1` print karo.",
+          "mode": "js",
+          "starterCode": "const d = new Date('2025-01-10');\nconsole.log(d.getMonth());\n",
+          "expectedOutput": "1",
+          "hint": "`d.getMonth() + 1`",
+          "solutionCode": "const d = new Date('2025-01-10');\nconsole.log(d.getMonth() + 1);",
+          "points": 10
+        },
+        {
+          "id": "m06-l4-ex2",
+          "title": "Compute Booking Nights",
+          "difficulty": "Beginner",
+          "prompt": "`2025-06-10` se `2025-06-14` tak kitni nights hui? Print `Nights: 4`.",
+          "mode": "js",
+          "starterCode": "const inDate = new Date('2025-06-10');\nconst outDate = new Date('2025-06-14');\n",
+          "expectedOutput": "Nights: 4",
+          "hint": "`(outDate - inDate) / 86400000`",
+          "solutionCode": "const inDate = new Date('2025-06-10');\nconst outDate = new Date('2025-06-14');\nconsole.log('Nights:', (outDate - inDate) / 86400000);",
+          "points": 10
+        }
+      ],
+      "miniChallenge": {
+        "title": "Days Left Calculator",
+        "description": "Calculate days between `2025-01-01` and `2025-01-31`.",
+        "requirements": [
+          "Print `Gap: 30`"
+        ],
+        "mode": "js",
+        "starterCode": "const a = new Date('2025-01-01');\nconst b = new Date('2025-01-31');\n",
+        "expectedOutput": "Gap: 30",
+        "solutionCode": "const a = new Date('2025-01-01');\nconst b = new Date('2025-01-31');\nconsole.log('Gap:', (b - a) / 86400000);"
+      },
       "quizzes": [
-        { "id": "m06-l4-q1", "question": "January ke liye `getMonth()` kya return karta hai?", "options": ["1", "0", "12", "'Jan'"], "correctIndex": 1, "explanation": "JS months 0 se start hote hain." },
-        { "id": "m06-l4-q2", "question": "1 din mein kitne milliseconds hote hain?", "options": ["3600000", "86400000", "60000", "100000"], "correctIndex": 1, "explanation": "1000 × 60 × 60 × 24 = 86,400,000 ms." },
-        { "id": "m06-l4-q3", "question": "Unix Epoch date kaunsi hai?", "options": ["1 Jan 2000", "1 Jan 1970", "1 Jan 1980", "1 Jan 1900"], "correctIndex": 1, "explanation": "JS timestamps 1 Jan 1970 UTC se count hote hain." }
+        {
+          "id": "m06-l4-q1",
+          "question": "January ke liye `getMonth()` kya return karta hai?",
+          "options": [
+            "1",
+            "0",
+            "12",
+            "'Jan'"
+          ],
+          "correctIndex": 1,
+          "explanation": "JS months 0 se start hote hain."
+        },
+        {
+          "id": "m06-l4-q2",
+          "question": "1 din mein kitne milliseconds hote hain?",
+          "options": [
+            "3600000",
+            "86400000",
+            "60000",
+            "100000"
+          ],
+          "correctIndex": 1,
+          "explanation": "1000 × 60 × 60 × 24 = 86,400,000 ms."
+        },
+        {
+          "id": "m06-l4-q3",
+          "question": "Unix Epoch date kaunsi hai?",
+          "options": [
+            "1 Jan 2000",
+            "1 Jan 1970",
+            "1 Jan 1980",
+            "1 Jan 1900"
+          ],
+          "correctIndex": 1,
+          "explanation": "JS timestamps 1 Jan 1970 UTC se count hote hain."
+        }
+      ]
+    },
+    {
+      "slug": "complete-string-methods-toolkit",
+      "moduleCode": "M06",
+      "moduleTitle": "Strings, Numbers & Date/Time",
+      "orderIndex": 5,
+      "title": "Complete String Methods Toolkit (includes, startsWith, padStart, at)",
+      "summary": "Roz ke projects mein use hone wale search, prefix/suffix, padding, indexing aur repeat methods ek hi jagah!",
+      "durationMinutes": 12,
+      "difficulty": "Beginner",
+      "runtimeBadge": "ECMAScript",
+      "executionMode": "js",
+      "prerequisites": [
+        "Essential String Methods (M06)"
+      ],
+      "whatIsIt": "Strings immutable hain, isliye ye built-in methods **nayi string / boolean / index** return karte hain:\n- `includes(sub, pos)` — substring present hai ya nahi (`true`/`false`)\n- `startsWith()` / `endsWith()` — prefix / file extension check\n- `indexOf()` / `lastIndexOf()` — pehla / aakhiri index (`-1` if missing)\n- `padStart()` / `padEnd()` — invoice ID (`0042`), card masking (`****1234`), clock (`09:05`)\n- `repeat(n)` — divider line ya star rating\n- `charAt(i)` & modern `at(-1)` — negative index se last character!",
+      "whyWeNeedIt": "Manual `for` loops likhne se clean, bug-free, readable code milta hai — forms, OTP masking, search filters aur timestamps sab mein kaam aata hai.",
+      "realWorldUse": "Card/phone masking (`padStart`), image upload extension check (`endsWith`), URL validation (`startsWith(\"https://\")`), invoice numbers (`INV-0007`), star ratings (`\"*\".repeat(4)`).",
+      "dailyLifeAnalogy": "Jaise smartphone search bar — number `\"+91\"` se shuru hota hai (`startsWith`), file `\".pdf\"` par khatam hoti hai (`endsWith`), aur text mein word hai ya nahi (`includes`).",
+      "howItWorksInternally": "Ye saare methods **case-sensitive** aur **O(n)** linear scan karte hain (original string kabhi mutate nahi hoti). `at(-1)` internally `str.length - 1` resolve karta hai, jabki `str[-1]` hamesha `undefined` deta hai!",
+      "syntax": "str.includes(sub, fromIndex);     // boolean\nstr.startsWith(prefix);           // boolean\nstr.endsWith(suffix);             // boolean\nstr.indexOf(sub) / str.lastIndexOf(sub);\nstr.padStart(len, fill) / str.padEnd(len, fill);\nstr.repeat(count);\nstr.charAt(0) / str.at(-1);",
+      "basicExample": {
+        "title": "All Essential String Helpers Together",
+        "description": "Search, prefix/suffix, padding, negative index aur repeat ek runnable demo mein!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "const file = 'report-2026.pdf';\n\n// includes(): checks whether the substring exists (returns boolean)\nconsole.log('includes 2026:', file.includes('2026'));\n\n// startsWith(): checks if the string begins with the given prefix\nconsole.log('startsWith report:', file.startsWith('report'));\n\n// endsWith(): checks file extension or trailing suffix\nconsole.log('endsWith .pdf:', file.endsWith('.pdf'));\n\n// indexOf() / lastIndexOf(): finds first and last index (-1 if missing)\nconsole.log('indexOf -:', file.indexOf('-'), '| lastIndexOf .:', file.lastIndexOf('.'));\n\n// at(-1): reads last character cleanly (unlike [-1] which is undefined)\nconsole.log('at(-1):', file.at(-1), '| charAt(0):', file.charAt(0));\n\n// padStart(4, '0'): pads leading zeros to reach 4 characters\nconsole.log('invoice:', '7'.padStart(4, '0'));\n\n// repeat(5): repeats the string 5 times\nconsole.log('divider:', '-'.repeat(5));",
+        "expectedOutput": "includes 2026: true\nstartsWith report: true\nendsWith .pdf: true\nindexOf -: 6 | lastIndexOf .: 11\nat(-1): f | charAt(0): r\ninvoice: 0007\ndivider: -----"
+      },
+      "realWorldExample": {
+        "title": "Card Number Masking + HTTPS & Extension Check",
+        "description": "Last 4 digits dikhakar baaki `*` se mask karo using `slice(-4).padStart(...)`!",
+        "mode": "js",
+        "runtimeBadge": "ECMAScript",
+        "code": "function maskCard(num) {\n  // replace(/\\s+/g, ''): strips all spaces before masking\n  const digits = String(num).replace(/\\s+/g, '');\n\n  // slice(-4).padStart(): keeps last 4 digits and masks the rest with '*'\n  return digits.slice(-4).padStart(digits.length, '*');\n}\nconsole.log(maskCard('4111 1111 1111 4242'));\nconst url = 'https://academy.dev/logo.png';\n\n// startsWith() / endsWith(): validates protocol and file type\nconsole.log('HTTPS:', url.startsWith('https://'), '| PNG:', url.endsWith('.png'));",
+        "expectedOutput": "************4242\nHTTPS: true | PNG: true"
+      },
+      "stepByStepExecution": [
+        "`file.includes(\"2026\")` returns `true` (case-sensitive check).",
+        "`slice(-4).padStart(16, \"*\")` safely masks every leading digit.",
+        "`at(-1)` cleanly returns the last character without `str[str.length - 1]` boilerplate."
+      ],
+      "expectedOutput": "includes 2026: true\nstartsWith report: true\nendsWith .pdf: true\nindexOf -: 6 | lastIndexOf .: 11\nat(-1): f | charAt(0): r\ninvoice: 0007\ndivider: -----",
+      "commonMistakes": [
+        {
+          "title": "`str.includes()` ko case-insensitive samajhna",
+          "explanation": "`\"Hello\".includes(\"hello\")` **`false`** return karta hai! Pehle `.toLowerCase()` normalize karo.",
+          "wrongCode": "'Hello'.includes('hello'); // false",
+          "fixedCode": "'Hello'.toLowerCase().includes('hello'); // true"
+        },
+        {
+          "title": "`str[-1]` se last char lena",
+          "explanation": "JS mein `str[-1]` `undefined` deta hai! Modern `str.at(-1)` use karo.",
+          "wrongCode": "'abc'[-1]; // undefined",
+          "fixedCode": "'abc'.at(-1); // 'c'"
+        }
+      ],
+      "bestPractices": [
+        "Use `includes()` when you only need a boolean; use `indexOf()` when you need the exact position.",
+        "Normalize user search input with `.trim().toLowerCase()` before `includes()` / `startsWith()`."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "`str.charAt(-1)` aur `str.at(-1)` mein kya difference hai?",
+          "answer": "`charAt(-1)` empty string `\"\"` return karta hai (negative index support nahi), jabki `at(-1)` string ka **last character** return karta hai.",
+          "difficulty": "Beginner"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m06-stk-ex1",
+          "title": "Case-Insensitive Keyword Check",
+          "difficulty": "Beginner",
+          "prompt": "`hasWord(text, word)` banao jo case-insensitive check kare ki `word` `text` ke andar hai ya nahi.",
+          "mode": "js",
+          "starterCode": "function hasWord(text, word) {\n  // case-insensitive includes\n  return false;\n}\n",
+          "expectedOutput": "true",
+          "functionName": "hasWord",
+          "testCases": [
+            {
+              "name": "Exact match",
+              "input": [
+                "Hello World",
+                "World"
+              ],
+              "expected": true
+            },
+            {
+              "name": "Different case",
+              "input": [
+                "JavaScript Academy",
+                "javascript"
+              ],
+              "expected": true
+            },
+            {
+              "name": "Missing word",
+              "input": [
+                "Hello World",
+                "Python"
+              ],
+              "expected": false
+            },
+            {
+              "name": "Empty query",
+              "input": [
+                "abc",
+                ""
+              ],
+              "expected": true
+            }
+          ],
+          "hint": "`text.toLowerCase().includes(word.toLowerCase())`",
+          "solutionCode": "function hasWord(text, word) {\n  return text.toLowerCase().includes(word.toLowerCase());\n}",
+          "solutionExplanation": "Dono strings ko lowercase karke `includes()` reliable boolean result deta hai.",
+          "points": 10
+        },
+        {
+          "id": "m06-stk-ex2",
+          "title": "Format Invoice Number with padStart",
+          "difficulty": "Beginner",
+          "prompt": "`formatInvoice(7)` → `\"INV-0007\"` aur `formatInvoice(123)` → `\"INV-0123\"`.",
+          "mode": "js",
+          "starterCode": "function formatInvoice(num) {\n  // padStart to 4 digits\n  return \"\";\n}\n",
+          "expectedOutput": "INV-0007",
+          "functionName": "formatInvoice",
+          "testCases": [
+            {
+              "name": "Single digit",
+              "input": [
+                7
+              ],
+              "expected": "INV-0007"
+            },
+            {
+              "name": "Three digits",
+              "input": [
+                123
+              ],
+              "expected": "INV-0123"
+            },
+            {
+              "name": "Four digits",
+              "input": [
+                2026
+              ],
+              "expected": "INV-2026"
+            }
+          ],
+          "hint": "`\"INV-\" + String(num).padStart(4, \"0\")`",
+          "solutionCode": "function formatInvoice(num) {\n  return \"INV-\" + String(num).padStart(4, \"0\");\n}",
+          "solutionExplanation": "`padStart(4, \"0\")` leading zeros add karta hai jab length 4 se kam ho.",
+          "points": 10
+        }
+      ],
+      "miniChallenge": {
+        "title": "Check Image Extension",
+        "description": "`\"photo.PNG\"` lowercase karke check karo ki `\".png\"` ya `\".jpg\"` se end hota hai (`true`).",
+        "requirements": [
+          "Use `endsWith()` after `toLowerCase()`"
+        ],
+        "mode": "js",
+        "starterCode": "const file = 'photo.PNG';\n// print true if .png or .jpg\n",
+        "expectedOutput": "true",
+        "solutionCode": "const file = 'photo.PNG'.toLowerCase();\nconsole.log(file.endsWith('.png') || file.endsWith('.jpg'));"
+      },
+      "quizzes": [
+        {
+          "id": "m06-stk-q1",
+          "question": "`\"JavaScript\".at(-1)` kya return karega?",
+          "options": [
+            "\"J\"",
+            "\"\"",
+            "\"t\"",
+            "undefined"
+          ],
+          "correctIndex": 2,
+          "explanation": "`at(-1)` string ke end se first character (`\"t\"`) deta hai."
+        },
+        {
+          "id": "m06-stk-q2",
+          "question": "`\"5\".padStart(3, \"0\")` ka output kya hai?",
+          "options": [
+            "\"500\"",
+            "\"005\"",
+            "\"0005\"",
+            "\"5\""
+          ],
+          "correctIndex": 1,
+          "explanation": "`padStart` start mein `\"0\"` tab tak lagata hai jab tak total length 3 na ho jaye."
+        },
+        {
+          "id": "m06-stk-q3",
+          "question": "`\"Hello\".includes(\"hello\")` kya return karta hai?",
+          "options": [
+            "true",
+            "false",
+            "0",
+            "-1"
+          ],
+          "correctIndex": 1,
+          "explanation": "`includes()` case-sensitive hota hai — `\"H\" !== \"h\"`."
+        }
       ]
     }
   ]

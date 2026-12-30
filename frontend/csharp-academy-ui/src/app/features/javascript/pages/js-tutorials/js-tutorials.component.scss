@@ -11,6 +11,7 @@
   }
   .tut-grid.sidebar-collapsed {
     grid-template-columns: minmax(0, 1fr);
+    padding-left: 52px !important;
   }
 }
 
@@ -137,7 +138,8 @@
 }
 
 .lead-summary {
-  font-size: 1rem;
+  font-size: calc(1.02rem * var(--jsa-read-scale, 1));
+  line-height: 1.65;
   max-width: 72ch;
 }
 
@@ -146,10 +148,48 @@
 }
 
 .prose-body {
-  font-size: 0.96rem;
-  line-height: 1.72;
-  max-width: 72ch;
+  font-size: calc(1.01rem * var(--jsa-read-scale, 1));
+  line-height: 1.78;
+  letter-spacing: 0.005em;
   color: var(--jsa-text-secondary);
+}
+
+.prose-body :is(p, ul, ol) {
+  max-width: 72ch;
+}
+
+.prose-body ::ng-deep code:not(pre code) {
+  font-size: 0.88em;
+  padding: 0.12rem 0.38rem;
+  border-radius: 5px;
+  background: var(--jsa-surface-subtle);
+  border: 1px solid var(--jsa-border);
+  color: var(--jsa-primary);
+}
+
+.font-scale-group {
+  border: 1px solid var(--jsa-border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.font-scale-btn {
+  padding: 0.22rem 0.5rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+  background: var(--jsa-surface-subtle);
+  color: var(--jsa-text-muted);
+  border: none;
+  border-right: 1px solid var(--jsa-border);
+}
+
+.font-scale-btn:last-child {
+  border-right: none;
+}
+
+.font-scale-btn.active {
+  background: var(--jsa-primary-soft);
+  color: var(--jsa-primary);
 }
 
 .callout-box {
@@ -449,7 +489,7 @@
   flex-direction: column;
 }
 
-.tiny { font-size: 0.72rem; }
+.tiny { font-size: 0.77rem; }
 .min-w-0 { min-width: 0; }
 
 /* Wave 1: Reading Progress Bar & Sidebar Filter */
@@ -615,12 +655,12 @@
   align-items: center;
   gap: 0.35rem;
   margin-top: 0.14rem;
-  font-size: 0.64rem;
+  font-size: 0.7rem;
   color: var(--jsa-text-muted);
 }
 
 .meta-mode-pill {
-  font-size: 0.58rem;
+  font-size: 0.66rem;
   font-weight: 800;
   padding: 0.03rem 0.3rem;
   border-radius: 4px;
@@ -632,4 +672,28 @@
 .meta-mode-pill.dom {
   background: var(--jsa-teal-soft);
   color: var(--jsa-teal);
+}
+
+.sidebar-reopen-fab {
+  position: fixed;
+  top: calc(var(--jsa-nav-h) + 12px);
+  left: 8px;
+  z-index: 1030;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  font-size: 0.9rem;
+  border-radius: 8px;
+  border: 1px solid var(--jsa-border);
+  background: var(--jsa-surface);
+  color: var(--jsa-text);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.sidebar-reopen-fab:hover {
+  border-color: var(--jsa-primary);
+  color: var(--jsa-primary);
+  transform: translateX(2px);
 }

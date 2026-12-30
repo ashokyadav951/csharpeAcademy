@@ -12,7 +12,12 @@
       "Modern Prototype Chain creation via `Object.create()` instead of deprecated `__proto__`"
     ],
     "canBuild": "Reusable object methods, safe event callback bindings, and prototype-backed domain models.",
-    "reusedConcepts": ["Objects", "Functions", "Closures", "Arrow Functions"],
+    "reusedConcepts": [
+      "Objects",
+      "Functions",
+      "Closures",
+      "Arrow Functions"
+    ],
     "nextChallenge": "Complete DOM Manipulation, Forms & Reflow Optimization in M10!"
   },
   "lessons": [
@@ -27,8 +32,13 @@
       "difficulty": "Intermediate",
       "runtimeBadge": "ECMAScript",
       "executionMode": "js",
-      "prerequisites": ["M08: Closures & HOF"],
-      "learningObjectives": ["Predict `this` inside regular vs arrow functions.", "Fix lost `this` inside nested callbacks."],
+      "prerequisites": [
+        "M08: Closures & HOF"
+      ],
+      "learningObjectives": [
+        "Predict `this` inside regular vs arrow functions.",
+        "Fix lost `this` inside nested callbacks."
+      ],
       "realWorldProblem": "Button click handler ya timer callback ke andar `this.name` achanak `undefined` kyun ho jata hai?",
       "whatIsIt": "`this` runtime par us **object** ko point karta hai jisne current function ko **call** kiya! **Arrow functions** apna `this` nahi banate — bahar wale lexical scope se inherit karte hain.",
       "whyWeNeedIt": "Reusable methods aur classes ek hi logic ko multiple objects (`user1.greet()`, `user2.greet()`) par run karne ke liye `this` use karte hain.",
@@ -52,22 +62,107 @@
         "code": "const good = { name: 'Riya', say() { return 'Hi ' + this.name; } };\nconst bad = { name: 'Riya', say: () => 'Hi ' + this?.name };\nconsole.log('Good:', good.say());\nconsole.log('Bad:', bad.say());",
         "expectedOutput": "Good: Hi Riya\nBad: Hi undefined"
       },
-      "stepByStepExecution": ["`good.say()` binds `this = good` → `'Hi Riya'`.", "`bad.say()` inherits outer scope `this` (not `bad`!) → `'Hi undefined'`."],
-      "expectedOutput": "Good: Hi Riya\nBad: Hi undefined",
-      "commonMistakes": [{ "title": "Object literal method ko arrow function banana", "explanation": "Object literal `{}` new `this` scope nahi banata!", "wrongCode": "const obj = { n: 1, get: () => this.n };", "fixedCode": "const obj = { n: 1, get() { return this.n; } };" }],
-      "bestPractices": ["Object/class methods regular shorthand `greet() {}` likho; unke **andar** callbacks arrow functions rakho."],
-      "interviewQuestions": [{ "question": "Strict mode mein standalone function ke andar `this` kya hota hai?", "answer": "`undefined` (non-strict mode mein global object).", "difficulty": "Intermediate" }],
-      "exercises": [
-        { "id": "m09-l1-ex1", "title": "Fix Arrow Method", "difficulty": "Intermediate", "prompt": "`car.info()` se `'Tata'` print karwao.", "mode": "js", "starterCode": "const car = { brand: 'Tata', info: () => this?.brand };\nconsole.log(car.info());\n", "expectedOutput": "Tata", "hint": "Regular method `info() { return this.brand; }` use karo.", "solutionCode": "const car = { brand: 'Tata', info() { return this.brand; } };\nconsole.log(car.info());", "solutionExplanation": "Regular method call `car.info()` sets `this` to `car`.", "points": 15 },
-        { "id": "m09-l1-ex2", "title": "Nested Arrow Inherits this", "difficulty": "Intermediate", "prompt": "Team leader print karo:\n`Lead: Amit`", "mode": "js", "starterCode": "const team = {\n  lead: 'Amit',\n  show() {\n    const fn = () => 'Lead: ' + this.lead;\n    return fn();\n  }\n};\nconsole.log(team.show());\n", "expectedOutput": "Lead: Amit", "hint": "Arrow already inherits `this` from `show()`!", "solutionCode": "const team = {\n  lead: 'Amit',\n  show() {\n    const fn = () => 'Lead: ' + this.lead;\n    return fn();\n  }\n};\nconsole.log(team.show());", "solutionExplanation": "`fn` inherits lexical `this` from `show()` (`team`).", "points": 10 }
+      "stepByStepExecution": [
+        "`good.say()` binds `this = good` → `'Hi Riya'`.",
+        "`bad.say()` inherits outer scope `this` (not `bad`!) → `'Hi undefined'`."
       ],
-      "miniChallenge": { "title": "Invoice Label Method", "description": "`inv.format()` returns `'#101: Rs.500'` using `this`.", "requirements": ["Print `#101: Rs.500`"], "mode": "js", "starterCode": "const inv = { id: 101, amount: 500 };\n", "expectedOutput": "#101: Rs.500", "solutionCode": "const inv = { id: 101, amount: 500, format() { return `#${this.id}: Rs.${this.amount}`; } };\nconsole.log(inv.format());" },
+      "expectedOutput": "Good: Hi Riya\nBad: Hi undefined",
+      "commonMistakes": [
+        {
+          "title": "Object literal method ko arrow function banana",
+          "explanation": "Object literal `{}` new `this` scope nahi banata!",
+          "wrongCode": "const obj = { n: 1, get: () => this.n };",
+          "fixedCode": "const obj = { n: 1, get() { return this.n; } };"
+        }
+      ],
+      "bestPractices": [
+        "Object/class methods regular shorthand `greet() {}` likho; unke **andar** callbacks arrow functions rakho."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "Strict mode mein standalone function ke andar `this` kya hota hai?",
+          "answer": "`undefined` (non-strict mode mein global object).",
+          "difficulty": "Intermediate"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m09-l1-ex1",
+          "title": "Fix Arrow Method",
+          "difficulty": "Intermediate",
+          "prompt": "`car.info()` se `'Tata'` print karwao.",
+          "mode": "js",
+          "starterCode": "const car = { brand: 'Tata', info: () => this?.brand };\nconsole.log(car.info());\n",
+          "expectedOutput": "Tata",
+          "hint": "Regular method `info() { return this.brand; }` use karo.",
+          "solutionCode": "const car = { brand: 'Tata', info() { return this.brand; } };\nconsole.log(car.info());",
+          "solutionExplanation": "Regular method call `car.info()` sets `this` to `car`.",
+          "points": 15
+        },
+        {
+          "id": "m09-l1-ex2",
+          "title": "Nested Arrow Inherits this",
+          "difficulty": "Intermediate",
+          "prompt": "Team leader print karo:\n`Lead: Amit`",
+          "mode": "js",
+          "starterCode": "const team = {\n  lead: 'Amit',\n  show() {\n    const fn = () => 'Lead: ' + this.lead;\n    return fn();\n  }\n};\nconsole.log(team.show());\n",
+          "expectedOutput": "Lead: Amit",
+          "hint": "Arrow already inherits `this` from `show()`!",
+          "solutionCode": "const team = {\n  lead: 'Amit',\n  show() {\n    const fn = () => 'Lead: ' + this.lead;\n    return fn();\n  }\n};\nconsole.log(team.show());",
+          "solutionExplanation": "`fn` inherits lexical `this` from `show()` (`team`).",
+          "points": 10
+        }
+      ],
+      "miniChallenge": {
+        "title": "Invoice Label Method",
+        "description": "`inv.format()` returns `'#101: Rs.500'` using `this`.",
+        "requirements": [
+          "Print `#101: Rs.500`"
+        ],
+        "mode": "js",
+        "starterCode": "const inv = { id: 101, amount: 500 };\n",
+        "expectedOutput": "#101: Rs.500",
+        "solutionCode": "const inv = { id: 101, amount: 500, format() { return `#${this.id}: Rs.${this.amount}`; } };\nconsole.log(inv.format());"
+      },
       "whatCanYouBuildNow": "Context-safe object methods aur callbacks without losing `this`.",
       "nextLessonConnection": "Jab `this` kho jaye ya borrow karna ho tab use karo **`call()`, `apply()`, aur `bind()`**!",
       "quizzes": [
-        { "id": "m09-l1-q1", "question": "Object method ke liye kaunsa function best hai?", "options": ["Arrow function", "Regular shorthand method", "String", "Promise"], "correctIndex": 1, "explanation": "Regular method dynamically caller object ko `this` banata hai." },
-        { "id": "m09-l1-q2", "question": "Arrow function `this` kaise determine karta hai?", "options": ["Call site se", "Outer lexical scope se", "Random", "Always null"], "correctIndex": 1, "explanation": "Arrow functions lexical `this` inherit karte hain." },
-        { "id": "m09-l1-q3", "question": "`'use strict'; function f(){ return this; } f()` kya return karta hai?", "options": ["window", "global", "undefined", "null"], "correctIndex": 2, "explanation": "Strict mode mein unbound `this` `undefined` hota hai." }
+        {
+          "id": "m09-l1-q1",
+          "question": "Object method ke liye kaunsa function best hai?",
+          "options": [
+            "Arrow function",
+            "Regular shorthand method",
+            "String",
+            "Promise"
+          ],
+          "correctIndex": 1,
+          "explanation": "Regular method dynamically caller object ko `this` banata hai."
+        },
+        {
+          "id": "m09-l1-q2",
+          "question": "Arrow function `this` kaise determine karta hai?",
+          "options": [
+            "Call site se",
+            "Outer lexical scope se",
+            "Random",
+            "Always null"
+          ],
+          "correctIndex": 1,
+          "explanation": "Arrow functions lexical `this` inherit karte hain."
+        },
+        {
+          "id": "m09-l1-q3",
+          "question": "`'use strict'; function f(){ return this; } f()` kya return karta hai?",
+          "options": [
+            "window",
+            "global",
+            "undefined",
+            "null"
+          ],
+          "correctIndex": 2,
+          "explanation": "Strict mode mein unbound `this` `undefined` hota hai."
+        }
       ]
     },
     {
@@ -81,8 +176,13 @@
       "difficulty": "Intermediate",
       "runtimeBadge": "ECMAScript",
       "executionMode": "js",
-      "prerequisites": ["this Keyword Rules"],
-      "learningObjectives": ["Distinguish `call`, `apply`, and `bind` cleanly.", "Borrow a method across two objects."],
+      "prerequisites": [
+        "this Keyword Rules"
+      ],
+      "learningObjectives": [
+        "Distinguish `call`, `apply`, and `bind` cleanly.",
+        "Borrow a method across two objects."
+      ],
       "realWorldProblem": "`const fn = user.greet; fn();` karte hi `this` kho jata hai! `bind()` us `this` ko permanently fix kar deta hai.",
       "whatIsIt": "Teeno methods explicitly `this` set karte hain:\n- **`call(obj, a, b)`**: Immediately call, comma args.\n- **`apply(obj, [a, b])`**: Immediately call, **array** args.\n- **`bind(obj, a)`**: Call **nahi** karta — ek **nayi bound function return** karta hai!",
       "whyWeNeedIt": "Method borrowing, callback binding, aur partial application ke liye interview aur real library code mein essential.",
@@ -95,7 +195,7 @@
         "description": "Original ZIP `CallApplyBind.js` mein `console.log(getval())` se trailing `undefined` print ho raha tha — ab clean!",
         "mode": "js",
         "runtimeBadge": "ECMAScript",
-        "code": "function introduce(city, role) {\n  return `${this.name} (${role}) from ${city}`;\n}\nconst p1 = { name: 'Mohit' };\nconst p2 = { name: 'Riya' };\n\nconsole.log('call:', introduce.call(p1, 'Delhi', 'Dev'));\nconsole.log('apply:', introduce.apply(p2, ['Pune', 'Lead']));\nconst bound = introduce.bind(p1, 'Jaipur', 'Mentor');\nconsole.log('bind:', bound());",
+        "code": "function introduce(city, role) {\n  return `${this.name} (${role}) from ${city}`;\n}\nconst p1 = { name: 'Mohit' };\nconst p2 = { name: 'Riya' };\n\n// .call(): invokes the function immediately with an explicit `this` and comma-separated args\nconsole.log('call:', introduce.call(p1, 'Delhi', 'Dev'));\n\n// .apply(): invokes the function immediately with an explicit `this` and an args array\nconsole.log('apply:', introduce.apply(p2, ['Pune', 'Lead']));\n\n// .bind(): returns a new function permanently bound to the given `this` context\nconst bound = introduce.bind(p1, 'Jaipur', 'Mentor');\nconsole.log('bind:', bound());",
         "expectedOutput": "call: Mohit (Dev) from Delhi\napply: Riya (Lead) from Pune\nbind: Mohit (Mentor) from Jaipur"
       },
       "realWorldExample": {
@@ -103,25 +203,110 @@
         "description": "Ek detached method ko `bind()` karke safely pass karo.",
         "mode": "js",
         "runtimeBadge": "ECMAScript",
-        "code": "const user = { name: 'Aman', say() { console.log('Hi', this.name); } };\nconst detachedSafe = user.say.bind(user);\ndetachedSafe();",
+        "code": "const user = { name: 'Aman', say() { console.log('Hi', this.name); } };\n\n// .bind(): returns a new function permanently bound to the given `this` context\nconst detachedSafe = user.say.bind(user);\ndetachedSafe();",
         "expectedOutput": "Hi Aman"
       },
-      "stepByStepExecution": ["`user.say.bind(user)` returns a bound function locked to `user`.", "Calling `detachedSafe()` prints `'Hi Aman'` without losing `this`."],
-      "expectedOutput": "Hi Aman",
-      "commonMistakes": [{ "title": "`bind()` ko immediately call samajhna", "explanation": "`fn.bind(obj)` sirf naya function return karta hai — usse `()` se call karna padta hai!", "wrongCode": "greet.bind(user, 'Delhi'); // does nothing!", "fixedCode": "const g = greet.bind(user, 'Delhi'); g();" }],
-      "bestPractices": ["Modern JS mein `apply(null, arr)` ke bajay spread `fn(...arr)` prefer karo."],
-      "interviewQuestions": [{ "question": "`call` aur `apply` mein ek line ka difference?", "answer": "`call` comma-separated arguments leta hai; `apply` ek array of arguments leta hai.", "difficulty": "Beginner" }],
-      "exercises": [
-        { "id": "m09-l2-ex1", "title": "Use call With Object", "difficulty": "Intermediate", "prompt": "`show.call({ title: 'Book' })` se `'Item: Book'` print karo.", "mode": "js", "starterCode": "function show() { console.log('Item:', this.title); }\n", "expectedOutput": "Item: Book", "hint": "`show.call({ title: 'Book' });`", "solutionCode": "function show() { console.log('Item:', this.title); }\nshow.call({ title: 'Book' });", "solutionExplanation": "`call` invokes `show` immediately with `{ title: 'Book' }` as `this`.", "points": 10 },
-        { "id": "m09-l2-ex2", "title": "Bind Detached Method", "difficulty": "Intermediate", "prompt": "`obj.get` ko `bind(obj)` karke `'Pro'` print karo.", "mode": "js", "starterCode": "const obj = { tier: 'Pro', get() { return this.tier; } };\nconst fn = obj.get;\nconsole.log(fn());\n", "expectedOutput": "Pro", "hint": "`const fn = obj.get.bind(obj);`", "solutionCode": "const obj = { tier: 'Pro', get() { return this.tier; } };\nconst fn = obj.get.bind(obj);\nconsole.log(fn());", "solutionExplanation": "`bind(obj)` locks `this` permanently to `obj`.", "points": 15 }
+      "stepByStepExecution": [
+        "`user.say.bind(user)` returns a bound function locked to `user`.",
+        "Calling `detachedSafe()` prints `'Hi Aman'` without losing `this`."
       ],
-      "miniChallenge": { "title": "Apply Args Array", "description": "`greet.apply({ name: 'Neha' }, ['Goa'])` se `'Neha in Goa'` print karo.", "requirements": ["Use `apply()`"], "mode": "js", "starterCode": "function greet(city) { return `${this.name} in ${city}`; }\n", "expectedOutput": "Neha in Goa", "solutionCode": "function greet(city) { return `${this.name} in ${city}`; }\nconsole.log(greet.apply({ name: 'Neha' }, ['Goa']));" },
+      "expectedOutput": "Hi Aman",
+      "commonMistakes": [
+        {
+          "title": "`bind()` ko immediately call samajhna",
+          "explanation": "`fn.bind(obj)` sirf naya function return karta hai — usse `()` se call karna padta hai!",
+          "wrongCode": "greet.bind(user, 'Delhi'); // does nothing!",
+          "fixedCode": "const g = greet.bind(user, 'Delhi'); g();"
+        }
+      ],
+      "bestPractices": [
+        "Modern JS mein `apply(null, arr)` ke bajay spread `fn(...arr)` prefer karo."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "`call` aur `apply` mein ek line ka difference?",
+          "answer": "`call` comma-separated arguments leta hai; `apply` ek array of arguments leta hai.",
+          "difficulty": "Beginner"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m09-l2-ex1",
+          "title": "Use call With Object",
+          "difficulty": "Intermediate",
+          "prompt": "`show.call({ title: 'Book' })` se `'Item: Book'` print karo.",
+          "mode": "js",
+          "starterCode": "function show() { console.log('Item:', this.title); }\n",
+          "expectedOutput": "Item: Book",
+          "hint": "`show.call({ title: 'Book' });`",
+          "solutionCode": "function show() { console.log('Item:', this.title); }\nshow.call({ title: 'Book' });",
+          "solutionExplanation": "`call` invokes `show` immediately with `{ title: 'Book' }` as `this`.",
+          "points": 10
+        },
+        {
+          "id": "m09-l2-ex2",
+          "title": "Bind Detached Method",
+          "difficulty": "Intermediate",
+          "prompt": "`obj.get` ko `bind(obj)` karke `'Pro'` print karo.",
+          "mode": "js",
+          "starterCode": "const obj = { tier: 'Pro', get() { return this.tier; } };\nconst fn = obj.get;\nconsole.log(fn());\n",
+          "expectedOutput": "Pro",
+          "hint": "`const fn = obj.get.bind(obj);`",
+          "solutionCode": "const obj = { tier: 'Pro', get() { return this.tier; } };\nconst fn = obj.get.bind(obj);\nconsole.log(fn());",
+          "solutionExplanation": "`bind(obj)` locks `this` permanently to `obj`.",
+          "points": 15
+        }
+      ],
+      "miniChallenge": {
+        "title": "Apply Args Array",
+        "description": "`greet.apply({ name: 'Neha' }, ['Goa'])` se `'Neha in Goa'` print karo.",
+        "requirements": [
+          "Use `apply()`"
+        ],
+        "mode": "js",
+        "starterCode": "function greet(city) { return `${this.name} in ${city}`; }\n",
+        "expectedOutput": "Neha in Goa",
+        "solutionCode": "function greet(city) { return `${this.name} in ${city}`; }\nconsole.log(greet.apply({ name: 'Neha' }, ['Goa']));"
+      },
       "whatCanYouBuildNow": "Safe callback bindings aur method-borrowing utilities.",
       "nextLessonConnection": "Ab dekhte hain objects methods kaise share karte hain bina copy kiye: **Prototypes**!",
       "quizzes": [
-        { "id": "m09-l2-q1", "question": "Kaunsa method turant call **nahi** karta, balki naya function return karta hai?", "options": ["call()", "apply()", "bind()", "eval()"], "correctIndex": 2, "explanation": "`bind()` returns a new permanently bound function." },
-        { "id": "m09-l2-q2", "question": "`apply()` arguments kis format mein leta hai?", "options": ["Comma-separated", "Array", "String", "Boolean"], "correctIndex": 1, "explanation": "`apply(thisArg, [a, b])` array format use karta hai." },
-        { "id": "m09-l2-q3", "question": "Kya `call()` arrow function ka `this` override kar sakta hai?", "options": ["Haan", "Nahi", "Strict mode mein haan", "Sirf null par"], "correctIndex": 1, "explanation": "Arrow function ka lexical `this` fixed rehta hai." }
+        {
+          "id": "m09-l2-q1",
+          "question": "Kaunsa method turant call **nahi** karta, balki naya function return karta hai?",
+          "options": [
+            "call()",
+            "apply()",
+            "bind()",
+            "eval()"
+          ],
+          "correctIndex": 2,
+          "explanation": "`bind()` returns a new permanently bound function."
+        },
+        {
+          "id": "m09-l2-q2",
+          "question": "`apply()` arguments kis format mein leta hai?",
+          "options": [
+            "Comma-separated",
+            "Array",
+            "String",
+            "Boolean"
+          ],
+          "correctIndex": 1,
+          "explanation": "`apply(thisArg, [a, b])` array format use karta hai."
+        },
+        {
+          "id": "m09-l2-q3",
+          "question": "Kya `call()` arrow function ka `this` override kar sakta hai?",
+          "options": [
+            "Haan",
+            "Nahi",
+            "Strict mode mein haan",
+            "Sirf null par"
+          ],
+          "correctIndex": 1,
+          "explanation": "Arrow function ka lexical `this` fixed rehta hai."
+        }
       ]
     },
     {
@@ -135,8 +320,13 @@
       "difficulty": "Intermediate",
       "runtimeBadge": "ECMAScript",
       "executionMode": "js",
-      "prerequisites": ["call, apply & bind"],
-      "learningObjectives": ["Explain what `new` keyword does in 4 steps.", "Share methods cleanly on `Constructor.prototype`."],
+      "prerequisites": [
+        "call, apply & bind"
+      ],
+      "learningObjectives": [
+        "Explain what `new` keyword does in 4 steps.",
+        "Share methods cleanly on `Constructor.prototype`."
+      ],
       "realWorldProblem": "Agar har `User` object apne andar alag `greet()` function copy kare, 10,000 users RAM waste kar denge!",
       "whatIsIt": "Har constructor function ke paas ek **`.prototype` object** hota hai. Sabhi instances (`new Person(...)`) us ek shared method ko reference karte hain!",
       "whyWeNeedIt": "ES6 `class` bhi under-the-hood **Prototypes** hi use karti hai — JS internals samajhne ke liye yeh mandatory hai.",
@@ -160,22 +350,107 @@
         "code": "function Product(name, price) {\n  this.name = name;\n  this.price = price;\n}\nProduct.prototype.afterDiscount = function(pct) {\n  return this.price - (this.price * pct) / 100;\n};\nconst p = new Product('Monitor', 10000);\nconsole.log(p.name, 'after 15%:', p.afterDiscount(15));",
         "expectedOutput": "Monitor after 15%: 8500"
       },
-      "stepByStepExecution": ["`p` stores own data (`name`, `price`).", "`p.afterDiscount(15)` finds shared method on `Product.prototype`."],
-      "expectedOutput": "Monitor after 15%: 8500",
-      "commonMistakes": [{ "title": "Prototype method ko arrow function banana", "explanation": "Arrow function par `this` instance ko point nahi karta!", "wrongCode": "Person.prototype.greet = () => this.name; // undefined!", "fixedCode": "Person.prototype.greet = function() { return this.name; };" }],
-      "bestPractices": ["New production apps mein ES6 `class` syntax use karo (M15), jo internally isi prototype model par chalti hai."],
-      "interviewQuestions": [{ "question": "`new` keyword internally kya 4 steps karta hai?", "answer": "1) Naya `{}` banata hai, 2) Prototype link karta hai, 3) `this` bind karke constructor run karta hai, 4) Object return karta hai.", "difficulty": "Intermediate" }],
-      "exercises": [
-        { "id": "m09-l3-ex1", "title": "Add Prototype Method", "difficulty": "Intermediate", "prompt": "`User.prototype.role` method return kare `'Member'`.", "mode": "js", "starterCode": "function User(n) { this.n = n; }\n// Add prototype method getRole()\nconst u = new User('A');\nconsole.log(u.getRole());\n", "expectedOutput": "Member", "hint": "`User.prototype.getRole = function() { return 'Member'; };`", "solutionCode": "function User(n) { this.n = n; }\nUser.prototype.getRole = function() { return 'Member'; };\nconst u = new User('A');\nconsole.log(u.getRole());", "solutionExplanation": "Shared prototype method `u` instance par available ho jata hai.", "points": 15 },
-        { "id": "m09-l3-ex2", "title": "Verify Shared Reference", "difficulty": "Beginner", "prompt": "Print `a.hi === b.hi` (`true`).", "mode": "js", "starterCode": "function Bot() {}\nBot.prototype.hi = function() { return 'hi'; };\nconst a = new Bot();\nconst b = new Bot();\n", "expectedOutput": "true", "hint": "`console.log(a.hi === b.hi);`", "solutionCode": "function Bot() {}\nBot.prototype.hi = function() { return 'hi'; };\nconst a = new Bot();\nconst b = new Bot();\nconsole.log(a.hi === b.hi);", "solutionExplanation": "Dono instances exact same prototype function share karte hain.", "points": 10 }
+      "stepByStepExecution": [
+        "`p` stores own data (`name`, `price`).",
+        "`p.afterDiscount(15)` finds shared method on `Product.prototype`."
       ],
-      "miniChallenge": { "title": "Counter Constructor", "description": "`Counter` constructor + `Counter.prototype.inc()`.", "requirements": ["Call `inc()` twice → print `2`"], "mode": "js", "starterCode": "function Counter() { this.n = 0; }\n", "expectedOutput": "2", "solutionCode": "function Counter() { this.n = 0; }\nCounter.prototype.inc = function() { this.n++; };\nconst c = new Counter();\nc.inc(); c.inc();\nconsole.log(c.n);" },
+      "expectedOutput": "Monitor after 15%: 8500",
+      "commonMistakes": [
+        {
+          "title": "Prototype method ko arrow function banana",
+          "explanation": "Arrow function par `this` instance ko point nahi karta!",
+          "wrongCode": "Person.prototype.greet = () => this.name; // undefined!",
+          "fixedCode": "Person.prototype.greet = function() { return this.name; };"
+        }
+      ],
+      "bestPractices": [
+        "New production apps mein ES6 `class` syntax use karo (M15), jo internally isi prototype model par chalti hai."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "`new` keyword internally kya 4 steps karta hai?",
+          "answer": "1) Naya `{}` banata hai, 2) Prototype link karta hai, 3) `this` bind karke constructor run karta hai, 4) Object return karta hai.",
+          "difficulty": "Intermediate"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m09-l3-ex1",
+          "title": "Add Prototype Method",
+          "difficulty": "Intermediate",
+          "prompt": "`User.prototype.role` method return kare `'Member'`.",
+          "mode": "js",
+          "starterCode": "function User(n) { this.n = n; }\n// Add prototype method getRole()\nconst u = new User('A');\nconsole.log(u.getRole());\n",
+          "expectedOutput": "Member",
+          "hint": "`User.prototype.getRole = function() { return 'Member'; };`",
+          "solutionCode": "function User(n) { this.n = n; }\nUser.prototype.getRole = function() { return 'Member'; };\nconst u = new User('A');\nconsole.log(u.getRole());",
+          "solutionExplanation": "Shared prototype method `u` instance par available ho jata hai.",
+          "points": 15
+        },
+        {
+          "id": "m09-l3-ex2",
+          "title": "Verify Shared Reference",
+          "difficulty": "Beginner",
+          "prompt": "Print `a.hi === b.hi` (`true`).",
+          "mode": "js",
+          "starterCode": "function Bot() {}\nBot.prototype.hi = function() { return 'hi'; };\nconst a = new Bot();\nconst b = new Bot();\n",
+          "expectedOutput": "true",
+          "hint": "`console.log(a.hi === b.hi);`",
+          "solutionCode": "function Bot() {}\nBot.prototype.hi = function() { return 'hi'; };\nconst a = new Bot();\nconst b = new Bot();\nconsole.log(a.hi === b.hi);",
+          "solutionExplanation": "Dono instances exact same prototype function share karte hain.",
+          "points": 10
+        }
+      ],
+      "miniChallenge": {
+        "title": "Counter Constructor",
+        "description": "`Counter` constructor + `Counter.prototype.inc()`.",
+        "requirements": [
+          "Call `inc()` twice → print `2`"
+        ],
+        "mode": "js",
+        "starterCode": "function Counter() { this.n = 0; }\n",
+        "expectedOutput": "2",
+        "solutionCode": "function Counter() { this.n = 0; }\nCounter.prototype.inc = function() { this.n++; };\nconst c = new Counter();\nc.inc(); c.inc();\nconsole.log(c.n);"
+      },
       "whatCanYouBuildNow": "Memory-efficient reusable object blueprints without method duplication.",
       "nextLessonConnection": "Ab visualize karo poora **Prototype Chain** lookup (`Object.create`) aur kyun `__proto__` avoid karna chahiye!",
       "quizzes": [
-        { "id": "m09-l3-q1", "question": "Prototype par methods rakhne ka sabse bada fayda?", "options": ["Faster CSS", "Memory efficiency — shared single copy", "Auto API calls", "Type checking"], "correctIndex": 1, "explanation": "Sab instances ek single method function share karte hain." },
-        { "id": "m09-l3-q2", "question": "`Person.prototype` method arrow function kyun nahi hona chahiye?", "options": ["Syntax error", "this instance ko point nahi karta", "Slow hai", "Not allowed"], "correctIndex": 1, "explanation": "Arrow function outer `this` inherit kar leta hai." },
-        { "id": "m09-l3-q3", "question": "`u1.greet === u2.greet` prototype methods ke liye kya hoga?", "options": ["false", "true", "undefined", "Error"], "correctIndex": 1, "explanation": "Exact same function object reference." }
+        {
+          "id": "m09-l3-q1",
+          "question": "Prototype par methods rakhne ka sabse bada fayda?",
+          "options": [
+            "Faster CSS",
+            "Memory efficiency — shared single copy",
+            "Auto API calls",
+            "Type checking"
+          ],
+          "correctIndex": 1,
+          "explanation": "Sab instances ek single method function share karte hain."
+        },
+        {
+          "id": "m09-l3-q2",
+          "question": "`Person.prototype` method arrow function kyun nahi hona chahiye?",
+          "options": [
+            "Syntax error",
+            "this instance ko point nahi karta",
+            "Slow hai",
+            "Not allowed"
+          ],
+          "correctIndex": 1,
+          "explanation": "Arrow function outer `this` inherit kar leta hai."
+        },
+        {
+          "id": "m09-l3-q3",
+          "question": "`u1.greet === u2.greet` prototype methods ke liye kya hoga?",
+          "options": [
+            "false",
+            "true",
+            "undefined",
+            "Error"
+          ],
+          "correctIndex": 1,
+          "explanation": "Exact same function object reference."
+        }
       ]
     },
     {
@@ -189,9 +464,14 @@
       "difficulty": "Intermediate",
       "runtimeBadge": "ECMAScript",
       "executionMode": "js",
-      "prerequisites": ["Constructor Functions & Prototypes"],
+      "prerequisites": [
+        "Constructor Functions & Prototypes"
+      ],
       "diagramId": "prototype-chain",
-      "learningObjectives": ["Trace property lookup up the prototype chain to `null`.", "Create linked objects cleanly using `Object.create()`."],
+      "learningObjectives": [
+        "Trace property lookup up the prototype chain to `null`.",
+        "Create linked objects cleanly using `Object.create()`."
+      ],
       "realWorldProblem": "Original ZIP `Prototype.js` deprecated `dog.__proto__ = animal;` use karta tha — modern JS mein slower mutation avoid karke `Object.create()` use karte hain!",
       "whatIsIt": "Jab kisi object par property na mile, JS Engine automatically uske **prototype** par dhoondhta hai — phir **`Object.prototype`** — jab tak **`null`** na aa jaye. Isse **Prototype Chain** kehte hain.",
       "whyWeNeedIt": "Inheritance, `hasOwn()`, aur `undefined` lookup mechanics samajhne se debugging transparent ho jaati hai.",
@@ -204,7 +484,7 @@
         "description": "Deprecated `__proto__` ke bajay **`Object.create()`** aur `Object.getPrototypeOf()` dekho!",
         "mode": "js",
         "runtimeBadge": "ECMAScript",
-        "code": "const animal = { eats: true };\nconst dog = Object.create(animal);\ndog.barks = true;\n\nconsole.log('dog.barks (own):', dog.barks);\nconsole.log('dog.eats (inherited):', dog.eats);\nconsole.log('Object.hasOwn eats:', Object.hasOwn(dog, 'eats'));\nconsole.log('Top of chain:', Object.getPrototypeOf(Object.prototype));",
+        "code": "const animal = { eats: true };\n\n// Object.create(): creates a new object linked directly to the given prototype\nconst dog = Object.create(animal);\ndog.barks = true;\n\nconsole.log('dog.barks (own):', dog.barks);\nconsole.log('dog.eats (inherited):', dog.eats);\nconsole.log('Object.hasOwn eats:', Object.hasOwn(dog, 'eats'));\nconsole.log('Top of chain:', Object.getPrototypeOf(Object.prototype));",
         "expectedOutput": "dog.barks (own): true\ndog.eats (inherited): true\nObject.hasOwn eats: false\nTop of chain: null"
       },
       "realWorldExample": {
@@ -212,25 +492,111 @@
         "description": "Admin object base User permissions inherit karta hai.",
         "mode": "js",
         "runtimeBadge": "ECMAScript",
-        "code": "const baseUser = { canRead: true, canDelete: false };\nconst admin = Object.create(baseUser);\nadmin.canDelete = true;\nconsole.log('Admin read:', admin.canRead, '| delete:', admin.canDelete);\nconsole.log('Base delete still:', baseUser.canDelete);",
+        "code": "const baseUser = { canRead: true, canDelete: false };\n\n// Object.create(): creates a new object linked directly to the given prototype\nconst admin = Object.create(baseUser);\nadmin.canDelete = true;\nconsole.log('Admin read:', admin.canRead, '| delete:', admin.canDelete);\nconsole.log('Base delete still:', baseUser.canDelete);",
         "expectedOutput": "Admin read: true | delete: true\nBase delete still: false"
       },
-      "stepByStepExecution": ["`admin.canRead` is inherited from `baseUser` (`true`).", "`admin.canDelete = true` creates an **own** shadowing property — `baseUser.canDelete` remains `false`!"],
-      "expectedOutput": "Admin read: true | delete: true\nBase delete still: false",
-      "commonMistakes": [{ "title": "Deprecated `__proto__` assignment use karna", "explanation": "Original ZIP `Prototype.js` mein `dog.__proto__ = animal;` legacy aur slow hai!", "wrongCode": "dog.__proto__ = animal;", "fixedCode": "const dog = Object.create(animal);" }],
-      "bestPractices": ["Prototype setup ke liye `Object.create()` ya ES6 `class extends` use karo.", "Own property checks ke liye modern `Object.hasOwn(obj, key)` use karo."],
-      "interviewQuestions": [{ "question": "Prototype chain kahan end hoti hai?", "answer": "`null` par (`Object.getPrototypeOf(Object.prototype) === null`).", "difficulty": "Beginner" }],
-      "exercises": [
-        { "id": "m09-l4-ex1", "title": "Link Prototype With Object.create", "difficulty": "Intermediate", "prompt": "`vehicle = { wheels: 4 }` se `car = Object.create(vehicle)` banao aur print karo `car.wheels` (`4`).", "mode": "js", "starterCode": "const vehicle = { wheels: 4 };\n", "expectedOutput": "4", "hint": "`const car = Object.create(vehicle);`", "solutionCode": "const vehicle = { wheels: 4 };\nconst car = Object.create(vehicle);\nconsole.log(car.wheels);", "solutionExplanation": "`car` inherits `wheels` cleanly from `vehicle` via `[[Prototype]]`.", "points": 10 },
-        { "id": "m09-l4-ex2", "title": "Check Own vs Inherited", "difficulty": "Intermediate", "prompt": "`Object.hasOwn(car, 'wheels')` print karo: `false`", "mode": "js", "starterCode": "const vehicle = { wheels: 4 };\nconst car = Object.create(vehicle);\n", "expectedOutput": "false", "hint": "`console.log(Object.hasOwn(car, 'wheels'));`", "solutionCode": "const vehicle = { wheels: 4 };\nconst car = Object.create(vehicle);\nconsole.log(Object.hasOwn(car, 'wheels'));", "solutionExplanation": "`wheels` prototype par hai, `car` ki own property nahi.", "points": 10 }
+      "stepByStepExecution": [
+        "`admin.canRead` is inherited from `baseUser` (`true`).",
+        "`admin.canDelete = true` creates an **own** shadowing property — `baseUser.canDelete` remains `false`!"
       ],
-      "miniChallenge": { "title": "Verify Chain End", "description": "Print `Object.getPrototypeOf(Object.prototype)` → `null`.", "requirements": ["Print `End: null`"], "mode": "js", "starterCode": "// Print chain termination\n", "expectedOutput": "End: null", "solutionCode": "console.log('End:', Object.getPrototypeOf(Object.prototype));" },
+      "expectedOutput": "Admin read: true | delete: true\nBase delete still: false",
+      "commonMistakes": [
+        {
+          "title": "Deprecated `__proto__` assignment use karna",
+          "explanation": "Original ZIP `Prototype.js` mein `dog.__proto__ = animal;` legacy aur slow hai!",
+          "wrongCode": "dog.__proto__ = animal;",
+          "fixedCode": "const dog = Object.create(animal);"
+        }
+      ],
+      "bestPractices": [
+        "Prototype setup ke liye `Object.create()` ya ES6 `class extends` use karo.",
+        "Own property checks ke liye modern `Object.hasOwn(obj, key)` use karo."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "Prototype chain kahan end hoti hai?",
+          "answer": "`null` par (`Object.getPrototypeOf(Object.prototype) === null`).",
+          "difficulty": "Beginner"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m09-l4-ex1",
+          "title": "Link Prototype With Object.create",
+          "difficulty": "Intermediate",
+          "prompt": "`vehicle = { wheels: 4 }` se `car = Object.create(vehicle)` banao aur print karo `car.wheels` (`4`).",
+          "mode": "js",
+          "starterCode": "const vehicle = { wheels: 4 };\n",
+          "expectedOutput": "4",
+          "hint": "`const car = Object.create(vehicle);`",
+          "solutionCode": "const vehicle = { wheels: 4 };\nconst car = Object.create(vehicle);\nconsole.log(car.wheels);",
+          "solutionExplanation": "`car` inherits `wheels` cleanly from `vehicle` via `[[Prototype]]`.",
+          "points": 10
+        },
+        {
+          "id": "m09-l4-ex2",
+          "title": "Check Own vs Inherited",
+          "difficulty": "Intermediate",
+          "prompt": "`Object.hasOwn(car, 'wheels')` print karo: `false`",
+          "mode": "js",
+          "starterCode": "const vehicle = { wheels: 4 };\nconst car = Object.create(vehicle);\n",
+          "expectedOutput": "false",
+          "hint": "`console.log(Object.hasOwn(car, 'wheels'));`",
+          "solutionCode": "const vehicle = { wheels: 4 };\nconst car = Object.create(vehicle);\nconsole.log(Object.hasOwn(car, 'wheels'));",
+          "solutionExplanation": "`wheels` prototype par hai, `car` ki own property nahi.",
+          "points": 10
+        }
+      ],
+      "miniChallenge": {
+        "title": "Verify Chain End",
+        "description": "Print `Object.getPrototypeOf(Object.prototype)` → `null`.",
+        "requirements": [
+          "Print `End: null`"
+        ],
+        "mode": "js",
+        "starterCode": "// Print chain termination\n",
+        "expectedOutput": "End: null",
+        "solutionCode": "console.log('End:', Object.getPrototypeOf(Object.prototype));"
+      },
       "whatCanYouBuildNow": "Clean delegation hierarchies bina deprecated `__proto__` ke.",
       "nextLessonConnection": "Level 2 Part 1 complete! Agla step **Level 3: Complete DOM, Forms & Async (`M10–M13`)**!",
       "quizzes": [
-        { "id": "m09-l4-q1", "question": "Prototype chain ka end kya hota hai?", "options": ["undefined", "Object", "null", "false"], "correctIndex": 2, "explanation": "`Object.prototype` ka prototype `null` hota hai." },
-        { "id": "m09-l4-q2", "question": "`dog.__proto__ = animal` ka modern safe replacement?", "options": ["Object.create(animal)", "Object.freeze(animal)", "animal.clone()", "new animal()"], "correctIndex": 0, "explanation": "`Object.create(animal)` cleanly `[[Prototype]]` set karta hai." },
-        { "id": "m09-l4-q3", "question": "Sirf object ki **own** property check karne ka modern method?", "options": ["in operator", "Object.hasOwn(obj, key)", "typeof", "obj.key !== null"], "correctIndex": 1, "explanation": "`Object.hasOwn()` inherited prototype keys exclude karta hai." }
+        {
+          "id": "m09-l4-q1",
+          "question": "Prototype chain ka end kya hota hai?",
+          "options": [
+            "undefined",
+            "Object",
+            "null",
+            "false"
+          ],
+          "correctIndex": 2,
+          "explanation": "`Object.prototype` ka prototype `null` hota hai."
+        },
+        {
+          "id": "m09-l4-q2",
+          "question": "`dog.__proto__ = animal` ka modern safe replacement?",
+          "options": [
+            "Object.create(animal)",
+            "Object.freeze(animal)",
+            "animal.clone()",
+            "new animal()"
+          ],
+          "correctIndex": 0,
+          "explanation": "`Object.create(animal)` cleanly `[[Prototype]]` set karta hai."
+        },
+        {
+          "id": "m09-l4-q3",
+          "question": "Sirf object ki **own** property check karne ka modern method?",
+          "options": [
+            "in operator",
+            "Object.hasOwn(obj, key)",
+            "typeof",
+            "obj.key !== null"
+          ],
+          "correctIndex": 1,
+          "explanation": "`Object.hasOwn()` inherited prototype keys exclude karta hai."
+        }
       ]
     }
   ]

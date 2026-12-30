@@ -54,7 +54,7 @@
         "description": "Real `localStorage` try karo; agar sandbox/incognito block kare to automatic in-memory fallback use karo!",
         "mode": "js",
         "runtimeBadge": "Web API",
-        "code": "function createSafeStore() {\n  const memory = new Map();\n  let storage = null;\n  try {\n    const t = '__test__';\n    globalThis.localStorage.setItem(t, '1');\n    globalThis.localStorage.removeItem(t);\n    storage = globalThis.localStorage;\n  } catch {\n    storage = null; // opaque iframe or quota blocked\n  }\n\n  return {\n    mode: storage ? 'localStorage' : 'memory-fallback',\n    setJson(key, value) {\n      const raw = JSON.stringify(value);\n      if (storage) storage.setItem(key, raw);\n      else memory.set(key, raw);\n    },\n    getJson(key, fallback) {\n      try {\n        const raw = storage ? storage.getItem(key) : memory.get(key);\n        return raw ? JSON.parse(raw) : fallback;\n      } catch {\n        return fallback;\n      }\n    }\n  };\n}\n\nconst store = createSafeStore();\nstore.setJson('prefs', { theme: 'dark', font: 16 });\nconst prefs = store.getJson('prefs', { theme: 'light' });\nconsole.log('Theme:', prefs.theme, '| Font:', prefs.font);",
+        "code": "function createSafeStore() {\n  const memory = new Map();\n  let storage = null;\n  try {\n    const t = '__test__';\n    globalThis.localStorage.setItem(t, '1');\n    globalThis.localStorage.removeItem(t);\n    storage = globalThis.localStorage;\n  } catch {\n    storage = null; // opaque iframe or quota blocked\n  }\n\n  return {\n    mode: storage ? 'localStorage' : 'memory-fallback',\n    setJson(key, value) {\n      // JSON.stringify(): converts a JavaScript value into a JSON string for storage or API\n      const raw = JSON.stringify(value);\n      if (storage) storage.setItem(key, raw);\n      else memory.set(key, raw);\n    },\n    getJson(key, fallback) {\n      try {\n        const raw = storage ? storage.getItem(key) : memory.get(key);\n        return raw ? JSON.parse(raw) : fallback;\n      } catch {\n        return fallback;\n      }\n    }\n  };\n}\n\nconst store = createSafeStore();\nstore.setJson('prefs', { theme: 'dark', font: 16 });\nconst prefs = store.getJson('prefs', { theme: 'light' });\nconsole.log('Theme:', prefs.theme, '| Font:', prefs.font);",
         "expectedOutput": "Theme: dark | Font: 16"
       },
       "realWorldExample": {
@@ -62,7 +62,7 @@
         "description": "Notice karo raw object `String(obj)` se `'[object Object]'` ban jata hai, jabki `JSON.stringify` exact data preserve karta hai!",
         "mode": "js",
         "runtimeBadge": "Web API",
-        "code": "const user = { name: 'Mohit', completed: 5 };\n\nconst wrong = String(user);\nconst saved = JSON.stringify(user);\nconst loaded = JSON.parse(saved);\n\nconsole.log('Wrong:', wrong);\nconsole.log('Loaded:', loaded.name, 'completed:', loaded.completed);",
+        "code": "const user = { name: 'Mohit', completed: 5 };\n\nconst wrong = String(user);\n\n// JSON.stringify(): converts a JavaScript value into a JSON string for storage or API\nconst saved = JSON.stringify(user);\n\n// JSON.parse(): converts a JSON string back into a JavaScript value\nconst loaded = JSON.parse(saved);\n\nconsole.log('Wrong:', wrong);\nconsole.log('Loaded:', loaded.name, 'completed:', loaded.completed);",
         "expectedOutput": "Wrong: [object Object]\nLoaded: Mohit completed: 5"
       },
       "stepByStepExecution": [
@@ -380,7 +380,7 @@
         "description": "`javascript:` malicious URLs ko block karo aur `history.pushState` safely wrap karo!",
         "mode": "js",
         "runtimeBadge": "Web API",
-        "code": "function isSafeLink(raw) {\n  try {\n    const u = new URL(raw);\n    return u.protocol === 'https:' || u.protocol === 'http:';\n  } catch {\n    return false;\n  }\n}\n\nconsole.log('HTTPS ok:', isSafeLink('https://angular.dev'));\nconsole.log('JS XSS blocked:', isSafeLink('javascript:alert(1)'));\n\nfunction buildFilterQuery(filters) {\n  const params = new URLSearchParams();\n  for (const [k, v] of Object.entries(filters)) {\n    if (v !== '' && v != null) params.set(k, String(v));\n  }\n  return '?' + params.toString();\n}\nconsole.log('Query:', buildFilterQuery({ level: 'pro', tag: '', page: 3 }));",
+        "code": "function isSafeLink(raw) {\n  try {\n    const u = new URL(raw);\n    return u.protocol === 'https:' || u.protocol === 'http:';\n  } catch {\n    return false;\n  }\n}\n\nconsole.log('HTTPS ok:', isSafeLink('https://angular.dev'));\nconsole.log('JS XSS blocked:', isSafeLink('javascript:alert(1)'));\n\nfunction buildFilterQuery(filters) {\n  // URLSearchParams: safely builds or parses query-string parameters\n  const params = new URLSearchParams();\n  for (const [k, v] of Object.entries(filters)) {\n    if (v !== '' && v != null) params.set(k, String(v));\n  }\n  return '?' + params.toString();\n}\nconsole.log('Query:', buildFilterQuery({ level: 'pro', tag: '', page: 3 }));",
         "expectedOutput": "HTTPS ok: true\nJS XSS blocked: false\nQuery: ?level=pro&page=3"
       },
       "stepByStepExecution": [
@@ -525,7 +525,7 @@
         "runtimeBadge": "Web API",
         "html": "<ul id=\"feed\"><li>Initial Post</li></ul>",
         "css": "body { font-family: system-ui, sans-serif; padding: 14px; margin: 0; }",
-        "code": "const feed = document.getElementById('feed');\n\nconst observer = new MutationObserver((mutations) => {\n  const types = mutations.map((m) => m.type).join(', ');\n  console.log('Mutations:', mutations.length, '| Types:', types);\n  observer.disconnect(); // clean up when done!\n});\n\nobserver.observe(feed, { childList: true, attributes: true });\n\n// Trigger both a childList mutation and an attribute mutation\nconst li = document.createElement('li');\nli.textContent = 'New Post';\nfeed.appendChild(li);\nfeed.dataset.updated = 'true';\n\nconsole.log('Sync done, waiting for observer microtask...');",
+        "code": "const feed = document.getElementById('feed');\n\n// MutationObserver: watches for DOM tree changes asynchronously\nconst observer = new MutationObserver((mutations) => {\n  const types = mutations.map((m) => m.type).join(', ');\n  console.log('Mutations:', mutations.length, '| Types:', types);\n  observer.disconnect(); // clean up when done!\n});\n\nobserver.observe(feed, { childList: true, attributes: true });\n\n// Trigger both a childList mutation and an attribute mutation\nconst li = document.createElement('li');\nli.textContent = 'New Post';\nfeed.appendChild(li);\nfeed.dataset.updated = 'true';\n\nconsole.log('Sync done, waiting for observer microtask...');",
         "expectedOutput": "Sync done, waiting for observer microtask...\nMutations: 2 | Types: childList, attributes"
       },
       "realWorldExample": {
@@ -535,7 +535,7 @@
         "runtimeBadge": "Web API",
         "html": "<div id=\"card\" style=\"padding:12px;background:#e0e7ff;border-radius:8px;\">Observed Card</div>",
         "css": "body { font-family: system-ui, sans-serif; padding: 14px; margin: 0; }",
-        "code": "const card = document.getElementById('card');\n\nconsole.log('MutationObserver:', typeof MutationObserver === 'function');\nconsole.log('IntersectionObserver:', typeof IntersectionObserver === 'function');\nconsole.log('ResizeObserver:', typeof ResizeObserver === 'function');\n\nconst io = new IntersectionObserver((entries) => {\n  const e = entries[0];\n  console.log('Visible in viewport:', e.isIntersecting);\n  io.disconnect();\n}, { threshold: 0.1 });\nio.observe(card);\n\nconst ro = new ResizeObserver((entries) => {\n  console.log('Width tracked:', entries[0].contentRect.width > 0);\n  ro.disconnect();\n});\nro.observe(card);",
+        "code": "const card = document.getElementById('card');\n\nconsole.log('MutationObserver:', typeof MutationObserver === 'function');\nconsole.log('IntersectionObserver:', typeof IntersectionObserver === 'function');\nconsole.log('ResizeObserver:', typeof ResizeObserver === 'function');\n\n// IntersectionObserver: watches when elements enter or leave the viewport efficiently\nconst io = new IntersectionObserver((entries) => {\n  const e = entries[0];\n  console.log('Visible in viewport:', e.isIntersecting);\n  io.disconnect();\n}, { threshold: 0.1 });\nio.observe(card);\n\n// ResizeObserver: observes element size changes without polling resize events\nconst ro = new ResizeObserver((entries) => {\n  console.log('Width tracked:', entries[0].contentRect.width > 0);\n  ro.disconnect();\n});\nro.observe(card);",
         "expectedOutput": "MutationObserver: true\nIntersectionObserver: true\nResizeObserver: true\nVisible in viewport: true\nWidth tracked: true"
       },
       "stepByStepExecution": [

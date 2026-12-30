@@ -23,7 +23,7 @@ export class JsDashboardComponent implements OnInit {
     { id: 'beginner', label: 'Track A — Beginner', subtitle: 'M01–M07 • Fundamentals' },
     { id: 'intermediate', label: 'Track B — Intermediate', subtitle: 'M08–M13 • DOM, Closures & Async' },
     { id: 'advanced', label: 'Track C — Advanced', subtitle: 'M14–M16 • Event Loop & Perf' },
-    { id: 'professional', label: 'Track D — Professional', subtitle: 'M17–M20 • Architecture, Tooling & Testing' },
+    { id: 'professional', label: 'Track D — Professional', subtitle: 'M17–M24 • Architecture, Core Gaps, Networking, Testing & TypeScript' },
   ];
 
   readonly resumeLesson = computed(() => {
@@ -40,6 +40,25 @@ export class JsDashboardComponent implements OnInit {
     const total = this.curriculum.totalPublishedLessons();
     if (!total) return 0;
     return Math.round((this.progress.completedLessons().length / total) * 100);
+  });
+
+  readonly weakAreas = computed(() => {
+    const attempts = Object.values(this.progress.quizAttempts());
+    if (!attempts.length) return [];
+    const lessonMap = new Map(this.curriculum.publishedLessons().map((l) => [l.slug, l]));
+    return attempts
+      .filter((a) => a.percentage < 70)
+      .sort((a, b) => a.percentage - b.percentage)
+      .slice(0, 4)
+      .map((a) => {
+        const ref = lessonMap.get(a.lessonSlug);
+        return {
+          slug: a.lessonSlug,
+          title: ref?.title ?? a.lessonSlug,
+          moduleCode: ref?.moduleCode ?? 'JS',
+          percentage: Math.round(a.percentage),
+        };
+      });
   });
 
   readonly showcaseProjects = computed(() => {

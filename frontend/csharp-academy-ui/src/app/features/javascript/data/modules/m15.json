@@ -12,7 +12,11 @@
       "Clean reusable design patterns: Factory Function and Revealing Module Pattern"
     ],
     "canBuild": "Leak-free caches, well-structured domain models, encapsulated classes, and maintainable modular services.",
-    "reusedConcepts": ["Stack vs Heap (M02)", "Closures (M08)", "Prototypes (M09)"],
+    "reusedConcepts": [
+      "Stack vs Heap (M02)",
+      "Closures (M08)",
+      "Prototypes (M09)"
+    ],
     "nextChallenge": "Optimize rapid UI events & debugging in M16 (Debounce, Throttle & Debugger)!"
   },
   "lessons": [
@@ -27,7 +31,10 @@
       "difficulty": "Advanced",
       "runtimeBadge": "ECMAScript",
       "executionMode": "js",
-      "prerequisites": ["Stack vs Heap (M02)", "Closures (M08)"],
+      "prerequisites": [
+        "Stack vs Heap (M02)",
+        "Closures (M08)"
+      ],
       "diagramId": "gc-memory",
       "learningObjectives": [
         "Explain **reachability** and **Mark-and-Sweep Garbage Collection**.",
@@ -55,7 +62,7 @@
         "description": "Unbounded `Map` forever badhta rehta hai — max size enforce karo taaki memory safe rahe!",
         "mode": "js",
         "runtimeBadge": "ECMAScript",
-        "code": "function createBoundedCache(maxSize) {\n  const map = new Map();\n  return {\n    set(k, v) {\n      if (map.size >= maxSize) {\n        const oldestKey = map.keys().next().value;\n        map.delete(oldestKey);\n      }\n      map.set(k, v);\n    },\n    keys: () => [...map.keys()]\n  };\n}\n\nconst c = createBoundedCache(2);\nc.set('a', 1); c.set('b', 2); c.set('c', 3);\nconsole.log('Cached keys:', c.keys().join(', '));",
+        "code": "function createBoundedCache(maxSize) {\n  // Map: ordered key-value collection supporting any key type with O(1) lookup\n  const map = new Map();\n  return {\n    set(k, v) {\n      if (map.size >= maxSize) {\n        const oldestKey = map.keys().next().value;\n        map.delete(oldestKey);\n      }\n      map.set(k, v);\n    },\n    keys: () => [...map.keys()]\n  };\n}\n\nconst c = createBoundedCache(2);\nc.set('a', 1); c.set('b', 2); c.set('c', 3);\nconsole.log('Cached keys:', c.keys().join(', '));",
         "expectedOutput": "Cached keys: b, c"
       },
       "stepByStepExecution": [
@@ -114,7 +121,9 @@
       "miniChallenge": {
         "title": "Dispose Pattern Helper",
         "description": "`manager` mein 2 cleanup callbacks register karke `disposeAll()` call karo aur `'Cleaned: 2'` print karo.",
-        "requirements": ["Run every cleanup callback once and clear array"],
+        "requirements": [
+          "Run every cleanup callback once and clear array"
+        ],
         "mode": "js",
         "starterCode": "const tasks = [];\n// Add 2 callbacks, run all, empty tasks\n",
         "expectedOutput": "Cleaned: 2",
@@ -126,21 +135,36 @@
         {
           "id": "m15-gc-q1",
           "question": "GC kisi object ko free karne ka decision kis basis par leta hai?",
-          "options": ["Age > 10s", "GC Roots se unreachable hona", "Variable name", "File size"],
+          "options": [
+            "Age > 10s",
+            "GC Roots se unreachable hona",
+            "Variable name",
+            "File size"
+          ],
           "correctIndex": 1,
           "explanation": "Reachability-based Mark-and-Sweep unreachable objects ko automatically free karta hai."
         },
         {
           "id": "m15-gc-q2",
           "question": "Inmein se kaun memory leak create kar sakta hai?",
-          "options": ["Pure function", "Local variable inside loop", "Un-cleared `setInterval` holding DOM reference", "const number"],
+          "options": [
+            "Pure function",
+            "Local variable inside loop",
+            "Un-cleared `setInterval` holding DOM reference",
+            "const number"
+          ],
           "correctIndex": 2,
           "explanation": "Active timer callback root reference bana rehta hai aur closure/DOM free nahi hone deta."
         },
         {
           "id": "m15-gc-q3",
           "question": "Event listeners ko cleanest one-call tareeke se kaise remove karein?",
-          "options": ["location.reload()", "AbortController signal", "delete window", "innerHTML = ''"],
+          "options": [
+            "location.reload()",
+            "AbortController signal",
+            "delete window",
+            "innerHTML = ''"
+          ],
           "correctIndex": 1,
           "explanation": "`{ signal: controller.signal }` aur `controller.abort()` ek saath saare listeners clean kar deta hai."
         }
@@ -157,7 +181,9 @@
       "difficulty": "Advanced",
       "runtimeBadge": "ECMAScript",
       "executionMode": "js",
-      "prerequisites": ["Garbage Collection & Memory Leaks"],
+      "prerequisites": [
+        "Garbage Collection & Memory Leaks"
+      ],
       "diagramId": "gc-memory",
       "learningObjectives": [
         "Create collision-free object keys using `Symbol('desc')`.",
@@ -185,7 +211,7 @@
         "description": "Object par direct property mutate kiye bina metadata aur processed status store karo!",
         "mode": "js",
         "runtimeBadge": "ECMAScript",
-        "code": "const meta = new WeakMap();\nconst visited = new WeakSet();\n\nconst card = { title: 'JS Guide' };\nmeta.set(card, { views: 10 });\nvisited.add(card);\n\nconsole.log('Views:', meta.get(card).views);\nconsole.log('Visited:', visited.has(card));\nconsole.log('Card keys untouched:', Object.keys(card).join(','));",
+        "code": "// WeakMap: holds weak object-key references so GC can reclaim them automatically\nconst meta = new WeakMap();\n\n// WeakSet: tracks objects weakly without preventing garbage collection\nconst visited = new WeakSet();\n\nconst card = { title: 'JS Guide' };\nmeta.set(card, { views: 10 });\nvisited.add(card);\n\nconsole.log('Views:', meta.get(card).views);\nconsole.log('Visited:', visited.has(card));\nconsole.log('Card keys untouched:', Object.keys(card).join(','));",
         "expectedOutput": "Views: 10\nVisited: true\nCard keys untouched: title"
       },
       "stepByStepExecution": [
@@ -244,7 +270,9 @@
       "miniChallenge": {
         "title": "Prevent Duplicate Processing with WeakSet",
         "description": "Same object ko 2 baar `process(obj)` karne par pehli baar `'Processed'`, doosri baar `'Skipped'` print karo.",
-        "requirements": ["Use `WeakSet`"],
+        "requirements": [
+          "Use `WeakSet`"
+        ],
         "mode": "js",
         "starterCode": "const seen = new WeakSet();\nfunction process(item) {\n  // implement\n}\nconst doc = { id: 9 };\nconsole.log(process(doc));\nconsole.log(process(doc));\n",
         "expectedOutput": "Processed\nSkipped",
@@ -256,21 +284,36 @@
         {
           "id": "m15-sw-q1",
           "question": "`Symbol('id') === Symbol('id')` kya return karta hai?",
-          "options": ["true", "undefined", "false", "throws error"],
+          "options": [
+            "true",
+            "undefined",
+            "false",
+            "throws error"
+          ],
           "correctIndex": 2,
           "explanation": "Har `Symbol()` invocation bilkul unique identity generate karta hai."
         },
         {
           "id": "m15-sw-q2",
           "question": "`WeakMap` keys ke liye kaunse type allowed hain (standard rule)?",
-          "options": ["Numbers only", "Strings only", "Booleans", "Objects (and non-registered Symbols)"],
+          "options": [
+            "Numbers only",
+            "Strings only",
+            "Booleans",
+            "Objects (and non-registered Symbols)"
+          ],
           "correctIndex": 3,
           "explanation": "`WeakMap` weak GC references ke liye object keys require karta hai."
         },
         {
           "id": "m15-sw-q3",
           "question": "`Object.keys(obj)` mein Symbol keys dikhti hain?",
-          "options": ["Nahi", "Haan hamesha", "Sirf strict mode mein", "Sirf arrays par"],
+          "options": [
+            "Nahi",
+            "Haan hamesha",
+            "Sirf strict mode mein",
+            "Sirf arrays par"
+          ],
           "correctIndex": 0,
           "explanation": "Symbols `Object.keys()` aur `JSON.stringify()` se skip ho jate hain."
         }
@@ -287,7 +330,9 @@
       "difficulty": "Advanced",
       "runtimeBadge": "ECMAScript",
       "executionMode": "js",
-      "prerequisites": ["Prototypes (M09)"],
+      "prerequisites": [
+        "Prototypes (M09)"
+      ],
       "diagramId": "oop-pillars",
       "learningObjectives": [
         "Protect invariants using real ES2022 `#private` fields (**Encapsulation**).",
@@ -374,7 +419,9 @@
       "miniChallenge": {
         "title": "Role Inheritance With super()",
         "description": "`User(name)` aur `Admin extends User` banao jo `'Admin: Asha (root)'` return kare.",
-        "requirements": ["Use `extends` and `super(name)`"],
+        "requirements": [
+          "Use `extends` and `super(name)`"
+        ],
         "mode": "js",
         "starterCode": "class User { constructor(name) { this.name = name; } }\nclass Admin extends User {}\n",
         "expectedOutput": "Admin: Asha (root)",
@@ -386,21 +433,36 @@
         {
           "id": "m15-oop-q1",
           "question": "ES2022 classes mein true private field kaise likhte hain?",
-          "options": ["private x", "_x", "#x", "$x"],
+          "options": [
+            "private x",
+            "_x",
+            "#x",
+            "$x"
+          ],
           "correctIndex": 2,
           "explanation": "`#` prefix engine-level strict privacy enforce karta hai."
         },
         {
           "id": "m15-oop-q2",
           "question": "Same method name (`send()`) alag subclasses mein alag behavior de — isse kya kehte hain?",
-          "options": ["Polymorphism", "Hoisting", "Coercion", "Debouncing"],
+          "options": [
+            "Polymorphism",
+            "Hoisting",
+            "Coercion",
+            "Debouncing"
+          ],
           "correctIndex": 0,
           "explanation": "Polymorphism caller ko `if/else` type checks se bachata hai."
         },
         {
           "id": "m15-oop-q3",
           "question": "Subclass constructor mein `this` se pehle kya call karna mandatory hai?",
-          "options": ["this.init()", "super()", "new Parent()", "Object.create()"],
+          "options": [
+            "this.init()",
+            "super()",
+            "new Parent()",
+            "Object.create()"
+          ],
           "correctIndex": 1,
           "explanation": "`super()` parent constructor chala kar `this` initialize karta hai."
         }
@@ -417,7 +479,10 @@
       "difficulty": "Advanced",
       "runtimeBadge": "ECMAScript",
       "executionMode": "js",
-      "prerequisites": ["Closures (M08)", "4 OOP Pillars"],
+      "prerequisites": [
+        "Closures (M08)",
+        "4 OOP Pillars"
+      ],
       "diagramId": "closure-bubble",
       "learningObjectives": [
         "Build objects safely using **Factory Functions** (zero `new` or detached `this` bugs!).",
@@ -503,7 +568,9 @@
       "miniChallenge": {
         "title": "Compose Discount + Format",
         "description": "`applyOff(1000, 10)` → `'Rs.900'` using two small pure helper functions.",
-        "requirements": ["No classes, pure functions only"],
+        "requirements": [
+          "No classes, pure functions only"
+        ],
         "mode": "js",
         "starterCode": "const discount = (amt, pct) => amt * (1 - pct / 100);\n// compose with formatter\n",
         "expectedOutput": "Rs.900",
@@ -515,21 +582,36 @@
         {
           "id": "m15-fm-q1",
           "question": "Factory function return karta hai ek object — kya isme `new` keyword zaroori hai?",
-          "options": ["Haan mandatory", "Sirf arrays ke liye", "Sirf strict mode mein", "Nahi, normal call sufficient hai"],
+          "options": [
+            "Haan mandatory",
+            "Sirf arrays ke liye",
+            "Sirf strict mode mein",
+            "Nahi, normal call sufficient hai"
+          ],
           "correctIndex": 3,
           "explanation": "Factory functions normal call (`createUser()`) se naya object return karte hain."
         },
         {
           "id": "m15-fm-q2",
           "question": "Module pattern ka primary goal kya hai?",
-          "options": ["Implementation details hide karke clean public API dena", "Global variables badhana", "HTML parse karna", "Speed kam karna"],
+          "options": [
+            "Implementation details hide karke clean public API dena",
+            "Global variables badhana",
+            "HTML parse karna",
+            "Speed kam karna"
+          ],
           "correctIndex": 0,
           "explanation": "Encapsulation collisions aur accidental mutation rokta hai."
         },
         {
           "id": "m15-fm-q3",
           "question": "Deep inheritance trees se bachne ka popular design rule kya hai?",
-          "options": ["Global variables over functions", "Composition over inheritance", "eval over closures", "var over const"],
+          "options": [
+            "Global variables over functions",
+            "Composition over inheritance",
+            "eval over closures",
+            "var over const"
+          ],
           "correctIndex": 1,
           "explanation": "Small composable functions rigid hierarchies se zyada flexible hote hain."
         }

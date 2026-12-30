@@ -41,6 +41,10 @@ const MODULE_LOADERS: Record<string, () => Promise<{ default: unknown }>> = {
   m18: () => import('../data/modules/m18.json'),
   m19: () => import('../data/modules/m19.json'),
   m20: () => import('../data/modules/m20.json'),
+  m21: () => import('../data/modules/m21.json'),
+  m22: () => import('../data/modules/m22.json'),
+  m23: () => import('../data/modules/m23.json'),
+  m24: () => import('../data/modules/m24.json'),
 };
 
 @Injectable({ providedIn: 'root' })

@@ -15,7 +15,9 @@
       "difficulty": "Beginner",
       "runtimeBadge": "ECMAScript",
       "executionMode": "js",
-      "prerequisites": ["M02: Type Conversion"],
+      "prerequisites": [
+        "M02: Type Conversion"
+      ],
       "whatIsIt": "**Arithmetic Operators** math calculations karte hain (`+`, `-`, `*`, `/`, `%` remainder, `**` power). **Logical Operators** conditions combine karte hain:\n- **`&&` (AND):** Dono true hon tabhi true.\n- **`||` (OR):** Koi ek bhi true ho to true.\n- **`!` (NOT):** Boolean ulta kar deta hai.",
       "whyWeNeedIt": "Har coupon rule, login gate, voting check aur discount calculation arithmetic aur logical operators par depend karta hai.",
       "realWorldUse": "Checkout: `if (cartTotal >= 1000 && isMember) applyFreeDelivery();`",
@@ -91,7 +93,10 @@
       "miniChallenge": {
         "title": "Loan Eligibility Rule",
         "description": "Age >= 21 AND salary >= 30000 OR hasGuarantor true ho to eligible print karo.",
-        "requirements": ["`age = 24, salary = 25000, hasGuarantor = true`", "Print `Eligible: true`"],
+        "requirements": [
+          "`age = 24, salary = 25000, hasGuarantor = true`",
+          "Print `Eligible: true`"
+        ],
         "mode": "js",
         "starterCode": "const age = 24;\nconst salary = 25000;\nconst hasGuarantor = true;\n",
         "expectedOutput": "Eligible: true",
@@ -101,21 +106,36 @@
         {
           "id": "m03-l1-q1",
           "question": "`15 % 4` kya return karta hai?",
-          "options": ["3.75", "3", "4", "0"],
+          "options": [
+            "3.75",
+            "3",
+            "4",
+            "0"
+          ],
           "correctIndex": 1,
           "explanation": "15 ko 4 se divide karne par remainder `3` bachta hai."
         },
         {
           "id": "m03-l1-q2",
           "question": "`true && false || true` ka result kya hota hai?",
-          "options": ["false", "true", "undefined", "NaN"],
+          "options": [
+            "false",
+            "true",
+            "undefined",
+            "NaN"
+          ],
           "correctIndex": 1,
           "explanation": "`&&` pehle evaluate hota hai (`false`), phir `false || true` → `true`."
         },
         {
           "id": "m03-l1-q3",
           "question": "`2 ** 3` kya evaluate hota hai?",
-          "options": ["6", "8", "9", "5"],
+          "options": [
+            "6",
+            "8",
+            "9",
+            "5"
+          ],
           "correctIndex": 1,
           "explanation": "`**` exponent operator hai: 2³ = 8."
         }
@@ -132,7 +152,9 @@
       "difficulty": "Beginner",
       "runtimeBadge": "ECMAScript",
       "executionMode": "js",
-      "prerequisites": ["Arithmetic & Logical Operators"],
+      "prerequisites": [
+        "Arithmetic & Logical Operators"
+      ],
       "whatIsIt": "- **`==` (Loose Equality):** Type convert karke compare karta hai (`10 == '10'` → `true` — risky!).\n- **`===` (Strict Equality):** Value **AUR** Data Type dono match karta hai (`10 === '10'` → `false` — safe!).\n- **Compound Assignment:** `num += 5` shorthand hai `num = num + 5` ka.",
       "whyWeNeedIt": "Loose `==` unexpected matches (`'' == 0` is `true`!) banata hai. Production JS code mein **`===` mandatory standard** hai.",
       "realWorldUse": "Bank balance update (`balance -= withdrawAmt`) aur user role check (`role === 'admin'`).",
@@ -208,7 +230,10 @@
       "miniChallenge": {
         "title": "Exact Status Comparator",
         "description": "Compare `httpCode = '200'` against `200` strictly and numerically.",
-        "requirements": ["Print strict match", "Convert & print numeric match"],
+        "requirements": [
+          "Print strict match",
+          "Convert & print numeric match"
+        ],
         "mode": "js",
         "starterCode": "const httpCode = '200';\n",
         "expectedOutput": "Strict: false\nConverted: true",
@@ -218,21 +243,36 @@
         {
           "id": "m03-l2-q1",
           "question": "`0 === false` kya return karta hai?",
-          "options": ["true", "false", "undefined", "TypeError"],
+          "options": [
+            "true",
+            "false",
+            "undefined",
+            "TypeError"
+          ],
           "correctIndex": 1,
           "explanation": "Number `0` aur Boolean `false` ke types alag hain, isliye `===` returns `false`."
         },
         {
           "id": "m03-l2-q2",
           "question": "`let x = 8; x %= 3;` ke baad `x` kya hoga?",
-          "options": ["2", "2.6", "3", "5"],
+          "options": [
+            "2",
+            "2.6",
+            "3",
+            "5"
+          ],
           "correctIndex": 0,
           "explanation": "8 % 3 ka remainder `2` hota hai."
         },
         {
           "id": "m03-l2-q3",
           "question": "`'' == 0` true kyun hota hai?",
-          "options": ["Dono same type hain", "Loose equality empty string ko 0 mein coerce karti hai", "Syntax error", "Bug"],
+          "options": [
+            "Dono same type hain",
+            "Loose equality empty string ko 0 mein coerce karti hai",
+            "Syntax error",
+            "Bug"
+          ],
           "correctIndex": 1,
           "explanation": "`==` type coercion apply karta hai; `''` converts to `0`."
         }
@@ -249,7 +289,9 @@
       "difficulty": "Beginner",
       "runtimeBadge": "ECMAScript",
       "executionMode": "js",
-      "prerequisites": ["Comparison Operators"],
+      "prerequisites": [
+        "Comparison Operators"
+      ],
       "whatIsIt": "Control flow decide karta hai ki **kaunsa code block run hoga**:\n- **`if / else if / else`**: Ranges & complex boolean rules.\n- **`switch`**: Exact single-value matching (days, statuses, roles).\n- **Ternary (`cond ? A : B`)**: Short inline if-else expression.",
       "whyWeNeedIt": "Software har user ke liye same output nahi deta — admin, guest, student pass/fail, order status sab branching par chalte hain.",
       "realWorldUse": "Order status badges (`pending`, `shipped`, `delivered`) `switch` se clean dikhte hain; greeting banner (`isLogin ? 'Welcome' : 'Sign In'`) ternary se!",
@@ -325,7 +367,9 @@
       "miniChallenge": {
         "title": "Age Group Classifier",
         "description": "`age = 65` ko `<18` Minor, `<60` Adult, otherwise Senior Citizen classify karo.",
-        "requirements": ["Print `Group: Senior Citizen`"],
+        "requirements": [
+          "Print `Group: Senior Citizen`"
+        ],
         "mode": "js",
         "starterCode": "const age = 65;\n",
         "expectedOutput": "Group: Senior Citizen",
@@ -335,21 +379,36 @@
         {
           "id": "m03-l3-q1",
           "question": "`switch` case ke end mein `break;` kyun zaroori hai?",
-          "options": ["Syntax ke liye", "Fall-through rokne ke liye", "Performance double karne ke liye", "Zaroori nahi"],
+          "options": [
+            "Syntax ke liye",
+            "Fall-through rokne ke liye",
+            "Performance double karne ke liye",
+            "Zaroori nahi"
+          ],
           "correctIndex": 1,
           "explanation": "Bina `break;` ke agli cases bhi execute ho jaati hain."
         },
         {
           "id": "m03-l3-q2",
           "question": "`switch ('1') { case 1: ... }` match karega kya?",
-          "options": ["Haan", "Nahi (strict === comparison)", "Random", "Error"],
+          "options": [
+            "Haan",
+            "Nahi (strict === comparison)",
+            "Random",
+            "Error"
+          ],
           "correctIndex": 1,
           "explanation": "`'1' === 1` false hai."
         },
         {
           "id": "m03-l3-q3",
           "question": "Short single-line conditional assignment ke liye best syntax?",
-          "options": ["while loop", "Ternary (cond ? a : b)", "for..in", "try/catch"],
+          "options": [
+            "while loop",
+            "Ternary (cond ? a : b)",
+            "for..in",
+            "try/catch"
+          ],
           "correctIndex": 1,
           "explanation": "Ternary operator concise expressions ke liye ideal hai."
         }
@@ -366,7 +425,9 @@
       "difficulty": "Beginner",
       "runtimeBadge": "ECMAScript",
       "executionMode": "js",
-      "prerequisites": ["Comparison & Control Flow"],
+      "prerequisites": [
+        "Comparison & Control Flow"
+      ],
       "whatIsIt": "- **Optional Chaining (`?.`):** Nested property access karte waqt agar beech mein `null`/`undefined` mile to crash karne ke bajay **`undefined`** return karta hai.\n- **Nullish Coalescing (`??`):** Fallback value sirf tab deta hai jab left side **`null` ya `undefined`** ho — **`0`, `false`, aur `''` ko preserve karta hai!**",
       "whyWeNeedIt": "`user.address.city` crash ho jaata hai jab `address` missing ho. Aur `count || 10` galti se valid `0` stock ko `10` bana deta hai! `??` aur `?.` dono bugs khatam karte hain.",
       "realWorldUse": "API responses ke optional nested fields safely read karna: `const city = apiUser?.profile?.city ?? 'Not Provided';`",
@@ -378,7 +439,7 @@
         "description": "Original ZIP `19_ObjectFile.js` mein galat comment `'Delhi'` likha tha — run karke actual output **`0`** dekho!",
         "mode": "js",
         "runtimeBadge": "ECMAScript",
-        "code": "const user = { name: 'Mohit', location: { city: 'Delhi' } };\nconsole.log('City:', user.location?.city);\nconsole.log('Missing country:', user.location?.country);\nconsole.log('Deep safe:', user.company?.address?.zip ?? 'N/A');\n\nconst zeroStock = 0;\nconsole.log('With ?? :', zeroStock ?? 'Unknown'); // 0!\nconsole.log('With || :', zeroStock || 'Unknown'); // Unknown!",
+        "code": "const user = { name: 'Mohit', location: { city: 'Delhi' } };\nconsole.log('City:', user.location?.city);\n\n// ?.: safely returns undefined instead of throwing on missing nested objects\nconsole.log('Missing country:', user.location?.country);\nconsole.log('Deep safe:', user.company?.address?.zip ?? 'N/A');\n\nconst zeroStock = 0;\n\n// ??: falls back ONLY for null or undefined (preserves 0 and '')\nconsole.log('With ?? :', zeroStock ?? 'Unknown'); // 0!\n\n// ||: falls back for ANY falsy value (so 0 gets replaced!)\nconsole.log('With || :', zeroStock || 'Unknown'); // Unknown!",
         "expectedOutput": "City: Delhi\nMissing country: undefined\nDeep safe: N/A\nWith ?? : 0\nWith || : Unknown"
       },
       "realWorldExample": {
@@ -386,7 +447,7 @@
         "description": "`0%` valid discount ko `??` preserve karta hai, jabki missing `null` discount default `10` leta hai.",
         "mode": "js",
         "runtimeBadge": "ECMAScript",
-        "code": "const p1 = { name: 'Book', discount: 0 };\nconst p2 = { name: 'Pen', discount: null };\n\nconsole.log(p1.name, 'discount:', p1.discount ?? 10);\nconsole.log(p2.name, 'discount:', p2.discount ?? 10);",
+        "code": "const p1 = { name: 'Book', discount: 0 };\nconst p2 = { name: 'Pen', discount: null };\n\n// ??: keeps 0% discount intact while replacing null with default 10\nconsole.log(p1.name, 'discount:', p1.discount ?? 10);\nconsole.log(p2.name, 'discount:', p2.discount ?? 10);",
         "expectedOutput": "Book discount: 0\nPen discount: 10"
       },
       "stepByStepExecution": [
@@ -441,7 +502,10 @@
       "miniChallenge": {
         "title": "Config Merger Helper",
         "description": "Missing `timeout` default `5000` lo par `retries: 0` ko preserve karo.",
-        "requirements": ["Print `Retries: 0`", "Print `Timeout: 5000`"],
+        "requirements": [
+          "Print `Retries: 0`",
+          "Print `Timeout: 5000`"
+        ],
         "mode": "js",
         "starterCode": "const cfg = { retries: 0 };\n",
         "expectedOutput": "Retries: 0\nTimeout: 5000",
@@ -451,21 +515,36 @@
         {
           "id": "m03-l4-q1",
           "question": "`0 ?? 'Unknown City'` kya return karta hai?",
-          "options": ["'Unknown City'", "'Delhi'", "0", "false"],
+          "options": [
+            "'Unknown City'",
+            "'Delhi'",
+            "0",
+            "false"
+          ],
           "correctIndex": 2,
           "explanation": "`??` sirf `null` ya `undefined` par fallback karta hai — `0` nullish nahi hai!"
         },
         {
           "id": "m03-l4-q2",
           "question": "`const x = undefined; x?.name` kya deta hai?",
-          "options": ["TypeError", "undefined", "null", "''"],
+          "options": [
+            "TypeError",
+            "undefined",
+            "null",
+            "''"
+          ],
           "correctIndex": 1,
           "explanation": "`?.` crash karne ke bajay cleanly `undefined` return karta hai."
         },
         {
           "id": "m03-l4-q3",
           "question": "`'' || 'Guest'` vs `'' ?? 'Guest'` kya return karte hain?",
-          "options": ["Dono 'Guest'", "'Guest' aur ''", "'' aur 'Guest'", "Dono ''"],
+          "options": [
+            "Dono 'Guest'",
+            "'Guest' aur ''",
+            "'' aur 'Guest'",
+            "Dono ''"
+          ],
           "correctIndex": 1,
           "explanation": "`||` empty string ko falsy maan kar replace karta hai; `??` `''` preserve karta hai."
         }

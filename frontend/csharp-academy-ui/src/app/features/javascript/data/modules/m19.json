@@ -11,7 +11,10 @@
       "Safe environment configuration (`VITE_*` public vs server-only secrets) and `.gitignore` hygiene"
     ],
     "canBuild": "Reproducible npm projects, clean production bundles, and zero-secret-leak environment setups.",
-    "reusedConcepts": ["ES Modules (M13)", "Security Basics (M17)"],
+    "reusedConcepts": [
+      "ES Modules (M13)",
+      "Security Basics (M17)"
+    ],
     "nextChallenge": "Finish the academy in M20: Testing Fundamentals & Capstone Architecture!"
   },
   "lessons": [
@@ -26,7 +29,9 @@
       "difficulty": "Intermediate",
       "runtimeBadge": "Node.js",
       "executionMode": "js",
-      "prerequisites": ["JS Runtime Layers (M01)"],
+      "prerequisites": [
+        "JS Runtime Layers (M01)"
+      ],
       "diagramId": "build-pipeline",
       "learningObjectives": [
         "Distinguish `dependencies` (runtime) from `devDependencies` (build/test only).",
@@ -111,7 +116,9 @@
       "miniChallenge": {
         "title": "Check Ignored Paths",
         "description": "Verify `['node_modules', '.env']` are excluded before commit: `Blocked: 2`.",
-        "requirements": ["Use `Set`"],
+        "requirements": [
+          "Use `Set`"
+        ],
         "mode": "js",
         "starterCode": "const ignore = new Set(['node_modules', '.env', 'dist']);\nconst staged = ['src/app.ts', 'node_modules', '.env'];\n// count blocked\n",
         "expectedOutput": "Blocked: 2",
@@ -123,21 +130,36 @@
         {
           "id": "m19-np-q1",
           "question": "SemVer `^2.4.1` kaunse updates allow karta hai?",
-          "options": ["Major + Minor", "Patch only", "Minor + Patch (`< 3.0.0`)", "Any version"],
+          "options": [
+            "Major + Minor",
+            "Patch only",
+            "Minor + Patch (`< 3.0.0`)",
+            "Any version"
+          ],
           "correctIndex": 2,
           "explanation": "Caret (`^`) leftmost non-zero digit lock karta hai."
         },
         {
           "id": "m19-np-q2",
           "question": "Inmein se kaunsa folder Git mein commit **nahi** karna chahiye?",
-          "options": ["src/", "package.json", "package-lock.json", "node_modules/"],
+          "options": [
+            "src/",
+            "package.json",
+            "package-lock.json",
+            "node_modules/"
+          ],
           "correctIndex": 3,
           "explanation": "`node_modules/` reproducible install se banta hai; repo mein commit karna bloat hai."
         },
         {
           "id": "m19-np-q3",
           "question": "Sirf unit testing mein use hone wali library kis section mein rakhte hain?",
-          "options": ["devDependencies", "dependencies", "engines", "scripts"],
+          "options": [
+            "devDependencies",
+            "dependencies",
+            "engines",
+            "scripts"
+          ],
           "correctIndex": 0,
           "explanation": "Build/test/lint packages `devDependencies` mein jaate hain."
         }
@@ -154,7 +176,9 @@
       "difficulty": "Intermediate",
       "runtimeBadge": "Node.js",
       "executionMode": "js",
-      "prerequisites": ["npm & package.json"],
+      "prerequisites": [
+        "npm & package.json"
+      ],
       "diagramId": "build-pipeline",
       "learningObjectives": [
         "Explain **Transpilation** (TS/modern JS → browser-compatible JS) vs **Bundling** (merging & chunking modules).",
@@ -173,7 +197,7 @@
         "description": "Dekho unused exports drop hone se bundle size kitna chhota ho jata hai!",
         "mode": "js",
         "runtimeBadge": "ECMAScript",
-        "code": "const moduleExports = [\n  { name: 'add', kb: 1 },\n  { name: 'hugeUnusedChart', kb: 120 },\n  { name: 'formatInr', kb: 2 }\n];\nconst imported = new Set(['add', 'formatInr']);\n\nconst kept = moduleExports.filter((e) => imported.has(e.name));\nconst totalKb = kept.reduce((s, e) => s + e.kb, 0);\nconsole.log('Kept:', kept.map((e) => e.name).join(', '));\nconsole.log('Bundle KB:', totalKb, '(saved 120 KB!)');",
+        "code": "const moduleExports = [\n  { name: 'add', kb: 1 },\n  { name: 'hugeUnusedChart', kb: 120 },\n  { name: 'formatInr', kb: 2 }\n];\n\n// Set: stores unique values with O(1) membership checks via .has()\nconst imported = new Set(['add', 'formatInr']);\n\nconst kept = moduleExports.filter((e) => imported.has(e.name));\nconst totalKb = kept.reduce((s, e) => s + e.kb, 0);\nconsole.log('Kept:', kept.map((e) => e.name).join(', '));\nconsole.log('Bundle KB:', totalKb, '(saved 120 KB!)');",
         "expectedOutput": "Kept: add, formatInr\nBundle KB: 3 (saved 120 KB!)"
       },
       "realWorldExample": {
@@ -239,7 +263,9 @@
       "miniChallenge": {
         "title": "Compute Lazy Chunk Count",
         "description": "Count chunks > 30 KB from `[12, 43, 38, 19]`: `Heavy chunks: 2`.",
-        "requirements": ["Use `filter()`"],
+        "requirements": [
+          "Use `filter()`"
+        ],
         "mode": "js",
         "starterCode": "const sizes = [12, 43, 38, 19];\n// count > 30\n",
         "expectedOutput": "Heavy chunks: 2",
@@ -251,21 +277,36 @@
         {
           "id": "m19-vb-q1",
           "question": "Production filenames mein content hash (`main-ABCD.js`) kyun lagaya jata hai?",
-          "options": ["Safe cache busting on new deploys", "Smaller CSS", "SQL injection prevention", "Hides source code"],
+          "options": [
+            "Safe cache busting on new deploys",
+            "Smaller CSS",
+            "SQL injection prevention",
+            "Hides source code"
+          ],
           "correctIndex": 0,
           "explanation": "Browser cached files tabhi re-download karta hai jab content hash change ho."
         },
         {
           "id": "m19-vb-q2",
           "question": "Unused named exports bundle se remove karne ki process ko kya kehte hain?",
-          "options": ["Hoisting", "Tree-Shaking", "Polyfilling", "Bubbling"],
+          "options": [
+            "Hoisting",
+            "Tree-Shaking",
+            "Polyfilling",
+            "Bubbling"
+          ],
           "correctIndex": 1,
           "explanation": "Static ESM analysis dead code ko production output se strip kar deta hai."
         },
         {
           "id": "m19-vb-q3",
           "question": "TypeScript ko browser-runnable JavaScript mein convert karna kya kehlata hai?",
-          "options": ["Hashing", "Throttling", "Transpilation", "Hydration"],
+          "options": [
+            "Hashing",
+            "Throttling",
+            "Transpilation",
+            "Hydration"
+          ],
           "correctIndex": 2,
           "explanation": "Transpilers (`tsc`, `esbuild`, `Babel`) source syntax ko target JS mein compile karte hain."
         }
@@ -282,7 +323,10 @@
       "difficulty": "Intermediate",
       "runtimeBadge": "Node.js",
       "executionMode": "js",
-      "prerequisites": ["Auth & Security Basics (M17)", "Vite & Bundling"],
+      "prerequisites": [
+        "Auth & Security Basics (M17)",
+        "Vite & Bundling"
+      ],
       "diagramId": "security-layers",
       "learningObjectives": [
         "Explain why ANY `VITE_*` / Angular `environment.ts` value is **100% public** inside the built browser bundle.",
@@ -367,7 +411,9 @@
       "miniChallenge": {
         "title": "Validate Safe Base URL",
         "description": "`isHttps('https://api.in')` → `true`, `'http://api.in'` → `false`. Print `true | false`.",
-        "requirements": ["Use `new URL()`"],
+        "requirements": [
+          "Use `new URL()`"
+        ],
         "mode": "js",
         "starterCode": "const isHttps = (u) => false;\nconsole.log(`${isHttps('https://api.in')} | ${isHttps('http://api.in')}`);\n",
         "expectedOutput": "true | false",
@@ -379,21 +425,36 @@
         {
           "id": "m19-en-q1",
           "question": "`VITE_API_KEY` build ke baad browser users ko visible hota hai?",
-          "options": ["Nahi, encrypted rehta hai", "Haan, JS bundle mein public plaintext hota hai", "Sirf admin ko", "Sirf mobile par"],
+          "options": [
+            "Nahi, encrypted rehta hai",
+            "Haan, JS bundle mein public plaintext hota hai",
+            "Sirf admin ko",
+            "Sirf mobile par"
+          ],
           "correctIndex": 1,
           "explanation": "Frontend bundlers public env values directly shipped JS mein inline kar dete hain."
         },
         {
           "id": "m19-en-q2",
           "question": "Kaunsi file GitHub repo mein safe template ki tarah commit karni chahiye?",
-          "options": [".env", ".env.production.local", ".env.example (placeholders only)", "private.pem"],
+          "options": [
+            ".env",
+            ".env.production.local",
+            ".env.example (placeholders only)",
+            "private.pem"
+          ],
           "correctIndex": 2,
           "explanation": "`.env.example` teammates ko required keys batata hai bina real secrets expose kiye."
         },
         {
           "id": "m19-en-q3",
           "question": "Galti se pushed secret key ke liye sabse urgent action kya hai?",
-          "options": ["Comment out the line", "Rename the variable", "Ignore it", "Revoke & rotate the key immediately"],
+          "options": [
+            "Comment out the line",
+            "Rename the variable",
+            "Ignore it",
+            "Revoke & rotate the key immediately"
+          ],
           "correctIndex": 3,
           "explanation": "Git history se purani keys recover ki ja sakti hain — rotation mandatory hai."
         }

@@ -1,0 +1,779 @@
+{
+  "moduleCode": "M22",
+  "slug": "networking-offline-concurrency",
+  "title": "Networking, Offline Storage & Concurrency (CORS, WebSockets, IndexedDB, Workers)",
+  "track": "professional",
+  "confidenceMilestone": {
+    "title": "Production Networking, Offline Data & Concurrency Mastered",
+    "understands": [
+      "Debugging CORS errors, preflight `OPTIONS` requests, `Cache-Control`, and `ETag` revalidation",
+      "Choosing and managing real-time channels (WebSockets vs Server-Sent Events) with reconnect backoff",
+      "Designing async offline-first storage with `IndexedDB` vs 5MB sync `localStorage`",
+      "Offloading CPU-heavy loops to Web Workers so the main UI thread never freezes",
+      "Scheduling smooth 60fps UI animations with `requestAnimationFrame` and avoiding layout thrashing"
+    ],
+    "canBuild": "Resilient real-time, offline-capable, jank-free browser applications.",
+    "reusedConcepts": [
+      "Fetch & AbortController (M12)",
+      "localStorage & JSON (M13)",
+      "Event Loop (M14)",
+      "Performance (M16)"
+    ],
+    "nextChallenge": "Master Accessibility (a11y), Core Web Vitals, DevTools Profiling & Real Testing Depth in M23!"
+  },
+  "lessons": [
+    {
+      "slug": "cors-preflight-http-caching",
+      "moduleCode": "M22",
+      "moduleTitle": "Networking, Offline Storage & Concurrency (CORS, WebSockets, IndexedDB, Workers)",
+      "orderIndex": 1,
+      "title": "CORS, Preflight (OPTIONS), HTTP Caching & ETag",
+      "summary": "Browser CORS errors kyun deta hai (Postman mein kyun nahi?), preflight `OPTIONS` request kab jaati hai, aur `Cache-Control` / `ETag` caching kaise kaam karta hai!",
+      "durationMinutes": 14,
+      "difficulty": "Advanced",
+      "runtimeBadge": "Web API",
+      "executionMode": "js",
+      "prerequisites": [
+        "Fetch API & AbortController (M12)",
+        "Auth & CSRF (M17)"
+      ],
+      "diagramId": "runtime-layers",
+      "learningObjectives": [
+        "Explain why CORS is enforced by the browser (not the server) and how origins match.",
+        "Predict when a request triggers an `OPTIONS` preflight (custom headers, `PUT`/`DELETE`, JSON `Content-Type`).",
+        "Use `Cache-Control` and `ETag` / `304 Not Modified` mental models to cut wasted bandwidth."
+      ],
+      "realWorldProblem": "Frontend `https://app.example.com` se API `https://api.example.com` call karne par Postman 200 deta hai, par browser red **CORS policy blocked** error throw karta hai!",
+      "whatIsIt": "**CORS (Cross-Origin Resource Sharing)** browser ka security rule hai jo server ke response headers (`Access-Control-Allow-Origin`) dekh kar decide karta hai ki frontend JavaScript response padh sakti hai ya nahi. **HTTP Caching** headers (`Cache-Control`, `ETag`) browser ko batate hain ki purana response reuse karna safe hai ya server se verify karna hai.",
+      "whyWeNeedIt": "Production API integration mein sabse common bugs CORS headers, credentials cookies, aur stale cached responses se hote hain.",
+      "realWorldUse": "SPA talking to separate backend API (`amplify.app` → `tryasp.net`), CDN static asset caching (`max-age=31536000, immutable`), conditional API fetches with `If-None-Match`.",
+      "dailyLifeAnalogy": "CORS = society security gate — dusri colony ka visitor tabhi andar JS room tak pahunch sakta hai jab server (flat owner) explicitly permission slip (`Access-Control-Allow-Origin`) de!",
+      "howItWorksInternally": "Origin = `scheme + host + port` (teeno exact match hone chahiye). Simple requests (`GET`/`POST` with safe headers) direct jaati hain. Non-simple requests (`Authorization`, `Content-Type: application/json`, `PUT`/`DELETE`) ke pehle browser automatic **`OPTIONS` preflight** bhejta hai. Caching ke liye server `ETag: \"v1\"` deta hai; next time browser `If-None-Match: \"v1\"` bhejta hai — unchanged ho to server body bheje bina `304 Not Modified` return karta hai.",
+      "syntax": "// Server response headers (conceptual):\n// Access-Control-Allow-Origin: https://app.example.com\n// Access-Control-Allow-Credentials: true\n// Cache-Control: public, max-age=300\n// ETag: \"abc123\"",
+      "basicExample": {
+        "title": "Origin Matcher & Preflight Detector",
+        "description": "Koi API call same-origin hai ya preflight `OPTIONS` trigger karegi — pure JS mein check karo!",
+        "mode": "js",
+        "runtimeBadge": "Web API",
+        "code": "function isSameOrigin(urlA, urlB) {\n  return new URL(urlA).origin === new URL(urlB).origin;\n}\n\nfunction needsPreflight(method, headers = {}) {\n  const m = method.toUpperCase();\n  if (!['GET', 'HEAD', 'POST'].includes(m)) return true;\n  const keys = Object.keys(headers).map((k) => k.toLowerCase());\n  if (keys.includes('authorization')) return true;\n  const ct = String(headers['Content-Type'] || headers['content-type'] || '');\n  if (ct && ct.includes('application/json')) return true;\n  return false;\n}\n\nconsole.log('Same origin:', isSameOrigin('http://localhost:4200/a', 'http://localhost:5080/api'));\nconsole.log('Simple GET:', needsPreflight('GET'));\nconsole.log('JSON POST:', needsPreflight('POST', { 'Content-Type': 'application/json' }));\nconsole.log('Auth GET:', needsPreflight('GET', { Authorization: 'Bearer x' }));",
+        "expectedOutput": "Same origin: false\nSimple GET: false\nJSON POST: true\nAuth GET: true"
+      },
+      "realWorldExample": {
+        "title": "ETag Conditional Cache Simulation (304 Not Modified)",
+        "description": "Same ETag hone par cached data reuse karo bina full payload transfer ke!",
+        "mode": "js",
+        "runtimeBadge": "Web API",
+        "code": "function handleFetch(cache, serverData, serverEtag) {\n  if (cache && cache.etag === serverEtag) {\n    return { status: 304, source: 'cache', data: cache.data };\n  }\n  return { status: 200, source: 'network', data: serverData, etag: serverEtag };\n}\n\nconst first = handleFetch(null, { items: 5 }, '\"v1\"');\nconsole.log(first.status, first.source, first.etag);\nconst second = handleFetch(first, { items: 5 }, '\"v1\"');\nconsole.log(second.status, second.source, second.data.items);\nconst third = handleFetch(first, { items: 6 }, '\"v2\"');\nconsole.log(third.status, third.source, third.data.items);",
+        "expectedOutput": "200 network \"v1\"\n304 cache 5\n200 network 6"
+      },
+      "stepByStepExecution": [
+        "Different ports (`4200` vs `5080`) = different origins → CORS applies.",
+        "`Content-Type: application/json` ya `Authorization` header preflight `OPTIONS` trigger karta hai.",
+        "Matching `ETag` par server `304 Not Modified` dekar bandwidth bachata hai."
+      ],
+      "expectedOutput": "Same origin: false\nSimple GET: false\nJSON POST: true\nAuth GET: true",
+      "commonMistakes": [
+        {
+          "title": "`Access-Control-Allow-Origin: *` ko `credentials: 'include'` ke saath use karna",
+          "explanation": "Browser security rule wildcard `*` + cookies/credentials ko **strictly reject** karta hai! Exact origin echo karna padta hai.",
+          "wrongCode": "// Server: Allow-Origin: * AND Allow-Credentials: true -> BLOCKED!",
+          "fixedCode": "// Server: Allow-Origin: https://app.example.com AND Allow-Credentials: true"
+        },
+        {
+          "title": "Frontend se `mode: 'no-cors'` lagakar CORS \"fix\" karne ki koshish",
+          "explanation": "`no-cors` opaque response deta hai jiska body/status JavaScript padh hi nahi sakti!",
+          "wrongCode": "fetch('https://api.example.com/data', { mode: 'no-cors' });",
+          "fixedCode": "// Fix CORS headers on the backend API server properly"
+        }
+      ],
+      "bestPractices": [
+        "Keep allowed origins in an explicit allowlist on the backend (never blind reflect in prod with credentials).",
+        "Cache hashed static bundles with `max-age=31536000, immutable` and API responses carefully with `ETag` or short `max-age`."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "Postman mein API kaam karti hai par browser mein CORS error aata hai — kyun?",
+          "answer": "CORS **browser security policy** hai. Postman same-origin policy enforce nahi karta, isliye direct request 200 dikhati hai. Fix hamesha server response headers (ya same-origin proxy) par hota hai.",
+          "difficulty": "Intermediate"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m22-cors-ex1",
+          "title": "Origin Comparison Helper",
+          "difficulty": "Beginner",
+          "prompt": "Check karo ki `https://a.com:443/x` aur `https://a.com/y` same origin hain (`true`), aur `http://a.com/y` different (`false`). Print:\n`true | false`",
+          "mode": "js",
+          "starterCode": "const sameOrigin = (a, b) => {\n  // compare URL origins\n};\nconsole.log(`${sameOrigin('https://a.com:443/x', 'https://a.com/y')} | ${sameOrigin('https://a.com/x', 'http://a.com/y')}`);\n",
+          "expectedOutput": "true | false",
+          "hint": "`new URL(a).origin === new URL(b).origin` (default HTTPS port 443 auto-normalizes!)",
+          "solutionCode": "const sameOrigin = (a, b) => new URL(a).origin === new URL(b).origin;\nconsole.log(`${sameOrigin('https://a.com:443/x', 'https://a.com/y')} | ${sameOrigin('https://a.com/x', 'http://a.com/y')}`);",
+          "solutionExplanation": "`URL.origin` scheme, host, aur normalized default port compare karta hai.",
+          "points": 10
+        },
+        {
+          "id": "m22-cors-ex2",
+          "title": "Parse Cache-Control max-age",
+          "difficulty": "Intermediate",
+          "prompt": "`'public, max-age=300, must-revalidate'` se `max-age` seconds (`300`) extract karke print karo.",
+          "mode": "js",
+          "starterCode": "const header = 'public, max-age=300, must-revalidate';\n// extract max-age number\n",
+          "expectedOutput": "300",
+          "hint": "`Number(header.match(/max-age=(\\d+)/)?.[1] ?? 0)`",
+          "solutionCode": "const header = 'public, max-age=300, must-revalidate';\nconst maxAge = Number(header.match(/max-age=(\\d+)/)?.[1] ?? 0);\nconsole.log(maxAge);",
+          "solutionExplanation": "Safe optional chaining + numeric fallback parses `Cache-Control` cleanly.",
+          "points": 15
+        }
+      ],
+      "miniChallenge": {
+        "title": "Allowlist Origin Validator",
+        "description": "`allowList` (`['https://app.com', 'http://localhost:4200']`) check karke `'https://evil.com'` block aur `'https://app.com'` allow karo:\n`allow | block`",
+        "requirements": [
+          "Use `Set.has()` for exact origin match"
+        ],
+        "mode": "js",
+        "starterCode": "const allowed = new Set(['https://app.com', 'http://localhost:4200']);\nconst check = (origin) => 'todo';\nconsole.log(`${check('https://app.com')} | ${check('https://evil.com')}`);\n",
+        "expectedOutput": "allow | block",
+        "solutionCode": "const allowed = new Set(['https://app.com', 'http://localhost:4200']);\nconst check = (origin) => (allowed.has(origin) ? 'allow' : 'block');\nconsole.log(`${check('https://app.com')} | ${check('https://evil.com')}`);"
+      },
+      "whatCanYouBuildNow": "Solid debugging intuition for cross-origin APIs, auth cookies, preflight requests, and smart caching.",
+      "nextLessonConnection": "Ab real-time updates (chat, live dashboards, notifications) seekhte hain: **WebSockets & SSE**!",
+      "quizzes": [
+        {
+          "id": "m22-cors-q1",
+          "question": "Kaunsa HTTP status code batata hai ki browser ka cached ETag version abhi fresh hai?",
+          "options": [
+            "200 OK",
+            "301 Moved Permanently",
+            "304 Not Modified",
+            "403 Forbidden"
+          ],
+          "correctIndex": 2,
+          "explanation": "`304 Not Modified` empty body return karke cached response reuse karne ko bolta hai."
+        },
+        {
+          "id": "m22-cors-q2",
+          "question": "`Allow-Origin: *` kis case mein browser reject karta hai?",
+          "options": [
+            "GET requests",
+            "Responses with JSON",
+            "Requests with `credentials: 'include'` (cookies)",
+            "HTTP/2 connections"
+          ],
+          "correctIndex": 2,
+          "explanation": "Credentials ke saath exact origin match mandatory hai — wildcard `*` allowed nahi."
+        },
+        {
+          "id": "m22-cors-q3",
+          "question": "Kaunsi header pair origin check karti hai?",
+          "options": [
+            "scheme + host + port",
+            "host + path",
+            "method + host",
+            "query + hash"
+          ],
+          "correctIndex": 0,
+          "explanation": "Origin exact `protocol + hostname + port` se banta hai."
+        }
+      ]
+    },
+    {
+      "slug": "websockets-and-sse-realtime",
+      "moduleCode": "M22",
+      "moduleTitle": "Networking, Offline Storage & Concurrency (CORS, WebSockets, IndexedDB, Workers)",
+      "orderIndex": 2,
+      "title": "Real-Time JS: WebSockets & Server-Sent Events (SSE)",
+      "summary": "Live notifications, chat, stock tickers aur AI streaming: kab WebSocket chunein, kab SSE (`EventSource`), aur exponential reconnect backoff!",
+      "durationMinutes": 13,
+      "difficulty": "Advanced",
+      "runtimeBadge": "Web API",
+      "executionMode": "js",
+      "prerequisites": [
+        "Promises & async/await (M12)",
+        "Timers & Cleanup (M11)"
+      ],
+      "diagramId": "timer-flow",
+      "learningObjectives": [
+        "Choose between polling, SSE (one-way server→client), and WebSockets (two-way full-duplex).",
+        "Implement capped exponential backoff for reconnecting dropped streams.",
+        "Always close sockets/EventSource and clear reconnect timers on component cleanup."
+      ],
+      "realWorldProblem": "Har 1 second mein `setInterval(() => fetch('/notifications'))` bhejne se server overload aur battery drain hota hai, phir bhi updates delayed rehte hain.",
+      "whatIsIt": "**WebSocket (`wss://`)** ek persistent two-way (full-duplex) TCP connection hai. **Server-Sent Events (`EventSource`)** standard HTTP par one-way (server → browser) streaming hai with built-in auto-reconnect.",
+      "whyWeNeedIt": "Chat apps, live dashboards, collaborative docs, notifications, aur token-by-token AI responses bina wasteful polling ke deliver karne ke liye.",
+      "realWorldUse": "Stock/crypto prices, live order tracking, chat messages, CI build log streaming, LLM streaming responses.",
+      "dailyLifeAnalogy": "Polling = baar-baar shop par jaakar poochna 'order aaya?'. **SSE** = radio broadcast (sirf sunna). **WebSocket** = phone call (dono taraf se real-time baat!).",
+      "howItWorksInternally": "WebSocket HTTP `Upgrade: websocket` handshake ke baad single TCP socket open rakhta hai. SSE simple HTTP `text/event-stream` response keep-alive karta hai aur drop hone par browser automatic reconnect + `Last-Event-ID` bhejta hai.",
+      "syntax": "// SSE (one-way):\nconst es = new EventSource('/api/stream');\nes.onmessage = (e) => console.log(JSON.parse(e.data));\n// es.close();\n\n// WebSocket (two-way):\nconst ws = new WebSocket('wss://example.com/ws');\nws.onmessage = (e) => console.log(e.data);",
+      "basicExample": {
+        "title": "Exponential Reconnect Backoff Calculator",
+        "description": "Server down hone par har 100ms mein spam mat karo — delay progressively double karo with a safe cap!",
+        "mode": "js",
+        "runtimeBadge": "Web API",
+        "code": "function getBackoffDelay(attempt, baseMs = 500, capMs = 8000) {\n  return Math.min(capMs, baseMs * 2 ** attempt);\n}\n\nfor (let attempt = 0; attempt <= 5; attempt++) {\n  console.log(`Attempt ${attempt}: wait ${getBackoffDelay(attempt)}ms`);\n}",
+        "expectedOutput": "Attempt 0: wait 500ms\nAttempt 1: wait 1000ms\nAttempt 2: wait 2000ms\nAttempt 3: wait 4000ms\nAttempt 4: wait 8000ms\nAttempt 5: wait 8000ms"
+      },
+      "realWorldExample": {
+        "title": "Simulated Event Stream Consumer with Cleanup",
+        "description": "Message subscription aur clean unsubscribe pattern (memory leaks zero!).",
+        "mode": "js",
+        "runtimeBadge": "Web API",
+        "code": "function createMockStream(onMessage) {\n  const events = [\n    { type: 'status', text: 'Order confirmed' },\n    { type: 'status', text: 'Packed' },\n    { type: 'status', text: 'Out for delivery' }\n  ];\n  let active = true;\n  events.forEach((evt, i) => {\n    // setTimeout(): schedules a callback to run once after at least N milliseconds\n    setTimeout(() => { if (active) onMessage(evt); }, i * 20);\n  });\n  return () => { active = false; console.log('Stream closed cleanly'); };\n}\n\nconst close = createMockStream((e) => console.log(e.type + ':', e.text));\n\n// setTimeout(): schedules a callback to run once after at least N milliseconds\nsetTimeout(() => close(), 100);",
+        "expectedOutput": "status: Order confirmed\nstatus: Packed\nstatus: Out for delivery\nStream closed cleanly"
+      },
+      "stepByStepExecution": [
+        "Initial retry waits `500ms`, then doubles (`1000`, `2000`, `4000`).",
+        "`Math.min(capMs, ...)` prevents runaway multi-hour waits.",
+        "Calling `close()` flips `active = false` so late events never mutate destroyed UI."
+      ],
+      "expectedOutput": "Attempt 0: wait 500ms\nAttempt 1: wait 1000ms\nAttempt 2: wait 2000ms\nAttempt 3: wait 4000ms\nAttempt 4: wait 8000ms\nAttempt 5: wait 8000ms",
+      "commonMistakes": [
+        {
+          "title": "Route change / component destroy par socket close na karna",
+          "explanation": "Har visit par ek extra live socket khul jata hai → duplicate events & memory leak!",
+          "wrongCode": "new WebSocket('wss://app/ws'); // never closed",
+          "fixedCode": "onDestroy(() => ws.close());"
+        }
+      ],
+      "bestPractices": [
+        "Use **SSE** for server-to-client feeds (notifications, AI streaming, live logs) — simpler proxies & auto-reconnect!",
+        "Use **WebSockets** only when low-latency bidirectional messaging (chat, games, live collaboration) is required.",
+        "Always add jitter in production reconnect backoff so thousands of clients don't hit the server at the exact same millisecond."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "Kab SSE use karna better hai WebSocket se?",
+          "answer": "Jab updates sirf **server → browser** hon (notifications, live ticker, AI text stream). SSE plain HTTP/HTTPS, firewall-friendly, aur built-in auto-reconnect deta hai.",
+          "difficulty": "Intermediate"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m22-ws-ex1",
+          "title": "Parse Incoming SSE Line",
+          "difficulty": "Beginner",
+          "prompt": "`'data: {\"count\":42}'` line se JSON object parse karke `42` print karo.",
+          "mode": "js",
+          "starterCode": "const raw = 'data: {\"count\":42}';\n// strip 'data: ' and parse JSON\n",
+          "expectedOutput": "42",
+          "hint": "`JSON.parse(raw.replace(/^data:\\s*/, '')).count`",
+          "solutionCode": "const raw = 'data: {\"count\":42}';\nconst payload = JSON.parse(raw.replace(/^data:\\s*/, ''));\nconsole.log(payload.count);",
+          "solutionExplanation": "SSE payloads always prefix lines with `data: ` before JSON content.",
+          "points": 10
+        },
+        {
+          "id": "m22-ws-ex2",
+          "title": "Cap Retry Attempts",
+          "difficulty": "Intermediate",
+          "prompt": "`shouldReconnect(attempt, max)` function banao jo `0, 1, 2` par `true` aur `3` par `false` de (max = 3). Print:\n`true | false`",
+          "mode": "js",
+          "starterCode": "const shouldReconnect = (attempt, max) => false;\nconsole.log(`${shouldReconnect(2, 3)} | ${shouldReconnect(3, 3)}`);\n",
+          "expectedOutput": "true | false",
+          "hint": "`attempt < max`",
+          "solutionCode": "const shouldReconnect = (attempt, max) => attempt < max;\nconsole.log(`${shouldReconnect(2, 3)} | ${shouldReconnect(3, 3)}`);",
+          "solutionExplanation": "Bounded retry count prevents infinite reconnect loops on permanent auth/server failures.",
+          "points": 15
+        }
+      ],
+      "miniChallenge": {
+        "title": "Channel Router for Socket Messages",
+        "description": "Message `{ channel: 'orders', id: 7 }` ko handler map ke through route karke print karo:\n`Order #7 updated`",
+        "requirements": [
+          "Use a `Map` or object handler registry",
+          "Guard missing channels"
+        ],
+        "mode": "js",
+        "starterCode": "const handlers = {\n  orders: (msg) => console.log(`Order #${msg.id} updated`)\n};\nfunction dispatch(msg) {\n  // call matching handler safely\n}\ndispatch({ channel: 'orders', id: 7 });\n",
+        "expectedOutput": "Order #7 updated",
+        "solutionCode": "const handlers = {\n  orders: (msg) => console.log(`Order #${msg.id} updated`)\n};\nfunction dispatch(msg) {\n  const fn = handlers[msg.channel];\n  if (fn) fn(msg);\n}\ndispatch({ channel: 'orders', id: 7 });"
+      },
+      "whatCanYouBuildNow": "Live notification feeds, resilient auto-reconnecting dashboards, and real-time chat clients.",
+      "nextLessonConnection": "Ab 5MB `localStorage` limit se aage badhte hain: **IndexedDB & Offline-First Patterns**!",
+      "quizzes": [
+        {
+          "id": "m22-ws-q1",
+          "question": "Kaunsa protocol built-in full-duplex (two-way) real-time communication deta hai?",
+          "options": [
+            "REST GET",
+            "SSE",
+            "WebSocket",
+            "JSONP"
+          ],
+          "correctIndex": 2,
+          "explanation": "WebSocket ek single persistent TCP connection par dono direction mein real-time data bhejta hai."
+        },
+        {
+          "id": "m22-ws-q2",
+          "question": "Exponential backoff mein `capMs` kyun lagate hain?",
+          "options": [
+            "Delay ko 0 karne ke liye",
+            "Wait time ko excessive hours tak badhne se rokne ke liye",
+            "CORS bypass karne ke liye",
+            "JSON compress karne ke liye"
+          ],
+          "correctIndex": 1,
+          "explanation": "Cap se reasonable upper wait (e.g., 30s) fix rehta hai."
+        },
+        {
+          "id": "m22-ws-q3",
+          "question": "Server-Sent Events (`EventSource`) ki direction kya hoti hai?",
+          "options": [
+            "Client → Server only",
+            "Server → Client (one-way)",
+            "Peer-to-Peer",
+            "UDP multicast"
+          ],
+          "correctIndex": 1,
+          "explanation": "SSE server se browser ko HTTP stream ke through events push karta hai."
+        }
+      ]
+    },
+    {
+      "slug": "indexeddb-offline-storage",
+      "moduleCode": "M22",
+      "moduleTitle": "Networking, Offline Storage & Concurrency (CORS, WebSockets, IndexedDB, Workers)",
+      "orderIndex": 3,
+      "title": "IndexedDB & Offline-First Data Patterns",
+      "summary": "Large client-side datasets, binary blobs, async transactions, aur `localStorage` (5MB sync) se IndexedDB kab upgrade karein!",
+      "durationMinutes": 13,
+      "difficulty": "Advanced",
+      "runtimeBadge": "Web API",
+      "executionMode": "js",
+      "prerequisites": [
+        "localStorage & JSON (M13)",
+        "Promises (M12)"
+      ],
+      "diagramId": "storage-compare",
+      "learningObjectives": [
+        "Compare `localStorage`, `sessionStorage`, Cookies, and `IndexedDB` clearly.",
+        "Understand IndexedDB core concepts: Database version, Object Store, KeyPath, Index, Transaction.",
+        "Design an offline write-queue pattern that syncs cleanly once back online."
+      ],
+      "realWorldProblem": "`localStorage` synchronous hai (UI thread block karta hai), sirf ~5MB hold karta hai, aur har object ko `JSON.stringify` karna padta hai — offline CRM/notes app ke liye kaafi nahi!",
+      "whatIsIt": "**`IndexedDB`** browser ka built-in asynchronous NoSQL object database hai jo hundreds of MBs structured data, indexes, aur binary Files/Blobs store kar sakta hai.",
+      "whyWeNeedIt": "Offline-first apps, large search caches, PWA drafts, aur UI-blocking `JSON.parse()` se bachne ke liye.",
+      "realWorldUse": "Offline task/note editors, cached product catalogs, WhatsApp Web local message history, pending API sync queues.",
+      "dailyLifeAnalogy": "`localStorage` = pocket diary (fast, chhoti, ek line mein ek text). **`IndexedDB`** = proper office filing cabinet with indexed drawers!",
+      "howItWorksInternally": "Operations **transactions** (`readonly` / `readwrite`) ke andar async run hote hain. Schema changes sirf `onupgradeneeded` event mein version bump (`open('appDb', 2)`) karke hoti hain. Data **structured clone algorithm** se store hota hai (Dates, Maps, Sets, Blobs directly supported!).",
+      "syntax": "const req = indexedDB.open('academyDB', 1);\nreq.onupgradeneeded = (e) => {\n  const db = e.target.result;\n  db.createObjectStore('notes', { keyPath: 'id' });\n};\n// Transaction: db.transaction('notes', 'readwrite').objectStore('notes').put(note);",
+      "basicExample": {
+        "title": "Async Key-Value Store Wrapper (Repository Pattern)",
+        "description": "UI code direct storage APIs par depend nahi karta — async Promise wrapper se test aur swap easy ho jata hai!",
+        "mode": "js",
+        "runtimeBadge": "Web API",
+        "code": "function createAsyncRepo(initial = []) {\n  // Map: ordered key-value collection supporting any key type with O(1) lookup\n  const store = new Map(initial.map((item) => [item.id, structuredClone(item)]));\n  return {\n    async put(item) {\n      // structuredClone(): creates a true deep copy including nested objects, Dates, Maps, and Sets\n      store.set(item.id, structuredClone(item));\n      return item.id;\n    },\n    async get(id) {\n      return store.has(id) ? structuredClone(store.get(id)) : null;\n    },\n    async getAll() {\n      return [...store.values()].map((x) => structuredClone(x));\n    }\n  };\n}\n\n(async () => {\n  const repo = createAsyncRepo();\n  await repo.put({ id: 'n1', title: 'Study IndexedDB', createdAt: new Date(2026, 0, 1) });\n  const item = await repo.get('n1');\n  console.log(item.title, '| Date instance:', item.createdAt instanceof Date);\n})();",
+        "expectedOutput": "Study IndexedDB | Date instance: true"
+      },
+      "realWorldExample": {
+        "title": "Offline Mutation Queue (Sync When Online)",
+        "description": "Network offline ho to writes queue karo, online aate hi FIFO order mein flush karo!",
+        "mode": "js",
+        "runtimeBadge": "Web API",
+        "code": "const queue = [];\nfunction saveAction(action) {\n  queue.push({ ...action, queuedAt: Date.now() });\n}\nasync function flushQueue(sendFn) {\n  let synced = 0;\n  while (queue.length > 0) {\n    const next = queue[0];\n    await sendFn(next);\n    queue.shift();\n    synced++;\n  }\n  return synced;\n}\n\nsaveAction({ type: 'COMPLETE_LESSON', slug: 'indexeddb' });\nsaveAction({ type: 'SAVE_NOTE', id: 'n1' });\nflushQueue(async (a) => console.log('Synced:', a.type)).then((n) => console.log('Total:', n));",
+        "expectedOutput": "Synced: COMPLETE_LESSON\nSynced: SAVE_NOTE\nTotal: 2"
+      },
+      "stepByStepExecution": [
+        "`structuredClone()` IndexedDB ka native cloning behavior simulate karta hai (`Date` preserved!).",
+        "Failed sync item `queue.shift()` se pehle fail hoga, isliye data lost nahi hota.",
+        "Online event par FIFO queue sequential flush karke ordering preserve karti hai."
+      ],
+      "expectedOutput": "Study IndexedDB | Date instance: true",
+      "commonMistakes": [
+        {
+          "title": "IndexedDB mein `onupgradeneeded` ke bahar `createObjectStore()` call karna",
+          "explanation": "Schema sirf version upgrade transaction mein hi badal sakta hai — warna `InvalidStateError` throw hota hai.",
+          "wrongCode": "req.onsuccess = () => req.result.createObjectStore('notes');",
+          "fixedCode": "req.onupgradeneeded = () => req.result.createObjectStore('notes', { keyPath: 'id' });"
+        }
+      ],
+      "bestPractices": [
+        "Small settings (theme, language, UI flags) → `localStorage`. Large datasets/blobs/offline queues → `IndexedDB`.",
+        "Wrap IndexedDB behind a clean async repository so mocking in unit tests stays effortless."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "`localStorage` vs `IndexedDB` kab kaunsa choose karoge?",
+          "answer": "Tiny sync key-value strings (< few KB, e.g. theme) ke liye `localStorage`. Large structured data, indexes, binary files, ya non-blocking async writes ke liye `IndexedDB`.",
+          "difficulty": "Intermediate"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m22-idb-ex1",
+          "title": "Storage Picker Helper",
+          "difficulty": "Beginner",
+          "prompt": "`pickStorage(sizeKB, hasBinary)` banao: binary ya `sizeKB > 100` ho to `'IndexedDB'`, warna `'localStorage'`. Print:\n`localStorage | IndexedDB`",
+          "mode": "js",
+          "starterCode": "const pickStorage = (sizeKB, hasBinary) => 'todo';\nconsole.log(`${pickStorage(2, false)} | ${pickStorage(500, false)}`);\n",
+          "expectedOutput": "localStorage | IndexedDB",
+          "hint": "`hasBinary || sizeKB > 100 ? 'IndexedDB' : 'localStorage'`",
+          "solutionCode": "const pickStorage = (sizeKB, hasBinary) => (hasBinary || sizeKB > 100 ? 'IndexedDB' : 'localStorage');\nconsole.log(`${pickStorage(2, false)} | ${pickStorage(500, false)}`);",
+          "solutionExplanation": "Large payloads aur binary blobs ke liye hamesha async `IndexedDB` prefer karo.",
+          "points": 10
+        },
+        {
+          "id": "m22-idb-ex2",
+          "title": "Safe Version Migration Step",
+          "difficulty": "Intermediate",
+          "prompt": "Version `0` se `2` upgrade par missing steps apply karke print karo:\n`v1:notes,v2:index`",
+          "mode": "js",
+          "starterCode": "function migrate(oldVersion) {\n  const applied = [];\n  // apply v1 and v2 migrations if needed\n  return applied.join(',');\n}\nconsole.log(migrate(0));\n",
+          "expectedOutput": "v1:notes,v2:index",
+          "hint": "`if (oldVersion < 1) applied.push('v1:notes'); if (oldVersion < 2) applied.push('v2:index');`",
+          "solutionCode": "function migrate(oldVersion) {\n  const applied = [];\n  if (oldVersion < 1) applied.push('v1:notes');\n  if (oldVersion < 2) applied.push('v2:index');\n  return applied.join(',');\n}\nconsole.log(migrate(0));",
+          "solutionExplanation": "Cumulative `if (oldVersion < N)` migrations fresh installs aur old users dono ko safely latest schema par le jaati hain.",
+          "points": 15
+        }
+      ],
+      "miniChallenge": {
+        "title": "Conflict Resolution: Latest Timestamp Wins",
+        "description": "Local aur server record compare karke newer `updatedAt` wala `title` print karo (`Server v2`).",
+        "requirements": [
+          "Compare numeric `updatedAt` timestamps"
+        ],
+        "mode": "js",
+        "starterCode": "const local = { title: 'Local v1', updatedAt: 1000 };\nconst server = { title: 'Server v2', updatedAt: 2000 };\n// print winning title\n",
+        "expectedOutput": "Server v2",
+        "solutionCode": "const local = { title: 'Local v1', updatedAt: 1000 };\nconst server = { title: 'Server v2', updatedAt: 2000 };\nconst winner = server.updatedAt >= local.updatedAt ? server : local;\nconsole.log(winner.title);"
+      },
+      "whatCanYouBuildNow": "Offline-capable note apps, cached catalogs, and reliable pending-action sync queues.",
+      "nextLessonConnection": "Ab heavy JS calculations ko UI thread se bahar nikaalte hain: **Web Workers**!",
+      "quizzes": [
+        {
+          "id": "m22-idb-q1",
+          "question": "`IndexedDB` schema changes kis event ke andar allowed hoti hain?",
+          "options": [
+            "onsuccess",
+            "onupgradeneeded",
+            "onerror",
+            "DOMContentLoaded"
+          ],
+          "correctIndex": 1,
+          "explanation": "Object stores aur indexes sirf `onupgradeneeded` version-change transaction mein create/modify hote hain."
+        },
+        {
+          "id": "m22-idb-q2",
+          "question": "`localStorage` vs `IndexedDB` — kaunsa synchronous (UI-blocking) hai?",
+          "options": [
+            "localStorage",
+            "IndexedDB",
+            "Dono async hain",
+            "Dono sync hain"
+          ],
+          "correctIndex": 0,
+          "explanation": "`localStorage` synchronous main-thread I/O karta hai; `IndexedDB` asynchronous hai."
+        },
+        {
+          "id": "m22-idb-q3",
+          "question": "`IndexedDB` objects ko save karne ke liye internally kaunsa algorithm use karta hai?",
+          "options": [
+            "eval()",
+            "JSON.stringify only",
+            "Structured clone algorithm",
+            "Base64 encoding"
+          ],
+          "correctIndex": 2,
+          "explanation": "Structured clone Dates, Maps, Sets, aur binary Blobs ko bina data loss preserve karta hai."
+        }
+      ]
+    },
+    {
+      "slug": "web-workers-off-main-thread",
+      "moduleCode": "M22",
+      "moduleTitle": "Networking, Offline Storage & Concurrency (CORS, WebSockets, IndexedDB, Workers)",
+      "orderIndex": 4,
+      "title": "Web Workers & Non-Blocking Heavy Computation",
+      "summary": "Heavy CSV parsing, sorting, image filters ko background thread par chalao — taaki button clicks aur scrolling kabhi freeze na hon!",
+      "durationMinutes": 13,
+      "difficulty": "Advanced",
+      "runtimeBadge": "Web API",
+      "executionMode": "js",
+      "prerequisites": [
+        "Event Loop (M14)",
+        "Promises (M12)"
+      ],
+      "diagramId": "event-loop",
+      "learningObjectives": [
+        "Explain what Web Workers can and cannot access (no DOM / `window`).",
+        "Communicate cleanly with `postMessage` / `onmessage` and wrap worker jobs in Promises.",
+        "Use Transferable Objects (`ArrayBuffer`) concept to avoid expensive copies."
+      ],
+      "realWorldProblem": "Main thread par 500,000 rows sort ya PDF/CSV parse karne se poora page 3 seconds ke liye freeze ho jata hai — user click bhi nahi kar pata!",
+      "whatIsIt": "**Web Worker** browser mein alag OS/CPU thread par JavaScript run karne ka API hai jo main UI thread ko free rakhta hai.",
+      "whyWeNeedIt": "Responsive 60fps UI during CPU-heavy tasks (Excel/CSV parsing, cryptography, image processing, large client-side search indexes).",
+      "realWorldUse": "Code editor syntax highlighting (Monaco itself uses Web Workers!), image compression, large table filtering, video/audio processing.",
+      "dailyLifeAnalogy": "Main thread = shop cashier (customers ko turant attend kare). **Web Worker** = back-room assistant (bhaari counting wahan karke bas final report counter par bheje!).",
+      "howItWorksInternally": "Har Worker ka apna isolated global scope (`self`), Heap memory, aur Event Loop hota hai. Main thread aur Worker `postMessage()` se **structured clone** message bhejte hain (ya zero-copy `transfer` for `ArrayBuffer`). Worker directly `document` ya DOM touch *nahi* kar sakta.",
+      "syntax": "// worker.js\nself.onmessage = ({ data }) => {\n  const result = heavyWork(data);\n  self.postMessage(result);\n};\n// main.js\nconst worker = new Worker('./worker.js', { type: 'module' });\nworker.postMessage({ rows });\nworker.onmessage = (e) => console.log(e.data);",
+      "basicExample": {
+        "title": "Inline Blob Worker (or Message-Passing Simulation)",
+        "description": "Clean Promise wrapper pattern jo main thread aur background worker ke beech request-ID se reply match karta hai!",
+        "mode": "js",
+        "runtimeBadge": "Web API",
+        "code": "// Message-passing worker contract (runs identically with real Worker)\nfunction runInWorkerMock(workerFn, payload) {\n  return new Promise((resolve, reject) => {\n    // setTimeout(): schedules a callback to run once after at least N milliseconds\n    setTimeout(() => {\n      try {\n        // structuredClone(): creates a true deep copy including nested objects, Dates, Maps, and Sets\n        resolve(workerFn(structuredClone(payload)));\n      } catch (err) {\n        reject(err);\n      }\n    }, 0);\n  });\n}\n\nconst sumSquares = (n) => {\n  let total = 0;\n  for (let i = 1; i <= n; i++) total += i * i;\n  return total;\n};\n\nconsole.log('UI stays responsive...');\nrunInWorkerMock(sumSquares, 10).then((res) => console.log('Worker result:', res));\nconsole.log('Click handled immediately!');",
+        "expectedOutput": "UI stays responsive...\nClick handled immediately!\nWorker result: 385"
+      },
+      "realWorldExample": {
+        "title": "Batching Heavy Work With Message Protocol",
+        "description": "Worker ko typed message (`{ type, data }`) bhejo aur clean `{ ok, result }` envelope receive karo.",
+        "mode": "js",
+        "runtimeBadge": "Web API",
+        "code": "function handleWorkerMessage(msg) {\n  if (msg.type === 'SORT_NUMS') {\n    return { ok: true, result: [...msg.data].sort((a, b) => a - b) };\n  }\n  return { ok: false, error: `Unknown job: ${msg.type}` };\n}\n\n// JSON.stringify(): converts a JavaScript value into a JSON string\nconsole.log(JSON.stringify(handleWorkerMessage({ type: 'SORT_NUMS', data: [9, 2, 5, 1] })));\n\n// JSON.stringify(): converts a JavaScript value into a JSON string\nconsole.log(JSON.stringify(handleWorkerMessage({ type: 'UNKNOWN' })));",
+        "expectedOutput": "{\"ok\":true,\"result\":[1,2,5,9]}\n{\"ok\":false,\"error\":\"Unknown job: UNKNOWN\"}"
+      },
+      "stepByStepExecution": [
+        "`structuredClone(payload)` mimics Worker isolation — mutating input inside worker never mutates main-thread state.",
+        "Main thread immediately handles clicks while worker computes in the background.",
+        "Typed `{ type, data }` messages scale cleanly as you add more background jobs."
+      ],
+      "expectedOutput": "UI stays responsive...\nClick handled immediately!\nWorker result: 385",
+      "commonMistakes": [
+        {
+          "title": "Web Worker ke andar `document.getElementById()` call karna",
+          "explanation": "Workers ke paas DOM access **nahi** hota (`ReferenceError: document is not defined`). Data compute karke `postMessage` se UI ko bhejo.",
+          "wrongCode": "// inside worker.js\ndocument.body.textContent = 'Done';",
+          "fixedCode": "// inside worker.js\nself.postMessage({ text: 'Done' });"
+        }
+      ],
+      "bestPractices": [
+        "Use Transferable Objects (`postMessage(buf, [buf])`) for multi-MB binary buffers (zero-copy!).",
+        "Call `worker.terminate()` when a temporary worker is no longer needed."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "Web Worker mein DOM access kyun nahi diya jata?",
+          "answer": "DOM thread-safe nahi hai — agar do threads ek saath layout/nodes mutate karein to race conditions aur crashes ho jayenge.",
+          "difficulty": "Intermediate"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m22-wk-ex1",
+          "title": "Worker Job Dispatcher",
+          "difficulty": "Beginner",
+          "prompt": "`'DOUBLE'` job par `[1, 2, 3]` ko `[2, 4, 6]` bana kar print karo:\n`2,4,6`",
+          "mode": "js",
+          "starterCode": "function onMessage({ type, data }) {\n  // return doubled array for DOUBLE\n}\nconsole.log(onMessage({ type: 'DOUBLE', data: [1, 2, 3] }).join(','));\n",
+          "expectedOutput": "2,4,6",
+          "hint": "`if (type === 'DOUBLE') return data.map((n) => n * 2);`",
+          "solutionCode": "function onMessage({ type, data }) {\n  if (type === 'DOUBLE') return data.map((n) => n * 2);\n  return [];\n}\nconsole.log(onMessage({ type: 'DOUBLE', data: [1, 2, 3] }).join(','));",
+          "solutionExplanation": "Pure message handler makes worker logic trivial to test without even spawning a thread.",
+          "points": 10
+        },
+        {
+          "id": "m22-wk-ex2",
+          "title": "Check If Work Needs a Worker",
+          "difficulty": "Intermediate",
+          "prompt": "`shouldOffload(ms)` banao: `ms > 50` (Long Task threshold) par `true`, warna `false`. Print:\n`false | true`",
+          "mode": "js",
+          "starterCode": "const shouldOffload = (ms) => false;\nconsole.log(`${shouldOffload(12)} | ${shouldOffload(85)}`);\n",
+          "expectedOutput": "false | true",
+          "hint": "`ms > 50`",
+          "solutionCode": "const shouldOffload = (ms) => ms > 50;\nconsole.log(`${shouldOffload(12)} | ${shouldOffload(85)}`);",
+          "solutionExplanation": "Browser performance defines any main-thread task over `50ms` as a **Long Task** causing UI jank.",
+          "points": 15
+        }
+      ],
+      "miniChallenge": {
+        "title": "Count Primes Pure Worker Helper",
+        "description": "`countPrimes(10)` return kare `4` (primes: 2, 3, 5, 7) aur print karo.",
+        "requirements": [
+          "Pure function with zero DOM access"
+        ],
+        "mode": "js",
+        "starterCode": "function countPrimes(limit) {\n  // count primes <= limit\n}\nconsole.log(countPrimes(10));\n",
+        "expectedOutput": "4",
+        "solutionCode": "function countPrimes(limit) {\n  let count = 0;\n  for (let n = 2; n <= limit; n++) {\n    let prime = true;\n    for (let d = 2; d * d <= n; d++) {\n      if (n % d === 0) { prime = false; break; }\n    }\n    if (prime) count++;\n  }\n  return count;\n}\nconsole.log(countPrimes(10));"
+      },
+      "whatCanYouBuildNow": "Non-blocking UIs that crunch large datasets smoothly using background worker contracts.",
+      "nextLessonConnection": "Ab smooth 60fps rendering seekhte hain: **requestAnimationFrame & Frame Budget**!",
+      "quizzes": [
+        {
+          "id": "m22-wk-q1",
+          "question": "Web Worker se kya access **nahi** kar sakte?",
+          "options": [
+            "fetch()",
+            "setTimeout()",
+            "document / DOM",
+            "JSON.parse()"
+          ],
+          "correctIndex": 2,
+          "explanation": "Workers background thread par chalte hain aur DOM access nahi kar sakte."
+        },
+        {
+          "id": "m22-wk-q2",
+          "question": "Large `ArrayBuffer` ko zero-copy Worker mein bhejne ke liye kya use karte hain?",
+          "options": [
+            "JSON.stringify",
+            "Transferable Objects list",
+            "localStorage",
+            "innerHTML"
+          ],
+          "correctIndex": 1,
+          "explanation": "`worker.postMessage(buf, [buf])` ownership transfer karta hai bina copy overhead ke."
+        },
+        {
+          "id": "m22-wk-q3",
+          "question": "Browser mein Long Task threshold kitna maana jata hai?",
+          "options": [
+            "5ms",
+            "50ms",
+            "500ms",
+            "2000ms"
+          ],
+          "correctIndex": 1,
+          "explanation": "`> 50ms` tasks main thread block karke user input latency (INP) kharab karti hain."
+        }
+      ]
+    },
+    {
+      "slug": "request-animation-frame-60fps",
+      "moduleCode": "M22",
+      "moduleTitle": "Networking, Offline Storage & Concurrency (CORS, WebSockets, IndexedDB, Workers)",
+      "orderIndex": 5,
+      "title": "requestAnimationFrame & Smooth 60fps UI",
+      "summary": "16.6ms frame budget, `setInterval` vs `requestAnimationFrame`, delta-time animations, aur layout thrashing se bachna!",
+      "durationMinutes": 12,
+      "difficulty": "Advanced",
+      "runtimeBadge": "Web API",
+      "executionMode": "js",
+      "prerequisites": [
+        "Timers (M11)",
+        "Reflow & Repaint (M10)"
+      ],
+      "diagramId": "timer-flow",
+      "learningObjectives": [
+        "Explain the `16.6ms` frame budget at 60Hz (and `8.3ms` at 120Hz).",
+        "Prefer `requestAnimationFrame` + delta-time over `setInterval(..., 16)` for smooth visual updates.",
+        "Batch DOM reads before DOM writes to eliminate layout thrashing."
+      ],
+      "realWorldProblem": "`setInterval(fn, 16)` browser paint cycle ke saath sync nahi hota aur background tab mein bhi CPU waste karta hai — animations stutter karti hain!",
+      "whatIsIt": "**`requestAnimationFrame(cb)` (`rAF`)** browser ko batata hai ki agle screen repaint se *just pehle* callback chalao — automatic monitor refresh rate (60Hz/120Hz) ke saath synced!",
+      "whyWeNeedIt": "Buttery-smooth progress animations, canvas games, scroll-linked parallax effects, aur kam battery consumption (background tabs auto-pause!).",
+      "realWorldUse": "Count-up dashboard numbers, smooth drag/resize previews, canvas charts/games, scroll-linked reading indicators.",
+      "dailyLifeAnalogy": "`setInterval` = andhere mein randomly camera click karna. **`rAF`** = photographer ko bolna 'jab stage light ready ho tabhi exact frame click karo!'",
+      "howItWorksInternally": "60fps = `1000ms / 60 = 16.67ms` per frame (JS + Style + Layout + Paint + Composite). `rAF` callback ko high-resolution `timestamp` milta hai — delta-time `(now - start) / duration` se animation har monitor refresh rate par exact same speed par chalta hai!",
+      "syntax": "function animate(now) {\n  const progress = Math.min(1, (now - start) / duration);\n  // update transform (GPU-composited!)\n  if (progress < 1) rafId = requestAnimationFrame(animate);\n}\nlet rafId = requestAnimationFrame(animate);",
+      "basicExample": {
+        "title": "Delta-Time Progress Easing (Hardware-Independent Speed)",
+        "description": "Duration-based progress calculation jo 60Hz aur 120Hz dono screens par same exact time leta hai!",
+        "mode": "js",
+        "runtimeBadge": "Web API",
+        "code": "function easeOutCubic(t) {\n  return 1 - (1 - t) ** 3;\n}\n\nfunction sampleValue(from, to, elapsedMs, durationMs) {\n  const t = Math.min(1, Math.max(0, elapsedMs / durationMs));\n  return Math.round(from + (to - from) * easeOutCubic(t));\n}\n\n[0, 250, 500, 750, 1000].forEach((ms) => {\n  console.log(`${ms}ms -> ${sampleValue(0, 100, ms, 1000)}`);\n});",
+        "expectedOutput": "0ms -> 0\n250ms -> 58\n500ms -> 88\n750ms -> 98\n1000ms -> 100"
+      },
+      "realWorldExample": {
+        "title": "Frame Budget Checker (60fps vs 120fps)",
+        "description": "Check karo ki frame render time budget ke andar hai ya frames drop honge!",
+        "mode": "js",
+        "runtimeBadge": "Web API",
+        "code": "function checkFrameBudget(workMs, hz = 60) {\n  const budget = 1000 / hz;\n  return {\n    budgetMs: Number(budget.toFixed(1)),\n    ok: workMs <= budget,\n    dropped: Math.max(0, Math.floor(workMs / budget) - (workMs % budget === 0 ? 1 : 0))\n  };\n}\n\n// JSON.stringify(): converts a JavaScript value into a JSON string\nconsole.log('10ms @ 60Hz:', JSON.stringify(checkFrameBudget(10, 60)));\n\n// JSON.stringify(): converts a JavaScript value into a JSON string\nconsole.log('40ms @ 60Hz:', JSON.stringify(checkFrameBudget(40, 60)));",
+        "expectedOutput": "10ms @ 60Hz: {\"budgetMs\":16.7,\"ok\":true,\"dropped\":0}\n40ms @ 60Hz: {\"budgetMs\":16.7,\"ok\":false,\"dropped\":2}"
+      },
+      "stepByStepExecution": [
+        "Normalized progress `t` is clamped cleanly between `0` and `1`.",
+        "Easing function makes motion start fast and settle gently (feels native!).",
+        "Keep animations on GPU-composited properties (`transform`, `opacity`) — never animate `width`/`top`!"
+      ],
+      "expectedOutput": "0ms -> 0\n250ms -> 58\n500ms -> 88\n750ms -> 98\n1000ms -> 100",
+      "commonMistakes": [
+        {
+          "title": "Loop mein alternating DOM read (`offsetHeight`) aur DOM write (`style.height`)",
+          "explanation": "Browser ko har iteration mein layout recalculate karna padta hai — **layout thrashing**! Pehle saari reads karo, phir saari writes.",
+          "wrongCode": "items.forEach((el) => { const h = el.offsetHeight; el.style.height = h + 10 + 'px'; });",
+          "fixedCode": "const heights = items.map((el) => el.offsetHeight);\nitems.forEach((el, i) => { el.style.height = heights[i] + 10 + 'px'; });"
+        }
+      ],
+      "bestPractices": [
+        "Animate only `transform` and `opacity` for 60fps compositor-only rendering.",
+        "Always cancel pending frames with `cancelAnimationFrame(rafId)` on cleanup."
+      ],
+      "interviewQuestions": [
+        {
+          "question": "`requestAnimationFrame` `setInterval(..., 16)` se better kyun hai?",
+          "answer": "`rAF` monitor refresh cycle se sync rehta hai (no tearing/drift), high-res timestamp deta hai, aur background tabs mein auto-pause hokar CPU/battery bachata hai.",
+          "difficulty": "Intermediate"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "m22-raf-ex1",
+          "title": "Linear Interpolation (lerp)",
+          "difficulty": "Beginner",
+          "prompt": "`lerp(start, end, t)` banao aur `lerp(100, 200, 0.25)` print karo:\n`125`",
+          "mode": "js",
+          "starterCode": "const lerp = (start, end, t) => 0;\nconsole.log(lerp(100, 200, 0.25));\n",
+          "expectedOutput": "125",
+          "hint": "`start + (end - start) * t`",
+          "solutionCode": "const lerp = (start, end, t) => start + (end - start) * t;\nconsole.log(lerp(100, 200, 0.25));",
+          "solutionExplanation": "Linear interpolation is the building block of smooth UI transitions and games.",
+          "points": 10
+        },
+        {
+          "id": "m22-raf-ex2",
+          "title": "Calculate 120Hz Frame Budget",
+          "difficulty": "Intermediate",
+          "prompt": "60Hz aur 120Hz ke frame budgets (`16.7ms | 8.3ms`) print karo.",
+          "mode": "js",
+          "starterCode": "const budget = (hz) => (1000 / hz).toFixed(1) + 'ms';\nconsole.log(`${budget(60)} | ${budget(120)}`);\n",
+          "expectedOutput": "16.7ms | 8.3ms",
+          "hint": "Run as-is or compute `1000 / hz` rounded to 1 decimal.",
+          "solutionCode": "const budget = (hz) => `${(1000 / hz).toFixed(1)}ms`;\nconsole.log(`${budget(60)} | ${budget(120)}`);",
+          "solutionExplanation": "Double refresh rate cuts your available per-frame JS/render budget in half!",
+          "points": 15
+        }
+      ],
+      "miniChallenge": {
+        "title": "Clamp Animation Progress Safely",
+        "description": "`progress(-50, 200)` → `0`, `progress(100, 200)` → `0.5`, `progress(300, 200)` → `1`. Print:\n`0 | 0.5 | 1`",
+        "requirements": [
+          "Clamp between `0` and `1`"
+        ],
+        "mode": "js",
+        "starterCode": "const progress = (elapsed, duration) => 0;\nconsole.log(`${progress(-50, 200)} | ${progress(100, 200)} | ${progress(300, 200)}`);\n",
+        "expectedOutput": "0 | 0.5 | 1",
+        "solutionCode": "const progress = (elapsed, duration) => Math.min(1, Math.max(0, elapsed / duration));\nconsole.log(`${progress(-50, 200)} | ${progress(100, 200)} | ${progress(300, 200)}`);"
+      },
+      "whatCanYouBuildNow": "Smooth 60fps UI motion, scroll-linked indicators, and jank-free DOM updates.",
+      "nextLessonConnection": "Shabaash — M22 complete! Agla step **M23: Accessibility (a11y), Core Web Vitals, DevTools Profiling & Real Testing Depth**!",
+      "quizzes": [
+        {
+          "id": "m22-raf-q1",
+          "question": "60fps par ek frame ke liye total budget kitna hota hai?",
+          "options": [
+            "~100ms",
+            "~50ms",
+            "~16.7ms",
+            "~1ms"
+          ],
+          "correctIndex": 2,
+          "explanation": "`1000ms / 60 frames = 16.67ms` per frame."
+        },
+        {
+          "id": "m22-raf-q2",
+          "question": "60fps smooth animation ke liye kaunsi CSS properties animate karna best hai?",
+          "options": [
+            "top & left",
+            "width & height",
+            "transform & opacity",
+            "margin & padding"
+          ],
+          "correctIndex": 2,
+          "explanation": "`transform` aur `opacity` layout/paint skip karke GPU compositor par smoothly run hote hain."
+        },
+        {
+          "id": "m22-raf-q3",
+          "question": "Layout thrashing kaise avoid karte hain?",
+          "options": [
+            "Har read ke baad write karke",
+            "Saare DOM reads ek saath, phir saare DOM writes ek saath karke",
+            "setInterval use karke",
+            "Inline styles hata kar"
+          ],
+          "correctIndex": 1,
+          "explanation": "Batching reads then writes prevents forced synchronous layout recalculations."
+        }
+      ]
+    }
+  ]
+}

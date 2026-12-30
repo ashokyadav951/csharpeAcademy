@@ -12,7 +12,11 @@
       "Protecting user sessions with `HttpOnly`/`Secure`/`SameSite` cookies vs `localStorage` risks and **CSRF** awareness"
     ],
     "canBuild": "Maintainable layered frontends with safe rendering, predictable error UX, and secure auth boundaries.",
-    "reusedConcepts": ["DOM Manipulation (M10)", "Custom Errors (M11)", "Fetch & Storage (M12–M13)"],
+    "reusedConcepts": [
+      "DOM Manipulation (M10)",
+      "Custom Errors (M11)",
+      "Fetch & Storage (M12–M13)"
+    ],
     "nextChallenge": "Crush senior JS interviews & hand-coded polyfills in M18!"
   },
   "lessons": [
@@ -27,7 +31,10 @@
       "difficulty": "Advanced",
       "runtimeBadge": "ECMAScript",
       "executionMode": "js",
-      "prerequisites": ["Arrays & Objects (M07)", "Functions (M05)"],
+      "prerequisites": [
+        "Arrays & Objects (M07)",
+        "Functions (M05)"
+      ],
       "diagramId": "array-pipeline",
       "learningObjectives": [
         "Define the 2 strict rules of a **Pure Function**: deterministic output + zero side effects.",
@@ -112,7 +119,9 @@
       "miniChallenge": {
         "title": "Pure Discount Pipeline",
         "description": "Compute subtotal, 10% off, and rounded total purely: `'Pay: 900'`.",
-        "requirements": ["Zero mutations"],
+        "requirements": [
+          "Zero mutations"
+        ],
         "mode": "js",
         "starterCode": "const items = [400, 600];\n// pure reduce -> discount\n",
         "expectedOutput": "Pay: 900",
@@ -124,21 +133,36 @@
         {
           "id": "m17-pf-q1",
           "question": "Inmein se kaunsa method input array ko mutate **nahi** karta?",
-          "options": ["push()", "splice()", "toSorted()", "sort()"],
+          "options": [
+            "push()",
+            "splice()",
+            "toSorted()",
+            "sort()"
+          ],
           "correctIndex": 2,
           "explanation": "ES2023 `toSorted()` naya sorted array return karta hai; original array untouched rehta hai."
         },
         {
           "id": "m17-pf-q2",
           "question": "Kaunsa function **impure** hai?",
-          "options": ["(a, b) => a + b", "(x) => x * 2", "(s) => s.trim()", "() => Math.random()"],
+          "options": [
+            "(a, b) => a + b",
+            "(x) => x * 2",
+            "(s) => s.trim()",
+            "() => Math.random()"
+          ],
           "correctIndex": 3,
           "explanation": "`Math.random()` same input par alag output deta hai (non-deterministic)."
         },
         {
           "id": "m17-pf-q3",
           "question": "Pure functions unit testing mein kyun easy hote hain?",
-          "options": ["Mocks/setup minimal hote hain aur output predictable rehta hai", "Server required hota hai", "CSS compile hota hai", "Browser crash hota hai"],
+          "options": [
+            "Mocks/setup minimal hote hain aur output predictable rehta hai",
+            "Server required hota hai",
+            "CSS compile hota hai",
+            "Browser crash hota hai"
+          ],
           "correctIndex": 0,
           "explanation": "Input do, expected output assert karo — zero hidden state setup!"
         }
@@ -155,7 +179,10 @@
       "difficulty": "Advanced",
       "runtimeBadge": "ECMAScript",
       "executionMode": "js",
-      "prerequisites": ["Custom Errors (M11)", "Fetch API (M12)"],
+      "prerequisites": [
+        "Custom Errors (M11)",
+        "Fetch API (M12)"
+      ],
       "diagramId": "security-layers",
       "learningObjectives": [
         "Normalize HTTP/network errors into user-safe messages (never leak stack traces to end users!).",
@@ -174,7 +201,7 @@
         "description": "Raw backend errors ko clean user-friendly messages mein convert karo!",
         "mode": "js",
         "runtimeBadge": "ECMAScript",
-        "code": "const STATUS_MESSAGES = {\n  400: 'Please check your input values.',\n  401: 'Session expired. Please sign in again.',\n  403: 'You do not have permission for this action.',\n  404: 'Requested item was not found.',\n  500: 'Something went wrong on our side. Try again.'\n};\n\nfunction mapApiResult(status, data) {\n  if (status >= 200 && status < 300) return { ok: true, data, error: null };\n  return {\n    ok: false,\n    data: null,\n    error: { status, message: STATUS_MESSAGES[status] || 'Unexpected error.' }\n  };\n}\n\nconsole.log(JSON.stringify(mapApiResult(200, { id: 7 })));\nconsole.log(mapApiResult(401).error.message);",
+        "code": "const STATUS_MESSAGES = {\n  400: 'Please check your input values.',\n  401: 'Session expired. Please sign in again.',\n  403: 'You do not have permission for this action.',\n  404: 'Requested item was not found.',\n  500: 'Something went wrong on our side. Try again.'\n};\n\nfunction mapApiResult(status, data) {\n  if (status >= 200 && status < 300) return { ok: true, data, error: null };\n  return {\n    ok: false,\n    data: null,\n    error: { status, message: STATUS_MESSAGES[status] || 'Unexpected error.' }\n  };\n}\n\n// JSON.stringify(): converts a JavaScript value into a JSON string\nconsole.log(JSON.stringify(mapApiResult(200, { id: 7 })));\nconsole.log(mapApiResult(401).error.message);",
         "expectedOutput": "{\"ok\":true,\"data\":{\"id\":7},\"error\":null}\nSession expired. Please sign in again."
       },
       "realWorldExample": {
@@ -240,7 +267,9 @@
       "miniChallenge": {
         "title": "Redact Sensitive Field Before Log",
         "description": "`safeLog({ user: 'a', token: 'xyz' })` mein `token` ko `'[REDACTED]'` karke print karo.",
-        "requirements": ["Do not mutate input object"],
+        "requirements": [
+          "Do not mutate input object"
+        ],
         "mode": "js",
         "starterCode": "function safeObj(o) {\n  // return copy with token redacted\n}\nconsole.log(safeObj({ user: 'a', token: 'xyz' }).token);\n",
         "expectedOutput": "[REDACTED]",
@@ -252,21 +281,36 @@
         {
           "id": "m17-ea-q1",
           "question": "Raw stack traces user ko dikhane se kaunsa risk hota hai?",
-          "options": ["Faster CSS", "Information disclosure security risk", "Better SEO", "Zero risk"],
+          "options": [
+            "Faster CSS",
+            "Information disclosure security risk",
+            "Better SEO",
+            "Zero risk"
+          ],
           "correctIndex": 1,
           "explanation": "Internal paths, library versions aur DB schema clues attackers ko madad karte hain."
         },
         {
           "id": "m17-ea-q2",
           "question": "API HTTP `429` status code kya signify karta hai?",
-          "options": ["OK", "Not Found", "Too Many Requests (rate limited)", "Redirect"],
+          "options": [
+            "OK",
+            "Not Found",
+            "Too Many Requests (rate limited)",
+            "Redirect"
+          ],
           "correctIndex": 2,
           "explanation": "`429` rate limit hit hone par backoff/retry suggestion dikhane ke liye use hota hai."
         },
         {
           "id": "m17-ea-q3",
           "question": "Logs mein password/token field ke saath kya karna chahiye?",
-          "options": ["Plaintext log karo", "Base64 karke log karo", "URL mein bhejo", "Hamesha redact / omit karo"],
+          "options": [
+            "Plaintext log karo",
+            "Base64 karke log karo",
+            "URL mein bhejo",
+            "Hamesha redact / omit karo"
+          ],
           "correctIndex": 3,
           "explanation": "Secrets/PII kabhi bhi console ya server logs mein plaintext nahi jaane chahiye."
         }
@@ -283,7 +327,10 @@
       "difficulty": "Advanced",
       "runtimeBadge": "Web API",
       "executionMode": "js",
-      "prerequisites": ["DOM Manipulation (M10)", "URL API (M13)"],
+      "prerequisites": [
+        "DOM Manipulation (M10)",
+        "URL API (M13)"
+      ],
       "diagramId": "security-layers",
       "learningObjectives": [
         "Explain how **Cross-Site Scripting (XSS)** executes malicious scripts in a victim's browser.",
@@ -311,7 +358,7 @@
         "description": "Sirf `https:` aur `http:` links allow karo — `javascript:` & `data:` blocked!",
         "mode": "js",
         "runtimeBadge": "Web API",
-        "code": "function sanitizeHref(url) {\n  try {\n    const parsed = new URL(url, 'https://example.com');\n    return ['https:', 'http:'].includes(parsed.protocol) ? parsed.href : '#';\n  } catch {\n    return '#';\n  }\n}\n\nconsole.log(sanitizeHref('https://dev.to/js'));\nconsole.log(sanitizeHref('javascript:steal()'));\nconsole.log(sanitizeHref('data:text/html,<script>x</script>'));",
+        "code": "function sanitizeHref(url) {\n  try {\n    // new URL(): safely parses protocol, host, port, origin, and query params\n    const parsed = new URL(url, 'https://example.com');\n    return ['https:', 'http:'].includes(parsed.protocol) ? parsed.href : '#';\n  } catch {\n    return '#';\n  }\n}\n\nconsole.log(sanitizeHref('https://dev.to/js'));\nconsole.log(sanitizeHref('javascript:steal()'));\nconsole.log(sanitizeHref('data:text/html,<script>x</script>'));",
         "expectedOutput": "https://dev.to/js\n#\n#"
       },
       "stepByStepExecution": [
@@ -369,7 +416,9 @@
       "miniChallenge": {
         "title": "Validate CSP Header Contains default-src",
         "description": "`hasDefaultSrc(csp)` check kare `'default-src'` directive hai ya nahi.",
-        "requirements": ["Print `true`"],
+        "requirements": [
+          "Print `true`"
+        ],
         "mode": "js",
         "starterCode": "const csp = \"default-src 'none'; script-src 'unsafe-inline'\";\n// check directive\n",
         "expectedOutput": "true",
@@ -381,21 +430,36 @@
         {
           "id": "m17-xs-q1",
           "question": "URL validation mein hamesha kya prefer karna chahiye?",
-          "options": ["Allowlist (`http:`, `https:`)", "Blocklist string replace", "No validation", "Base64 check"],
+          "options": [
+            "Allowlist (`http:`, `https:`)",
+            "Blocklist string replace",
+            "No validation",
+            "Base64 check"
+          ],
           "correctIndex": 0,
           "explanation": "Allowlist unknown/obfuscated schemes ko automatically reject karta hai."
         },
         {
           "id": "m17-xs-q2",
           "question": "CSP ka full form kya hai?",
-          "options": ["Client Storage Protocol", "Content Security Policy", "CSS Style Pipeline", "Cross Site Proxy"],
+          "options": [
+            "Client Storage Protocol",
+            "Content Security Policy",
+            "CSS Style Pipeline",
+            "Cross Site Proxy"
+          ],
           "correctIndex": 1,
           "explanation": "CSP browser ko restrict karta hai ki kaunse scripts/styles/origins load ya execute ho sakte hain."
         },
         {
           "id": "m17-xs-q3",
           "question": "Untrusted user JS sandbox iframe mein kaunsa flag **kabhi** `allow-scripts` ke saath mat lagao?",
-          "options": ["referrerpolicy", "title", "allow-same-origin", "sandbox"],
+          "options": [
+            "referrerpolicy",
+            "title",
+            "allow-same-origin",
+            "sandbox"
+          ],
           "correctIndex": 2,
           "explanation": "`allow-scripts` + `allow-same-origin` same-origin iframe ko sandbox escape karne de sakta hai."
         }
@@ -412,7 +476,10 @@
       "difficulty": "Advanced",
       "runtimeBadge": "Web API",
       "executionMode": "js",
-      "prerequisites": ["XSS Prevention & CSP", "Storage (M13)"],
+      "prerequisites": [
+        "XSS Prevention & CSP",
+        "Storage (M13)"
+      ],
       "diagramId": "security-layers",
       "learningObjectives": [
         "Explain cookie security flags: **`HttpOnly`**, **`Secure`**, and **`SameSite=Lax/Strict`**.",
@@ -497,7 +564,9 @@
       "miniChallenge": {
         "title": "Route Guard Check",
         "description": "`canAccess(user, role)` return kare `true` sirf jab user authenticated AND role match kare: `true | false`.",
-        "requirements": ["Deny null user cleanly"],
+        "requirements": [
+          "Deny null user cleanly"
+        ],
         "mode": "js",
         "starterCode": "function canAccess(user, role) {\n  // check user & role\n}\nconsole.log(`${canAccess({ role: 'admin' }, 'admin')} | ${canAccess(null, 'admin')}`);\n",
         "expectedOutput": "true | false",
@@ -509,21 +578,36 @@
         {
           "id": "m17-au-q1",
           "question": "Kaunsa cookie flag `document.cookie` se token read hona rokta hai?",
-          "options": ["Path=/", "Max-Age", "HttpOnly", "Domain"],
+          "options": [
+            "Path=/",
+            "Max-Age",
+            "HttpOnly",
+            "Domain"
+          ],
           "correctIndex": 2,
           "explanation": "`HttpOnly` cookies sirf HTTP headers mein send hoti hain, JS ko accessible nahi hotin."
         },
         {
           "id": "m17-au-q2",
           "question": "JWT payload encrypted hota hai ya sirf Base64URL encoded?",
-          "options": ["AES encrypted", "RSA encrypted", "Hashed", "Base64URL encoded (anyone can read!)"],
+          "options": [
+            "AES encrypted",
+            "RSA encrypted",
+            "Hashed",
+            "Base64URL encoded (anyone can read!)"
+          ],
           "correctIndex": 3,
           "explanation": "JWT payload readable hota hai — kabhi passwords/secrets payload mein mat rakho."
         },
         {
           "id": "m17-au-q3",
           "question": "CSRF attacks ko mitigate karne mein kaunsa cookie attribute madad karta hai?",
-          "options": ["SameSite=Lax/Strict", "Expires=0", "Comment=", "Version=1"],
+          "options": [
+            "SameSite=Lax/Strict",
+            "Expires=0",
+            "Comment=",
+            "Version=1"
+          ],
           "correctIndex": 0,
           "explanation": "`SameSite` cross-site forged POST/state-changing requests par cookie attach hone se rokta hai."
         }

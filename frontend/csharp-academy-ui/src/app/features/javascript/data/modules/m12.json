@@ -62,7 +62,7 @@
         "description": "Dekho Promise `.then()` (Microtask) `setTimeout(..., 0)` (Macrotask) se **pehle** execute hota hai!",
         "mode": "js",
         "runtimeBadge": "ECMAScript",
-        "code": "console.log('1. Sync Start');\n\nsetTimeout(() => console.log('4. Macrotask (setTimeout 0)'), 0);\n\nPromise.resolve('3. Microtask (Promise.then)').then((msg) => console.log(msg));\n\nconsole.log('2. Sync End');",
+        "code": "console.log('1. Sync Start');\n\n// setTimeout(): schedules a callback to run once after at least N milliseconds\nsetTimeout(() => console.log('4. Macrotask (setTimeout 0)'), 0);\n\nPromise.resolve('3. Microtask (Promise.then)').then((msg) => console.log(msg));\n\nconsole.log('2. Sync End');",
         "expectedOutput": "1. Sync Start\n2. Sync End\n3. Microtask (Promise.then)\n4. Macrotask (setTimeout 0)"
       },
       "stepByStepExecution": [
@@ -223,7 +223,7 @@
         "description": "Ek failing Promise aur 2 passing Promises par chaaron combinators ka exact behavior dekho!",
         "mode": "js",
         "runtimeBadge": "ECMAScript",
-        "code": "const ok1 = Promise.resolve('Profile');\nconst fail = Promise.reject(new Error('Ads blocked'));\nconst ok2 = Promise.resolve('Orders');\n\nPromise.all([ok1, ok2]).then((r) => console.log('all OK:', r.join(', ')));\nPromise.all([ok1, fail]).catch((e) => console.log('all FAIL:', e.message));\n\nPromise.allSettled([ok1, fail]).then((res) => {\n  console.log('allSettled:', res.map((x) => x.status).join(', '));\n});\n\nPromise.any([fail, ok2]).then((winner) => console.log('any winner:', winner));\nPromise.race([ok1, ok2]).then((first) => console.log('race first:', first));",
+        "code": "const ok1 = Promise.resolve('Profile');\nconst fail = Promise.reject(new Error('Ads blocked'));\nconst ok2 = Promise.resolve('Orders');\n\n// Promise.all(): runs promises in parallel and fails fast if any one rejects\nPromise.all([ok1, ok2]).then((r) => console.log('all OK:', r.join(', ')));\n\n// Promise.all(): runs promises in parallel and fails fast if any one rejects\nPromise.all([ok1, fail]).catch((e) => console.log('all FAIL:', e.message));\n\n// Promise.allSettled(): waits for all promises and reports every fulfilled/rejected result\nPromise.allSettled([ok1, fail]).then((res) => {\n  console.log('allSettled:', res.map((x) => x.status).join(', '));\n});\n\n// Promise.any(): resolves with the first fulfilled promise (ignores rejections unless all fail)\nPromise.any([fail, ok2]).then((winner) => console.log('any winner:', winner));\n\n// Promise.race(): settles with the first promise to finish (fulfilled or rejected)\nPromise.race([ok1, ok2]).then((first) => console.log('race first:', first));",
         "expectedOutput": "all OK: Profile, Orders\nall FAIL: Ads blocked\nallSettled: fulfilled, rejected\nany winner: Orders\nrace first: Profile"
       },
       "stepByStepExecution": [
@@ -387,7 +387,7 @@
         "description": "Independent tasks ko sequential `await` karne ke bajay `Promise.all` se ek saath run karo!",
         "mode": "js",
         "runtimeBadge": "ECMAScript",
-        "code": "const task = (name, ms) => new Promise((r) => setTimeout(() => r(name), ms));\n\nasync function loadFast() {\n  const [profile, cart] = await Promise.all([\n    task('Profile OK', 15),\n    task('Cart OK', 15)\n  ]);\n  console.log('Parallel:', profile, '|', cart);\n}\n\nloadFast();",
+        "code": "// setTimeout(): schedules a callback to run once after at least N milliseconds\nconst task = (name, ms) => new Promise((r) => setTimeout(() => r(name), ms));\n\nasync function loadFast() {\n  // Promise.all(): runs promises in parallel and fails fast if any one rejects\n  const [profile, cart] = await Promise.all([\n    task('Profile OK', 15),\n    task('Cart OK', 15)\n  ]);\n  console.log('Parallel:', profile, '|', cart);\n}\n\nloadFast();",
         "expectedOutput": "Parallel: Profile OK | Cart OK"
       },
       "stepByStepExecution": [
@@ -543,7 +543,7 @@
         "description": "Original ZIP `FetchAPI.js` mein ``${response}`` se `[object Response]` print hota tha — ab `res.status` + `if (!res.ok)` guard!",
         "mode": "js",
         "runtimeBadge": "Web API",
-        "code": "// Offline-safe mock mirroring real browser fetch() contract\nfunction mockFetch(url, options = {}) {\n  const method = options.method || 'GET';\n  if (url === '/api/missing') {\n    return Promise.resolve({ ok: false, status: 404, json: async () => ({ error: 'Not found' }) });\n  }\n  if (method === 'POST') {\n    const body = JSON.parse(options.body || '{}');\n    return Promise.resolve({ ok: true, status: 201, json: async () => ({ id: 99, ...body }) });\n  }\n  return Promise.resolve({ ok: true, status: 200, json: async () => ({ name: 'Aarav' }) });\n}\n\nasync function demo() {\n  const created = await mockFetch('/api/users', {\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json' },\n    body: JSON.stringify({ name: 'Riya' })\n  });\n  console.log('POST status:', created.status, 'ok:', created.ok);\n  console.log('Created:', (await created.json()).name);\n\n  const missing = await mockFetch('/api/missing');\n  if (!missing.ok) {\n    console.log(`HTTP Error caught cleanly: ${missing.status}`);\n  }\n}\ndemo();",
+        "code": "// Offline-safe mock mirroring real browser fetch() contract\nfunction mockFetch(url, options = {}) {\n  const method = options.method || 'GET';\n  if (url === '/api/missing') {\n    return Promise.resolve({ ok: false, status: 404, json: async () => ({ error: 'Not found' }) });\n  }\n  if (method === 'POST') {\n    // JSON.parse(): converts a JSON string back into a JavaScript value\n    const body = JSON.parse(options.body || '{}');\n    return Promise.resolve({ ok: true, status: 201, json: async () => ({ id: 99, ...body }) });\n  }\n  return Promise.resolve({ ok: true, status: 200, json: async () => ({ name: 'Aarav' }) });\n}\n\nasync function demo() {\n  const created = await mockFetch('/api/users', {\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json' },\n    body: JSON.stringify({ name: 'Riya' })\n  });\n  console.log('POST status:', created.status, 'ok:', created.ok);\n  console.log('Created:', (await created.json()).name);\n\n  const missing = await mockFetch('/api/missing');\n  if (!missing.ok) {\n    console.log(`HTTP Error caught cleanly: ${missing.status}`);\n  }\n}\ndemo();",
         "expectedOutput": "POST status: 201 ok: true\nCreated: Riya\nHTTP Error caught cleanly: 404"
       },
       "realWorldExample": {
@@ -551,7 +551,7 @@
         "description": "Native `AbortController` use karke slow request ko timeout par clean `AbortError` se cancel karo!",
         "mode": "js",
         "runtimeBadge": "Web API",
-        "code": "function slowMockFetch(signal) {\n  return new Promise((resolve, reject) => {\n    const t = setTimeout(() => resolve({ ok: true, status: 200 }), 100);\n    signal?.addEventListener('abort', () => {\n      clearTimeout(t);\n      const err = new Error('Request aborted');\n      err.name = 'AbortError';\n      reject(err);\n    });\n  });\n}\n\nasync function runWithTimeout() {\n  const controller = new AbortController();\n  const timer = setTimeout(() => controller.abort(), 15);\n  try {\n    await slowMockFetch(controller.signal);\n    console.log('Completed');\n  } catch (err) {\n    console.log(err.name === 'AbortError' ? 'Cancelled safely: timeout' : err.message);\n  } finally {\n    clearTimeout(timer);\n  }\n}\nrunWithTimeout();",
+        "code": "function slowMockFetch(signal) {\n  return new Promise((resolve, reject) => {\n    // setTimeout(): schedules a callback to run once after at least N milliseconds\n    const t = setTimeout(() => resolve({ ok: true, status: 200 }), 100);\n\n    // addEventListener(): registers an event listener cleanly without overwriting others\n    signal?.addEventListener('abort', () => {\n      // clearTimeout(): cancels a scheduled timeout before it executes\n      clearTimeout(t);\n      const err = new Error('Request aborted');\n      err.name = 'AbortError';\n      reject(err);\n    });\n  });\n}\n\nasync function runWithTimeout() {\n  // AbortController: lets you cancel in-flight fetch requests or event listeners\n  const controller = new AbortController();\n\n  // setTimeout(): schedules a callback to run once after at least N milliseconds\n  const timer = setTimeout(() => controller.abort(), 15);\n  try {\n    await slowMockFetch(controller.signal);\n    console.log('Completed');\n  } catch (err) {\n    console.log(err.name === 'AbortError' ? 'Cancelled safely: timeout' : err.message);\n  } finally {\n    // clearTimeout(): cancels a scheduled timeout before it executes\n    clearTimeout(timer);\n  }\n}\nrunWithTimeout();",
         "expectedOutput": "Cancelled safely: timeout"
       },
       "stepByStepExecution": [

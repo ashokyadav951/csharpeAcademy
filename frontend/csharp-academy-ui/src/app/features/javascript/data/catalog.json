@@ -1,8 +1,8 @@
 {
-  "version": "2.0.0",
+  "version": "2.4.0",
   "title": "JavaScript Learning Academy",
-  "totalPlannedModules": 20,
-  "totalPlannedLessons": 80,
+  "totalPlannedModules": 24,
+  "totalPlannedLessons": 100,
   "modules": [
     {
       "id": "m01",
@@ -340,11 +340,12 @@
         "Template Literals",
         "String Methods",
         "0.1+0.2 & Intl",
-        "Date & Time"
+        "Date & Time",
+        "includes / startsWith / padStart / at"
       ],
       "status": "published",
-      "plannedLessonCount": 4,
-      "publishedLessonCount": 4,
+      "plannedLessonCount": 5,
+      "publishedLessonCount": 5,
       "runtimeTags": [
         "ECMAScript"
       ],
@@ -388,6 +389,16 @@
           "executionMode": "js",
           "exerciseCount": 2,
           "quizCount": 3
+        },
+        {
+          "slug": "complete-string-methods-toolkit",
+          "title": "Complete String Methods Toolkit (includes, startsWith, padStart, at)",
+          "durationMinutes": 12,
+          "difficulty": "Beginner",
+          "runtimeBadge": "ECMAScript",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
         }
       ]
     },
@@ -403,12 +414,13 @@
         "map / filter / find / sort",
         "reduce / slice / splice",
         "Objects & Nested Qs",
-        "structuredClone()"
+        "structuredClone()",
+        "includes / some / every / toSorted"
       ],
       "diagramId": "array-pipeline",
       "status": "published",
-      "plannedLessonCount": 5,
-      "publishedLessonCount": 5,
+      "plannedLessonCount": 6,
+      "publishedLessonCount": 6,
       "runtimeTags": [
         "ECMAScript"
       ],
@@ -457,6 +469,16 @@
           "slug": "shallow-vs-deep-copy-structured-clone",
           "title": "Shallow vs Deep Copy & structuredClone()",
           "durationMinutes": 10,
+          "difficulty": "Intermediate",
+          "runtimeBadge": "ECMAScript",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "array-search-immutable-and-object-utils",
+          "title": "Array includes(), some(), every(), findIndex() & ES2023 Immutable Methods",
+          "durationMinutes": 15,
           "difficulty": "Intermediate",
           "runtimeBadge": "ECMAScript",
           "executionMode": "js",
@@ -1259,6 +1281,281 @@
           "slug": "capstone-modular-app-architecture",
           "title": "Capstone Architecture: Putting M01–M20 Together",
           "durationMinutes": 13,
+          "difficulty": "Advanced",
+          "runtimeBadge": "ECMAScript",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        }
+      ]
+    },
+    {
+      "id": "m21",
+      "code": "M21",
+      "slug": "modern-js-core-gaps",
+      "title": "Modern JS Core Gaps: Modules, Map/Set, RegExp, Generators & Proxy",
+      "track": "professional",
+      "description": "ES Modules (named/default/dynamic import), Map & Set, practical RegExp, Iterators & Generators aur Proxy/Reflect reactivity.",
+      "topics": [
+        "ES Modules & Dynamic import()",
+        "Map & Set Collections",
+        "Practical RegExp & ReDoS",
+        "Iterators & Generators",
+        "Proxy & Reflect Reactivity"
+      ],
+      "diagramId": "prototype-chain",
+      "status": "published",
+      "plannedLessonCount": 5,
+      "publishedLessonCount": 5,
+      "runtimeTags": [
+        "ECMAScript"
+      ],
+      "lessons": [
+        {
+          "slug": "es-modules-import-export-dynamic",
+          "title": "ES Modules (import/export, Dynamic import() & ESM vs CJS)",
+          "durationMinutes": 14,
+          "difficulty": "Advanced",
+          "runtimeBadge": "ECMAScript",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "map-and-set-collections",
+          "title": "Map & Set Deep Dive (vs Object & Array)",
+          "durationMinutes": 13,
+          "difficulty": "Intermediate",
+          "runtimeBadge": "ECMAScript",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "regular-expressions-practical",
+          "title": "Regular Expressions (RegExp) — Practical Mastery",
+          "durationMinutes": 14,
+          "difficulty": "Intermediate",
+          "runtimeBadge": "ECMAScript",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "iterators-and-generators",
+          "title": "Iterators, Symbol.iterator & Generators (function*, yield)",
+          "durationMinutes": 14,
+          "difficulty": "Advanced",
+          "runtimeBadge": "ECMAScript",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "proxy-and-reflect-reactivity",
+          "title": "Proxy & Reflect — How Frameworks Build Reactivity",
+          "durationMinutes": 15,
+          "difficulty": "Advanced",
+          "runtimeBadge": "ECMAScript",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        }
+      ]
+    },
+    {
+      "id": "m22",
+      "code": "M22",
+      "slug": "networking-offline-concurrency",
+      "title": "Networking, Offline Storage & Concurrency (CORS, WebSockets, IndexedDB, Workers)",
+      "track": "professional",
+      "description": "CORS & preflight OPTIONS, HTTP Caching/ETag, WebSockets & SSE, IndexedDB offline-first patterns, Web Workers aur requestAnimationFrame 60fps.",
+      "topics": [
+        "CORS, Preflight & ETag",
+        "WebSockets & SSE",
+        "IndexedDB Offline Storage",
+        "Web Workers",
+        "requestAnimationFrame 60fps"
+      ],
+      "diagramId": "event-loop",
+      "status": "published",
+      "plannedLessonCount": 5,
+      "publishedLessonCount": 5,
+      "runtimeTags": [
+        "Web API"
+      ],
+      "lessons": [
+        {
+          "slug": "cors-preflight-http-caching",
+          "title": "CORS, Preflight (OPTIONS), HTTP Caching & ETag",
+          "durationMinutes": 14,
+          "difficulty": "Advanced",
+          "runtimeBadge": "Web API",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "websockets-and-sse-realtime",
+          "title": "Real-Time JS: WebSockets & Server-Sent Events (SSE)",
+          "durationMinutes": 13,
+          "difficulty": "Advanced",
+          "runtimeBadge": "Web API",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "indexeddb-offline-storage",
+          "title": "IndexedDB & Offline-First Data Patterns",
+          "durationMinutes": 13,
+          "difficulty": "Advanced",
+          "runtimeBadge": "Web API",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "web-workers-off-main-thread",
+          "title": "Web Workers & Non-Blocking Heavy Computation",
+          "durationMinutes": 13,
+          "difficulty": "Advanced",
+          "runtimeBadge": "Web API",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "request-animation-frame-60fps",
+          "title": "requestAnimationFrame & Smooth 60fps UI",
+          "durationMinutes": 12,
+          "difficulty": "Advanced",
+          "runtimeBadge": "Web API",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        }
+      ]
+    },
+    {
+      "id": "m23",
+      "code": "M23",
+      "slug": "senior-frontend-engineering-testing",
+      "title": "Senior Frontend Engineering: Accessibility, Web Vitals, Profiling & Testing",
+      "track": "professional",
+      "description": "Web Accessibility (a11y/ARIA/focus traps), Core Web Vitals (LCP/INP/CLS), DevTools Heap Snapshots & Flame Charts, aur Mocks/Stubs/Spies.",
+      "topics": [
+        "Accessibility & ARIA",
+        "Core Web Vitals (LCP/INP/CLS)",
+        "DevTools Heap & Flame Charts",
+        "Mocks, Stubs & Spies"
+      ],
+      "diagramId": "debounce-throttle",
+      "status": "published",
+      "plannedLessonCount": 4,
+      "publishedLessonCount": 4,
+      "runtimeTags": [
+        "Web API",
+        "ECMAScript"
+      ],
+      "lessons": [
+        {
+          "slug": "accessibility-aria-focus-management",
+          "title": "Web Accessibility (a11y), ARIA & Keyboard Focus Traps",
+          "durationMinutes": 13,
+          "difficulty": "Advanced",
+          "runtimeBadge": "Web API",
+          "executionMode": "dom",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "core-web-vitals-lcp-inp-cls",
+          "title": "Core Web Vitals: LCP, INP & CLS Optimization",
+          "durationMinutes": 13,
+          "difficulty": "Advanced",
+          "runtimeBadge": "Web API",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "devtools-memory-heap-flamechart",
+          "title": "DevTools Mastery: Memory Heap Snapshots & Flame Charts",
+          "durationMinutes": 13,
+          "difficulty": "Advanced",
+          "runtimeBadge": "Web API",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "testing-mocks-stubs-spies",
+          "title": "Real Testing Depth: Mocks, Stubs, Spies & Integration Tests",
+          "durationMinutes": 14,
+          "difficulty": "Advanced",
+          "runtimeBadge": "ECMAScript",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        }
+      ]
+    },
+    {
+      "id": "m24",
+      "code": "M24",
+      "slug": "typescript-bridge-for-js-developers",
+      "title": "TypeScript Bridge for JavaScript Developers",
+      "track": "professional",
+      "description": "Core types, unknown vs any, inference, Type Narrowing & Discriminated Unions, Generics & Utility Types (Partial/Pick/Omit/Record), aur incremental JS -> TS migration.",
+      "topics": [
+        "Core Types & unknown vs any",
+        "Narrowing & Discriminated Unions",
+        "Generics & Utility Types",
+        "Incremental JS → TS Migration"
+      ],
+      "diagramId": "runtime-layers",
+      "status": "published",
+      "plannedLessonCount": 4,
+      "publishedLessonCount": 4,
+      "runtimeTags": [
+        "ECMAScript"
+      ],
+      "lessons": [
+        {
+          "slug": "typescript-why-and-core-types",
+          "title": "Why TypeScript? Core Types, unknown vs any & Inference",
+          "durationMinutes": 13,
+          "difficulty": "Advanced",
+          "runtimeBadge": "ECMAScript",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "typescript-narrowing-discriminated-unions",
+          "title": "Type Narrowing & Discriminated Unions",
+          "durationMinutes": 13,
+          "difficulty": "Advanced",
+          "runtimeBadge": "ECMAScript",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "typescript-generics-utility-types",
+          "title": "Generics & Utility Types (Partial, Pick, Omit, Record)",
+          "durationMinutes": 13,
+          "difficulty": "Advanced",
+          "runtimeBadge": "ECMAScript",
+          "executionMode": "js",
+          "exerciseCount": 2,
+          "quizCount": 3
+        },
+        {
+          "slug": "migrating-js-to-typescript",
+          "title": "Migrating a Real JS App to TypeScript Safely",
+          "durationMinutes": 12,
           "difficulty": "Advanced",
           "runtimeBadge": "ECMAScript",
           "executionMode": "js",

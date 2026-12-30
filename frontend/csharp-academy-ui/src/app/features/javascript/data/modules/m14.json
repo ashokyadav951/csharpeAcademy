@@ -12,7 +12,11 @@
       "Predicting tricky mixed async output involving Promises, `async/await`, `queueMicrotask`, and `setTimeout`"
     ],
     "canBuild": "Predictable async workflows, race-free UI schedulers, and bug-free interview execution traces.",
-    "reusedConcepts": ["Hoisting & TDZ (M05)", "Timers (M11)", "Promises & async/await (M12)"],
+    "reusedConcepts": [
+      "Hoisting & TDZ (M05)",
+      "Timers (M11)",
+      "Promises & async/await (M12)"
+    ],
     "nextChallenge": "Master Garbage Collection, WeakMap/Symbol & the 4 OOP Pillars in M15!"
   },
   "lessons": [
@@ -27,7 +31,10 @@
       "difficulty": "Advanced",
       "runtimeBadge": "ECMAScript",
       "executionMode": "js",
-      "prerequisites": ["Hoisting & TDZ (M05)", "Scope Chain (M05)"],
+      "prerequisites": [
+        "Hoisting & TDZ (M05)",
+        "Scope Chain (M05)"
+      ],
       "diagramId": "runtime-layers",
       "learningObjectives": [
         "Explain the difference between Global Execution Context (GEC) and Function Execution Context (FEC).",
@@ -115,7 +122,9 @@
       "miniChallenge": {
         "title": "Shadowing Across GEC & FEC",
         "description": "Outer `const mode = 'prod'` aur inner `const mode = 'test'` dono print karo: `inner: test | outer: prod`.",
-        "requirements": ["Do not mutate outer `mode`"],
+        "requirements": [
+          "Do not mutate outer `mode`"
+        ],
         "mode": "js",
         "starterCode": "const mode = 'prod';\nfunction check() {\n  // shadow locally\n}\ncheck();\n",
         "expectedOutput": "inner: test | outer: prod",
@@ -127,21 +136,36 @@
         {
           "id": "m14-ec-q1",
           "question": "Poori JavaScript file ke liye kitne Global Execution Context (GEC) bante hain?",
-          "options": ["Sirf 1", "Har function par 1", "Har loop par 1", "Har variable par 1"],
+          "options": [
+            "Sirf 1",
+            "Har function par 1",
+            "Har loop par 1",
+            "Har variable par 1"
+          ],
           "correctIndex": 0,
           "explanation": "Ek script/program execution mein exactly 1 GEC banta hai; har function call par naya FEC banta hai."
         },
         {
           "id": "m14-ec-q2",
           "question": "Creation Phase mein `var` ko kaunsi initial value milti hai?",
-          "options": ["null", "undefined", "0", "false"],
+          "options": [
+            "null",
+            "undefined",
+            "0",
+            "false"
+          ],
           "correctIndex": 1,
           "explanation": "`var` declarations Creation Phase mein `undefined` se initialize ho jate hain."
         },
         {
           "id": "m14-ec-q3",
           "question": "Declaration se pehle `let` variable access karne par kaunsa error aata hai?",
-          "options": ["TypeError", "SyntaxError", "ReferenceError (TDZ)", "RangeError"],
+          "options": [
+            "TypeError",
+            "SyntaxError",
+            "ReferenceError (TDZ)",
+            "RangeError"
+          ],
           "correctIndex": 2,
           "explanation": "`let`/`const` Temporal Dead Zone (TDZ) mein rehte hain aur `ReferenceError` throw karte hain."
         }
@@ -158,7 +182,10 @@
       "difficulty": "Advanced",
       "runtimeBadge": "ECMAScript",
       "executionMode": "js",
-      "prerequisites": ["Global & Function Execution Context", "Recursion Basics (M08)"],
+      "prerequisites": [
+        "Global & Function Execution Context",
+        "Recursion Basics (M08)"
+      ],
       "diagramId": "event-loop",
       "learningObjectives": [
         "Trace **LIFO (Last In, First Out)** push and pop frames on the Call Stack.",
@@ -246,7 +273,9 @@
       "miniChallenge": {
         "title": "Build Stack Depth Tracer",
         "description": "`trace(n)` print kare `depth 3`, `depth 2`, `depth 1`, phir `done`.",
-        "requirements": ["Use recursion with base case `n === 0`"],
+        "requirements": [
+          "Use recursion with base case `n === 0`"
+        ],
         "mode": "js",
         "starterCode": "function trace(n) {\n  // implement\n}\ntrace(3);\n",
         "expectedOutput": "depth 3\ndepth 2\ndepth 1\ndone",
@@ -258,21 +287,36 @@
         {
           "id": "m14-cs-q1",
           "question": "Call Stack kis order principle par kaam karta hai?",
-          "options": ["FIFO (First In First Out)", "Random", "Priority Queue", "LIFO (Last In First Out)"],
+          "options": [
+            "FIFO (First In First Out)",
+            "Random",
+            "Priority Queue",
+            "LIFO (Last In First Out)"
+          ],
           "correctIndex": 3,
           "explanation": "Sabse last push kiya gaya function frame sabse pehle pop (return) hota hai."
         },
         {
           "id": "m14-cs-q2",
           "question": "Infinite recursion kaunsi error throw karta hai?",
-          "options": ["RangeError", "SyntaxError", "TypeError", "URIError"],
+          "options": [
+            "RangeError",
+            "SyntaxError",
+            "TypeError",
+            "URIError"
+          ],
           "correctIndex": 0,
           "explanation": "Engine `RangeError: Maximum call stack size exceeded` throw karta hai."
         },
         {
           "id": "m14-cs-q3",
           "question": "Error stack trace mein sabse top line kya batati hai?",
-          "options": ["Last line of HTML", "Exact function/line jahan error throw hua", "Browser version", "CSS selector"],
+          "options": [
+            "Last line of HTML",
+            "Exact function/line jahan error throw hua",
+            "Browser version",
+            "CSS selector"
+          ],
           "correctIndex": 1,
           "explanation": "Top frame origin point hota hai; neeche ke frames callers hote hain."
         }
@@ -289,7 +333,10 @@
       "difficulty": "Advanced",
       "runtimeBadge": "Web API",
       "executionMode": "js",
-      "prerequisites": ["Call Stack", "Promises & async/await (M12)"],
+      "prerequisites": [
+        "Call Stack",
+        "Promises & async/await (M12)"
+      ],
       "diagramId": "event-loop",
       "learningObjectives": [
         "Classify callbacks into **Microtasks** (`Promise.then`, `queueMicrotask`, `MutationObserver`) vs **Macrotasks** (`setTimeout`, `setInterval`, DOM events).",
@@ -309,7 +356,7 @@
         "description": "Notice karo microtask ke andar se schedule hua **doosra microtask** bhi `setTimeout(0)` se **pehle** chalta hai!",
         "mode": "js",
         "runtimeBadge": "Web API",
-        "code": "console.log('1. Sync');\n\nsetTimeout(() => console.log('5. Macrotask'), 0);\n\nPromise.resolve().then(() => {\n  console.log('2. Microtask A');\n  Promise.resolve().then(() => console.log('4. Microtask B (nested, queued behind #3!)'));\n});\n\nqueueMicrotask(() => console.log('3. queueMicrotask'));",
+        "code": "console.log('1. Sync');\n\n// setTimeout(): schedules a callback to run once after at least N milliseconds\nsetTimeout(() => console.log('5. Macrotask'), 0);\n\nPromise.resolve().then(() => {\n  console.log('2. Microtask A');\n  Promise.resolve().then(() => console.log('4. Microtask B (nested, queued behind #3!)'));\n});\n\nqueueMicrotask(() => console.log('3. queueMicrotask'));",
         "expectedOutput": "1. Sync\n2. Microtask A\n3. queueMicrotask\n4. Microtask B (nested, queued behind #3!)\n5. Macrotask"
       },
       "realWorldExample": {
@@ -317,7 +364,7 @@
         "description": "Equal-priority microtasks FIFO order mein execute hote hain!",
         "mode": "js",
         "runtimeBadge": "Web API",
-        "code": "const order = [];\nsetTimeout(() => {\n  order.push('timeout');\n  console.log(order.join(' -> '));\n}, 0);\nPromise.resolve().then(() => order.push('p1'));\nqueueMicrotask(() => order.push('qm'));\nPromise.resolve().then(() => order.push('p2'));\norder.push('sync');",
+        "code": "const order = [];\n\n// setTimeout(): schedules a callback to run once after at least N milliseconds\nsetTimeout(() => {\n  order.push('timeout');\n  console.log(order.join(' -> '));\n}, 0);\nPromise.resolve().then(() => order.push('p1'));\nqueueMicrotask(() => order.push('qm'));\nPromise.resolve().then(() => order.push('p2'));\norder.push('sync');",
         "expectedOutput": "sync -> p1 -> qm -> p2 -> timeout"
       },
       "stepByStepExecution": [
@@ -377,7 +424,9 @@
       "miniChallenge": {
         "title": "Trace Two Timers + One Promise",
         "description": "Code likho jo exactly output de: `start`, `end`, `promise`, `t1`, `t2`.",
-        "requirements": ["Use `Promise.resolve().then()` and `setTimeout(..., 0)`"],
+        "requirements": [
+          "Use `Promise.resolve().then()` and `setTimeout(..., 0)`"
+        ],
         "mode": "js",
         "starterCode": "// Print start, end, promise, t1, t2 using real async APIs\n",
         "expectedOutput": "start\nend\npromise\nt1\nt2",
@@ -389,21 +438,36 @@
         {
           "id": "m14-mq-q1",
           "question": "Inmein se kaunsa **Microtask** queue mein jata hai?",
-          "options": ["setTimeout", "setInterval", "Promise.then / queueMicrotask", "click event"],
+          "options": [
+            "setTimeout",
+            "setInterval",
+            "Promise.then / queueMicrotask",
+            "click event"
+          ],
           "correctIndex": 2,
           "explanation": "Promises aur `queueMicrotask` microtasks hain; timers aur DOM clicks macrotasks hain."
         },
         {
           "id": "m14-mq-q2",
           "question": "Recursive infinite `queueMicrotask()` ka sabse bada nuksan kya hai?",
-          "options": ["SyntaxError", "CSS reset", "Memory free ho jati hai", "Event Loop starvation (UI/timers block!)"],
+          "options": [
+            "SyntaxError",
+            "CSS reset",
+            "Memory free ho jati hai",
+            "Event Loop starvation (UI/timers block!)"
+          ],
           "correctIndex": 3,
           "explanation": "Microtask queue empty na hone par rendering aur macrotasks kabhi chal hi nahi pate."
         },
         {
           "id": "m14-mq-q3",
           "question": "Same queue ke andar 2 ready microtasks kis order mein chalte hain?",
-          "options": ["FIFO (registration order)", "LIFO", "Random", "Alphabetical"],
+          "options": [
+            "FIFO (registration order)",
+            "LIFO",
+            "Random",
+            "Alphabetical"
+          ],
           "correctIndex": 0,
           "explanation": "Queues hamesha First In, First Out order follow karti hain."
         }
@@ -420,7 +484,9 @@
       "difficulty": "Advanced",
       "runtimeBadge": "ECMAScript",
       "executionMode": "js",
-      "prerequisites": ["Microtask Queue vs Macrotask Queue"],
+      "prerequisites": [
+        "Microtask Queue vs Macrotask Queue"
+      ],
       "diagramId": "event-loop",
       "learningObjectives": [
         "Trace the **synchronous prefix** inside an `async` function *before* the first `await`.",
@@ -439,7 +505,7 @@
         "description": "Pehle output guess karo, phir **Run** karke exact 5-step trace verify karo!",
         "mode": "js",
         "runtimeBadge": "ECMAScript",
-        "code": "console.log('1. script start');\n\nsetTimeout(() => console.log('5. setTimeout'), 0);\n\nasync function demo() {\n  console.log('2. async start (sync!)');\n  await Promise.resolve();\n  console.log('4. async after await (microtask!)');\n}\ndemo();\n\nconsole.log('3. script end');",
+        "code": "console.log('1. script start');\n\n// setTimeout(): schedules a callback to run once after at least N milliseconds\nsetTimeout(() => console.log('5. setTimeout'), 0);\n\nasync function demo() {\n  console.log('2. async start (sync!)');\n  await Promise.resolve();\n  console.log('4. async after await (microtask!)');\n}\ndemo();\n\nconsole.log('3. script end');",
         "expectedOutput": "1. script start\n2. async start (sync!)\n3. script end\n4. async after await (microtask!)\n5. setTimeout"
       },
       "realWorldExample": {
@@ -447,7 +513,7 @@
         "description": "Executor body sync chalta hai, `.then()` aur `after await` microtasks hain!",
         "mode": "js",
         "runtimeBadge": "ECMAScript",
-        "code": "const log = [];\nnew Promise((resolve) => {\n  log.push('exec');\n  resolve('val');\n}).then((v) => log.push('then:' + v));\n\nasync function run() {\n  log.push('a-before');\n  const x = await Promise.resolve('ok');\n  log.push('a-after:' + x);\n}\nrun();\n\nlog.push('end');\nsetTimeout(() => console.log(log.join(' | ')), 0);",
+        "code": "const log = [];\nnew Promise((resolve) => {\n  log.push('exec');\n  resolve('val');\n}).then((v) => log.push('then:' + v));\n\nasync function run() {\n  log.push('a-before');\n  const x = await Promise.resolve('ok');\n  log.push('a-after:' + x);\n}\nrun();\n\nlog.push('end');\n\n// setTimeout(): schedules a callback to run once after at least N milliseconds\nsetTimeout(() => console.log(log.join(' | ')), 0);",
         "expectedOutput": "exec | a-before | end | then:val | a-after:ok"
       },
       "stepByStepExecution": [
@@ -507,7 +573,9 @@
       "miniChallenge": {
         "title": "Four-Line Trace Challenge",
         "description": "Real `async`, `Promise`, and `setTimeout` se exact output banao: `A -> B -> C -> D`.",
-        "requirements": ["Use `async/await` + `setTimeout(..., 0)`"],
+        "requirements": [
+          "Use `async/await` + `setTimeout(..., 0)`"
+        ],
         "mode": "js",
         "starterCode": "const out = [];\n// Push A (sync), B (sync inside async), C (after await), D (timer)\n",
         "expectedOutput": "A -> B -> C -> D",
@@ -519,21 +587,36 @@
         {
           "id": "m14-ep-q1",
           "question": "`async` function ka kaunsa hissa synchronously chalta hai?",
-          "options": ["Poora function", "Pehle `await` se pehle tak ka code", "Sirf `return` line", "Koi bhi line nahi"],
+          "options": [
+            "Poora function",
+            "Pehle `await` se pehle tak ka code",
+            "Sirf `return` line",
+            "Koi bhi line nahi"
+          ],
           "correctIndex": 1,
           "explanation": "First `await` milte hi baaki body microtask continuation ban jati hai."
         },
         {
           "id": "m14-ep-q2",
           "question": "`new Promise((res) => { log('A'); res(); }).then(() => log('B')); log('C');` output?",
-          "options": ["A, B, C", "C, A, B", "A, C, B", "B, A, C"],
+          "options": [
+            "A, B, C",
+            "C, A, B",
+            "A, C, B",
+            "B, A, C"
+          ],
           "correctIndex": 2,
           "explanation": "Executor `'A'` sync, `'C'` sync, `.then('B')` microtask."
         },
         {
           "id": "m14-ep-q3",
           "question": "`await null` ke baad ki lines kis queue mein jati hain?",
-          "options": ["Macrotask", "Sync Call Stack", "Render Queue", "Microtask Queue"],
+          "options": [
+            "Macrotask",
+            "Sync Call Stack",
+            "Render Queue",
+            "Microtask Queue"
+          ],
           "correctIndex": 3,
           "explanation": "`await` non-Promise values ko `Promise.resolve()` mein wrap karke continuation Microtask Queue mein rakhta hai."
         }
